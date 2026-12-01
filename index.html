@@ -659,6 +659,8 @@
   .mpm-row .modal-input{ margin:0; text-align:right; }
   .mpm-total{ display:flex; justify-content:space-between; font-size:14px; font-weight:700; border-top:1px solid var(--border); margin-top:10px; padding-top:12px; }
   .mpm-total span:last-child{ font-variant-numeric:tabular-nums; }
+  .mp-chip{ display:flex; align-items:center; gap:6px; flex:none; min-height:36px; padding:0 12px; margin-left:auto; margin-right:8px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .mp-chip svg{ width:16px; height:16px; }
   .cl-p{ font-size:13px; color:var(--text-dim); line-height:1.45; margin:0 0 12px; }
   .cl-p b{ color:var(--text); font-weight:600; word-break:break-all; }
   .cl-status{ min-height:20px; font-size:13px; margin-top:10px; color:var(--text-dim); line-height:1.4; }
@@ -730,6 +732,7 @@
 
     <div class="status-row">
       <button class="budget-line" id="moneyBudgetLine" type="button">+ Set a monthly budget</button>
+      <button class="mp-chip" id="moneyPlanBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></svg>Plan</button>
       <button class="undo" id="undoExpenseBtn" style="display:none;">undo last</button>
     </div>
 
@@ -865,6 +868,15 @@
           <span class="st-tx"><label class="st-t" for="stCompact" style="display:block">Compact list</label><span class="st-s" style="display:block">Hide photos and details on cards</span></span>
           <span class="st-sw"><input type="checkbox" id="stCompact"><span></span></span>
         </div>
+      </div>
+
+      <div class="st-sec">Money</div>
+      <div class="st-group">
+        <button type="button" class="st-row" id="stMoneyPlan">
+          <span class="st-ic" style="background:#2E2747;color:#CDB9FF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span>
+          <span class="st-tx"><span class="st-t" style="display:block">Spending plan</span><span class="st-s" style="display:block">How much to spend per category each month</span></span>
+          <span class="st-val"><span id="stMoneyPlanVal"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
       </div>
 
       <div class="st-sec">Time</div>
@@ -3124,7 +3136,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     'Done editing categories': '<path d="M5 12.5l4.5 4.5L19 7"/>',
     'Add to To Do': '<path d="M12 5v14M5 12h14"/>',
     'Compact view': '<path d="M5 7h14M5 12h14M5 17h14"/>',
-    'Show details': '<path d="M4 6h16M4 12h10M4 18h7"/>'
+    'Show details': '<path d="M4 6h16M4 12h10M4 18h7"/>',
+    'Spending plan': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>'
   };
   function menuIcon(label){
     var d = MENU_ICONS[label] || '<circle cx="12" cy="12" r="3"/>';
@@ -3144,6 +3157,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       items.push({ label: 'Add to To Do', action: function(){ openTodoEdit(null); } });
       items.push({ label: todoCompact ? 'Show details' : 'Compact view', action: function(){ todoSetCompact(!todoCompact); } });
     } else {
+      items.push({ label: 'Spending plan', action: function(){ openMoneyPlan(); } });
       items.push({
         label: editingMoney ? 'Done editing categories' : 'Edit categories',
         action: function(){ editingMoney = !editingMoney; renderMoneyButtons(); }
@@ -3246,6 +3260,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
   undoExpenseBtn.addEventListener('click', undoLastExpense);
   moneyBudgetLine.addEventListener('click', function(){ openMoneyPlan(); });
+  document.getElementById('moneyPlanBtn').addEventListener('click', function(){ openMoneyPlan(); });
   budgetAmountInput.addEventListener('input', function(){
     budgetAmountInput.value = formatAmountDigits(budgetAmountInput.value);
   });
@@ -4446,6 +4461,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     document.getElementById('stRemTime').value = remCfg.time;
     document.getElementById('stRemTime').disabled = !remCfg.on;
     document.getElementById('stCompact').checked = !!todoCompact;
+    var pt = moneyPlanTotal();
+    document.getElementById('stMoneyPlanVal').textContent = pt > 0 ? formatWon(pt) : 'Not set';
     document.getElementById('stOverlay').style.display = 'flex';
   }
   function closeSettings(){ document.getElementById('stOverlay').style.display = 'none'; }
@@ -4453,6 +4470,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('stClose').addEventListener('click', closeSettings);
   document.getElementById('stOverlay').addEventListener('click', function(e){ if(e.target === this) closeSettings(); });
   document.getElementById('stClaude').addEventListener('click', function(){ closeSettings(); openCloudModal(); });
+  document.getElementById('stMoneyPlan').addEventListener('click', function(){ closeSettings(); openMoneyPlan(); });
   document.getElementById('stRemOn').addEventListener('change', function(){
     remCfg.on = this.checked; remSave();
     document.getElementById('stRemTime').disabled = !remCfg.on;

@@ -559,6 +559,7 @@
   .view-tabs{ margin-bottom:16px; }
   .view-tabs .tab{ min-height:44px; padding:12px; border-radius:12px; background:var(--card); font-size:14px; font-weight:700; }
   .view-tabs .tab[data-active="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
+  #timeSection[data-view="history"] #qpStrip,
   #timeSection[data-view="history"] #timeButtons, #timeSection[data-view="history"] #nudgeCard,
   #timeSection[data-view="history"] #planCard, #timeSection[data-view="dial"] #planCard, #todayCard{ display:none !important; }
 
@@ -628,6 +629,12 @@
   .q-row span{ font-size:13px; color:var(--text-dim); }
   .q-row svg{ width:16px; height:16px; color:var(--text-dim); }
   #qeOverlay, #deOverlay{ z-index:1300 !important; }
+  .qp-strip{ margin:0 0 14px; }
+  .qp i{ background:#4CC38A !important; }
+  .qp.on{ background:#4CC38A; border-color:#4CC38A; color:#0F1013; }
+  .qp.on i{ background:#0F1013 !important; }
+  .qp.on span{ color:#173A2A; }
+  .qp-strip{ border-left-color:#4CC38A !important; }
   .cl-p{ font-size:13px; color:var(--text-dim); line-height:1.45; margin:0 0 12px; }
   .cl-p b{ color:var(--text); font-weight:600; word-break:break-all; }
   .cl-status{ min-height:20px; font-size:13px; margin-top:10px; color:var(--text-dim); line-height:1.4; }
@@ -673,6 +680,7 @@
       <button class="undo" id="undoBtn" style="display:none;">undo last</button>
     </div>
 
+    <div class="nudge-card qp-strip" id="qpStrip"></div>
     <div class="nudge-card" id="nudgeCard" style="display:none;"></div>
     <div class="plan-card" id="planCard" style="display:none;"></div>
 
@@ -1179,6 +1187,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var expenses = loadExpenses();
   var moneyCategories = loadMoneyCategories();
   var timeCategories = loadTimeCategories();
+  // side quests get their own green category; it has no timer button of its own
+  if(!timeCategories.some(function(c){ return c.id === 'sidequest'; })){
+    timeCategories.push({ id:'sidequest', label:'Side quest', color:'#4CC38A', hidden:true });
+    saveTimeCategories(timeCategories);
+  }
   var moneyBudget = loadMoneyBudget();
   var editingMoney = false;
   var editingTime = false;
@@ -1569,7 +1582,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
 
   function renderTimeButtons(){
-    var cats = timeCategories;
+    var cats = timeCategories.filter(function(c){ return !c.hidden; });
     var html = cats.map(function(c, idx){
       var isLastOdd = (idx === cats.length - 1) && (cats.length % 2 === 1) && !editingTime;
       var cls = 'btn' + (isLastOdd ? ' money-btn-wide' : '');
@@ -1666,6 +1679,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
 
     undoBtn.style.display = (sessions.length > 0 || active) ? 'block' : 'none';
+    if(typeof renderQuestStrip === 'function' && qpReady) renderQuestStrip(false);
 
     tabToday.setAttribute('data-active', String(currentView === 'today'));
     if(currentView === 'today') currentView = 'dial';
@@ -2629,6 +2643,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return best;
   }
   function questType(){
+    if(timeCategories.some(function(c){ return c.id === 'sidequest'; })) return 'sidequest';
     for(var i = 0; i < timeCategories.length; i++){
       if(timeCategories[i].id === 'productive') return 'productive';
     }
@@ -2721,7 +2736,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           }).join('') +
           '<button type="button" class="nudge-btn" data-act="gapSkip">Just Other</button>' +
         '</div>';
-    } else if(nudge.kind === 'quest'){
+    } else if(nudge.kind === 'quest' && false){
       var freeFor = nextPlanWorkStart(Date.now()) - Date.now();
       html = '<div class="nudge-head"><div class="nudge-title">Free for a bit? Try a side quest</div>' +
           '<button type="button" class="nudge-link" data-act="questEdit">Edit</button></div>' +
@@ -2739,7 +2754,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       html = '<div class="nudge-title">Time is up</div>' +
         '<div class="nudge-sub">Logged ' + nudge.quest.minutes + ' min on <b>' + escapeHtml(nudge.quest.label) + '</b>. Nice. Stop here, or take 15 more?</div>' +
         '<div class="nudge-actions">' +
-          '<button type="button" class="nudge-btn primary" data-act="dismiss">Done</button>' +
+          (nudge.quest.resume && LABELS[nudge.quest.resume] ? '<button type="button" class="nudge-btn primary" data-act="questResume">Back to ' + escapeHtml(LABELS[nudge.quest.resume]) + '</button>' +
+            '<button type="button" class="nudge-btn" data-act="dismiss">Done</button>'
+          : '<button type="button" class="nudge-btn primary" data-act="dismiss">Done</button>') +
           '<button type="button" class="nudge-btn" data-act="questMore">+15 min</button>' +
         '</div>';
     }
@@ -2803,7 +2820,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     active = null;
     saveActive(null);
     historyDirty = true;
-    nudge = { kind:'done', quest:{ id:q.id, label:q.label, minutes:Math.round(q.limitMs/MIN_MS) }, at:Date.now() };
+    nudge = { kind:'done', quest:{ id:q.id, label:q.label, minutes:Math.round(q.limitMs/MIN_MS), resume:q.resume || null }, at:Date.now() };
     renderTimeButtons();
     render();
     renderNudge();
@@ -2835,6 +2852,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       nudgeState.gapDismissed = nudge.anchor;
       saveJson('dtk_nudge', nudgeState);
       nudge = null;
+      checkNudges();
+    } else if(act === 'questResume'){
+      var rt = nudge.quest.resume;
+      nudge = null;
+      if(!active && rt) toggle(rt);
       checkNudges();
     } else if(act === 'questPill'){
       startQuestPill(el.getAttribute('data-qid'));
@@ -3871,7 +3893,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
   // ---- Day dial: today on a 24-hour clock (midnight at the top) ----
   // Solid = logged (sessions + finished breaks), striped = still planned.
-  var DIAL_BREAK_COLOR = '#4CC38A';
+  var DIAL_BREAK_COLOR = '#58B9E0';   // sky blue, so it doesn't clash with the green side quests
   var dialSig = '';
   var dialRowRefs = [];
   function dialDur(ms){ var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); m = m % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm'; }
@@ -3979,6 +4001,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     work: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
     'break': '<circle cx="13" cy="4" r="1.8"/><path d="M11 21l2-6-2-2 1-5M8 11l3-3 3 1 3 3M15 15l2 6"/>',
+    sidequest: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
     unlogged: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/>',
     other: '<circle cx="12" cy="12" r="6"/>'
   };
@@ -4013,7 +4036,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var pb = currentPlanBlock();
     if(active){
       what = active.quest ? active.quest.label : (LABELS[active.type] || active.type); whatColor = dialColor(active.type);
-      until = 'running ' + dialDur(now - new Date(active.start).getTime());
+      until = active.quest ? 'until ' + fmtTod(new Date(active.start).getTime() + active.quest.limitMs) : 'running ' + dialDur(now - new Date(active.start).getTime());
     } else if(pb){
       var t = pb.kind === 'break' ? 'break' : pb.type;
       what = dialLabel(t); whatColor = dialColor(t);
@@ -4136,7 +4159,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return dialEdit.kind === 'plan' ? plan[dialEdit.idx] : dialEdit.kind === 'session' ? sessions[dialEdit.idx] : breaksLog[dialEdit.idx];
   }
   function dialRenderEditChips(){
-    var opts = timeCategories.map(function(c){ return { id:c.id, label:c.label }; });
+    var opts = timeCategories.filter(function(c){ return !c.hidden || dialEdit.kind === 'session' || c.id === dialEdit.type; }).map(function(c){ return { id:c.id, label:c.label }; });
     if(dialEdit.kind === 'plan') opts.push({ id:'break', label:'Walk break' });
     var chips = document.getElementById('deChips');
     chips.innerHTML = dialEdit.kind === 'brk' ? '<span class="de-fixed">Walk break</span>' : opts.map(function(o){
@@ -4326,6 +4349,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(questModalOverlay.style.display === 'flex') renderQuestList();
     nudgeSigShown = null;
     checkNudges();
+    renderQuestStrip(true);
   }
   function saveQuestEdit(){
     var name = document.getElementById('qeName').value.trim().replace(/\s+/g, ' ');
@@ -4356,15 +4380,115 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     saveJson('dtk_quests', quests);
     closeQuestEdit();
   });
-  // start a pill now; a plain timer that's running is stopped first
+  // start a pill now.
+  //  - in a free gap: it shrinks to fit before the next planned block
+  //  - during a planned block or break: it goes in now and the rest of the plan moves back
+  //  - during a timer you started: that timer stops, and you're offered "Back to …" afterwards
+  function qShiftAfter(t, delta, skip){
+    if(delta <= 0) return;
+    plan.forEach(function(b){
+      if(skip.indexOf(b) >= 0) return;
+      var bs = new Date(b.start).getTime();
+      if(bs >= t - 1000){
+        b.start = new Date(bs + delta).toISOString();
+        b.end = new Date(new Date(b.end).getTime() + delta).toISOString();
+      }
+    });
+  }
+  function qBlockLabel(b){ return b.kind === 'break' ? 'your walk break' : (LABELS[b.type] || b.type); }
   function startQuestPill(id){
     var q = null;
     for(var i = 0; i < quests.length; i++) if(quests[i].id === id) q = quests[i];
     if(!q) return;
-    if(active && active.quest) return;
-    if(active){ closeActive(new Date().toISOString()); active = null; saveActive(null); }
-    startQuest(q);
+    if(active && active.quest && active.quest.id === id){ stopActiveAt(Date.now()); renderQuestStrip(true); return; }   // tap again = stop early
+    var now = Date.now(), L = q.minutes * MIN_MS, mins = q.minutes, note = '', resume = null;
+    if(active){
+      if(!active.quest) resume = active.type;
+      closeActive(new Date(now).toISOString()); active = null; saveActive(null);
+    }
+    var cur = null;
+    plan.forEach(function(b){
+      var bs = new Date(b.start).getTime(), be = new Date(b.end).getTime();
+      if(bs <= now && be > now && (!cur || b.kind === 'work')) cur = b;
+    });
+    if(cur){
+      var ce = new Date(cur.end).getTime(), shift, added = [cur];
+      if(cur.kind === 'break'){
+        shift = Math.max(0, L - (ce - now));                 // the quest eats the rest of the break first
+      } else {
+        shift = L;
+        var rest = { kind:'work', type:cur.type, start:new Date(now + L).toISOString(), end:new Date(ce + L).toISOString() };
+        plan.push(rest); added.push(rest);
+      }
+      cur.end = new Date(now).toISOString();
+      qShiftAfter(ce, shift, added);
+      if(cur.kind === 'break') note = shift ? 'Swapped your break for ' + q.label + ' and moved the rest of your plan back ' + dialDur(shift) : 'Swapped your break for ' + q.label;
+      else note = 'Paused ' + qBlockLabel(cur) + '. The rest of your plan moved back ' + dialDur(shift);
+    } else {
+      var nxt = null;
+      plan.forEach(function(b){ var bs = new Date(b.start).getTime(); if(bs > now && (!nxt || bs < new Date(nxt.start).getTime())) nxt = b; });
+      var gap = nxt ? new Date(nxt.start).getTime() - now : Infinity;
+      if(gap < L){
+        if(gap >= 5 * MIN_MS){
+          mins = Math.floor(gap / MIN_MS);
+          note = 'Set to ' + mins + ' min so it ends when ' + qBlockLabel(nxt) + ' starts (' + fmtTod(new Date(nxt.start).getTime()) + ')';
+        } else {
+          qShiftAfter(new Date(nxt.start).getTime(), L - gap, []);
+          note = 'Moved the rest of your plan back ' + dialDur(L - gap);
+        }
+      }
+    }
+    plan = plan.filter(function(b){ return new Date(b.end).getTime() - new Date(b.start).getTime() >= 60000; });
+    plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
+    saveJson('dtk_plan', plan);
+    syncPlan();
+    startQuest({ id:q.id, label:q.label, minutes:mins });
+    if(active && active.quest && resume){ active.quest.resume = resume; saveActive(active); }
+    renderPlan();
+    if(typeof renderDial === 'function') renderDial(true);
+    renderQuestStrip(true);
+    if(note) clToast(note);
   }
+  // ---- always-visible side quest strip on the Day dial page ----
+  var qpSig = '';
+  var qpReady = true;
+  function renderQuestStrip(force){
+    var el = document.getElementById('qpStrip');
+    if(!el) return;
+    var now = Date.now();
+    var free = !active && !planInProgress(now) && !planBreakNow(now);
+    var runId = active && active.quest ? active.quest.id : '';
+    var left = runId ? Math.max(0, active.quest.limitMs - (now - new Date(active.start).getTime())) : 0;
+    var sig = (free ? 'f' : 'b') + '|' + runId + '|' + Math.ceil(left / 60000) + '|' + JSON.stringify(quests.map(function(q){ return [q.id, q.label, q.minutes]; }));
+    if(!force && sig === qpSig) return;
+    qpSig = sig;
+    var freeFor = nextPlanWorkStart(now) - now;
+    el.innerHTML = '<div class="nudge-head"><div class="nudge-title">' + (runId ? 'Side quest running' : free ? 'Free for a bit? Try a side quest' : 'Side quests') + '</div>' +
+        '<button type="button" class="nudge-link" data-act="questEdit">Edit</button></div>' +
+      '<div class="nudge-sub">' + (runId ? 'Tap it again to stop early.' : 'Tap one to start now. The timer stops it for you.') + '</div>' +
+      '<div class="qp-scroll" role="list">' +
+        quests.map(function(q){
+          var on = q.id === runId;
+          var long = !on && free && q.minutes * MIN_MS > freeFor;
+          return '<button type="button" role="listitem" class="qp' + (on ? ' on' : '') + (long ? ' long' : '') + '" data-act="questPill" data-qid="' + escapeHtml(q.id) + '" aria-label="' + (on ? 'Stop ' + escapeHtml(q.label) : 'Start ' + escapeHtml(q.label) + ', ' + q.minutes + ' minutes') + '">' +
+            '<i aria-hidden="true"></i>' + escapeHtml(q.label) + '<span>' + (on ? Math.ceil(left / 60000) + 'm left' : q.minutes + 'm') + '</span></button>';
+        }).join('') +
+        '<button type="button" class="qp add" data-act="questAdd" aria-label="Add a side quest">+ Add</button>' +
+      '</div>';
+    var on = el.querySelector('.qp.on'), row = el.querySelector('.qp-scroll');
+    if(on && row && on.offsetLeft !== undefined) row.scrollLeft = Math.max(0, on.offsetLeft - 16);   // keep the running pill in view
+  }
+  document.getElementById('qpStrip').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
+    if(!el || el === this) return;
+    var act = el.getAttribute('data-act');
+    if(act === 'questPill') startQuestPill(el.getAttribute('data-qid'));
+    else if(act === 'questAdd') openQuestEdit(null);
+    else if(act === 'questEdit') openQuestModal();
+    renderQuestStrip(true);
+  });
+  setInterval(function(){ renderQuestStrip(false); }, 5000);
+  renderQuestStrip(true);
 
   // ---- Claude connector sync ----
   // Pulls plan changes Claude made (through the Cloudflare connector) and

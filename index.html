@@ -661,6 +661,15 @@
   .mpm-total span:last-child{ font-variant-numeric:tabular-nums; }
   .mp-chip{ display:flex; align-items:center; gap:6px; flex:none; min-height:36px; padding:0 12px; margin-left:auto; margin-right:8px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   .mp-chip svg{ width:16px; height:16px; }
+  #subEditOverlay{ z-index:1300 !important; }
+  .sub-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:58px; padding:8px 2px; border:0; border-top:1px solid var(--border); background:transparent; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+  .sub-row:first-child{ border-top:0; }
+  .sub-row .st-tx{ flex:1; min-width:0; }
+  .sub-row b{ display:block; font-size:15px; font-weight:600; }
+  .sub-row small{ display:block; font-size:12.5px; color:var(--text-dim); margin-top:2px; }
+  .sub-row .amt{ font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .sub-mark{ display:inline-block; margin-left:6px; font-size:11px; font-weight:700; letter-spacing:.04em; color:#3FBFA8; }
+  .exp-sub-link{ display:block; width:100%; min-height:44px; margin-top:8px; background:transparent; border:0; color:#3FBFA8; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; text-decoration:underline; }
   .cl-p{ font-size:13px; color:var(--text-dim); line-height:1.45; margin:0 0 12px; }
   .cl-p b{ color:var(--text); font-weight:600; word-break:break-all; }
   .cl-status{ min-height:20px; font-size:13px; margin-top:10px; color:var(--text-dim); line-height:1.4; }
@@ -877,6 +886,11 @@
           <span class="st-tx"><span class="st-t" style="display:block">Spending plan</span><span class="st-s" style="display:block">How much to spend per category each month</span></span>
           <span class="st-val"><span id="stMoneyPlanVal"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
         </button>
+        <button type="button" class="st-row" id="stSubs">
+          <span class="st-ic" style="background:#1F3532;color:#3FBFA8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></span>
+          <span class="st-tx"><span class="st-t" style="display:block">Subscriptions</span><span class="st-s" style="display:block">Netflix and other monthly charges</span></span>
+          <span class="st-val"><span id="stSubsVal"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
       </div>
 
       <div class="st-sec">Time</div>
@@ -920,6 +934,39 @@
         <button class="modal-btn-secondary" id="mpCancel">Cancel</button>
         <button class="modal-btn-primary" id="mpSave">Save</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="subListOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="subListTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+      <div class="modal-title" id="subListTitle">Subscriptions</div>
+      <p class="cl-p">Charged automatically every month on their day, until you stop them.</p>
+      <div id="subList"></div>
+      <div class="mpm-total" id="subTotalRow"><span>Every month</span><span id="subTotal">₩0</span></div>
+      <button type="button" class="btn btn-dashed" id="subAddBtn" style="width:100%; margin-top:14px;">+ Add subscription</button>
+      <div class="modal-actions">
+        <button class="modal-btn-primary" id="subListDone" style="flex:1;">Done</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="subEditOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="subEditTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+      <div class="modal-title" id="subEditTitle">New subscription</div>
+      <label class="installment-label" for="subName" style="display:block;margin-top:0">Name</label>
+      <input class="modal-input" id="subName" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Netflix">
+      <label class="installment-label" for="subAmount" style="display:block;margin-top:12px">Every month</label>
+      <div class="amount-field"><span class="amount-prefix">₩</span><input class="modal-input amount-input" id="subAmount" type="text" inputmode="numeric" placeholder="0"></div>
+      <label class="installment-label" for="subDay" style="display:block;margin-top:12px">Charged on day</label>
+      <select class="modal-input" id="subDay"></select>
+      <div class="installment-label" style="margin-top:12px">Category</div>
+      <div class="installment-chips" id="subCats"></div>
+      <div class="de-err" id="subErr" role="alert"></div>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="subCancel">Cancel</button>
+        <button class="modal-btn-primary" id="subSave">Save</button>
+      </div>
+      <button type="button" class="de-del" id="subStop" style="display:none;">Stop subscription</button>
+      <p class="cl-p" id="subStopNote" style="display:none;margin-top:8px;text-align:center;">Past charges stay in your list. No new ones after this.</p>
     </div>
   </div>
 
@@ -991,6 +1038,7 @@
         <button class="modal-btn-secondary" id="expenseCancelBtn">Cancel</button>
         <button class="modal-btn-primary" id="expenseSaveBtn">Add</button>
       </div>
+      <button type="button" class="exp-sub-link" id="expSubLink" style="display:none;">Subscription settings</button>
       <button type="button" class="de-del" id="expenseDeleteBtn" style="display:none;">Delete</button>
     </div>
   </div>
@@ -1930,6 +1978,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var dateStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
       var label = LABELS[e.category] || e.category;
       if(e.installment) label += ' (' + e.installment.index + '/' + e.installment.total + ')';
+      if(e.sub) label += '<span class="sub-mark" aria-label="monthly">↻</span>';
       var noteHtml = e.note ? '<span class="row-note">' + escapeHtml(e.note) + '</span>' : '';
       return '<tr data-expense-idx="' + rowIdx + '"><td>' + dateStr + '</td><td>' + label + noteHtml + '</td><td>' + formatWon(e.amount) + '</td></tr>';
     }).join('');
@@ -2163,6 +2212,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     expenseNoteInput.value = e.note || '';
     document.getElementById('expenseDateInput').value = expDayKey(new Date(e.date));
     expSetMode(true);
+    document.getElementById('expSubLink').style.display = e.sub ? 'block' : 'none';
     renderExpenseCatChips();
     expenseModalOverlay.style.display = 'flex';
   }
@@ -2181,6 +2231,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     renderMoney();
   });
   function openExpenseModal(category){
+    if(category === 'subscriptions' && typeof openSubList === 'function'){ openSubList(); return; }   // that button manages subscriptions
+    document.getElementById('expSubLink').style.display = 'none';
     editingExpenseIdx = null;
     expSetMode(false);
     document.getElementById('expenseDateInput').value = expDayKey(new Date());
@@ -2218,6 +2270,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var upd = { category: activeExpenseCategory, amount: Math.round(n), date: expDateIso(dayKey, old.date) };
       if(note) upd.note = note;
       if(old.installment) upd.installment = old.installment;
+      if(old.sub) upd.sub = old.sub;
       expenses[editingExpenseIdx] = upd;
       saveExpenses(expenses);
       closeExpenseModal();
@@ -3137,7 +3190,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     'Add to To Do': '<path d="M12 5v14M5 12h14"/>',
     'Compact view': '<path d="M5 7h14M5 12h14M5 17h14"/>',
     'Show details': '<path d="M4 6h16M4 12h10M4 18h7"/>',
-    'Spending plan': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>'
+    'Spending plan': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+    'Subscriptions': '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>'
   };
   function menuIcon(label){
     var d = MENU_ICONS[label] || '<circle cx="12" cy="12" r="3"/>';
@@ -3158,6 +3212,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       items.push({ label: todoCompact ? 'Show details' : 'Compact view', action: function(){ todoSetCompact(!todoCompact); } });
     } else {
       items.push({ label: 'Spending plan', action: function(){ openMoneyPlan(); } });
+      items.push({ label: 'Subscriptions', action: function(){ openSubList(); } });
       items.push({
         label: editingMoney ? 'Done editing categories' : 'Edit categories',
         action: function(){ editingMoney = !editingMoney; renderMoneyButtons(); }
@@ -4463,6 +4518,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     document.getElementById('stCompact').checked = !!todoCompact;
     var pt = moneyPlanTotal();
     document.getElementById('stMoneyPlanVal').textContent = pt > 0 ? formatWon(pt) : 'Not set';
+    var ns = typeof subs !== 'undefined' ? subs.filter(function(x){ return !x.end; }).length : 0;
+    document.getElementById('stSubsVal').textContent = ns ? ns + (ns === 1 ? ' active' : ' active') : 'None';
     document.getElementById('stOverlay').style.display = 'flex';
   }
   function closeSettings(){ document.getElementById('stOverlay').style.display = 'none'; }
@@ -4471,6 +4528,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('stOverlay').addEventListener('click', function(e){ if(e.target === this) closeSettings(); });
   document.getElementById('stClaude').addEventListener('click', function(){ closeSettings(); openCloudModal(); });
   document.getElementById('stMoneyPlan').addEventListener('click', function(){ closeSettings(); openMoneyPlan(); });
+  document.getElementById('stSubs').addEventListener('click', function(){ closeSettings(); openSubList(); });
   document.getElementById('stRemOn').addEventListener('change', function(){
     remCfg.on = this.checked; remSave();
     document.getElementById('stRemTime').disabled = !remCfg.on;
@@ -4756,6 +4814,152 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     closeMoneyPlan();
     renderMoney();
   });
+
+  // ---- subscriptions: a charge added automatically every month until stopped ----
+  var SUB_KEY = 'dtk_money_subs';
+  var subs = (function(){
+    try{ var a = JSON.parse(localStorage.getItem(SUB_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(function(x){ return x && typeof x.id === 'string' && typeof x.name === 'string' && x.amount > 0 && x.day >= 1 && x.day <= 31 && /^\d{4}-\d{2}$/.test(x.start || ''); })
+        .map(function(x){ return { id:x.id, name:x.name, amount:Math.round(x.amount), day:Math.round(x.day), category:x.category, start:x.start, end:/^\d{4}-\d{2}$/.test(x.end || '') ? x.end : null, done:Array.isArray(x.done) ? x.done.filter(function(m){ return /^\d{4}-\d{2}$/.test(m); }) : [] }; }) : [];
+    }catch(e){ return []; }
+  })();
+  function saveSubs(){ try{ localStorage.setItem(SUB_KEY, JSON.stringify(subs)); }catch(e){} }
+  function subYm(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function subNextYm(ym){ var p = ym.split('-'); var y = +p[0], m = +p[1] + 1; if(m > 12){ m = 1; y++; } return y + '-' + String(m).padStart(2, '0'); }
+  function subChargeDate(ym, day){
+    var p = ym.split('-'), y = +p[0], m = +p[1] - 1, dim = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(day, dim), 9, 0, 0);
+  }
+  function subOrdinal(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  // add any charges that are due (on load, when the app comes back, and before drawing Money)
+  function applySubs(){
+    var now = new Date(), nowYm = subYm(now), added = 0;
+    subs.forEach(function(sb){
+      var ym = sb.start, guard = 0;
+      while(ym <= nowYm && guard++ < 36){
+        if(sb.end && ym > sb.end) break;
+        var when = subChargeDate(ym, sb.day);
+        if(when <= now && sb.done.indexOf(ym) < 0){
+          var cat = moneyCategories.some(function(c){ return c.id === sb.category; }) ? sb.category : (moneyCategories[0] && moneyCategories[0].id);
+          if(cat){
+            expenses.push({ category:cat, amount:sb.amount, date:when.toISOString(), note:sb.name, sub:{ id:sb.id, month:ym } });
+            added++;
+          }
+          sb.done.push(ym);
+        }
+        ym = subNextYm(ym);
+      }
+      sb.done = sb.done.slice(-24);
+    });
+    if(added){ expenses.sort(function(a, b){ return new Date(a.date) - new Date(b.date); }); saveExpenses(expenses); }
+    saveSubs();
+    return added;
+  }
+  // the Subscriptions category, added once (if you delete it, it stays deleted)
+  (function(){
+    var flag = null; try{ flag = localStorage.getItem('dtk_money_subcat'); }catch(e){}
+    if(flag) return;
+    if(!moneyCategories.some(function(c){ return c.id === 'subscriptions'; })){
+      moneyCategories.push({ id:'subscriptions', label:'Subscriptions', color:'#3FBFA8' });
+      saveMoneyCategories(moneyCategories);
+      syncMoneyCategoryLookups();
+    }
+    try{ localStorage.setItem('dtk_money_subcat', '1'); }catch(e){}
+  })();
+
+  var subEditId = null, subEditCat = null, subStopConfirm = false;
+  function renderSubList(){
+    var active = subs.filter(function(x){ return !x.end; });
+    document.getElementById('subList').innerHTML = active.length ? active.map(function(x){
+      return '<button type="button" class="sub-row" data-sub="' + escapeHtml(x.id) + '"><span class="st-tx"><b>' + escapeHtml(x.name) + '</b><small>Every month on the ' + subOrdinal(x.day) + ' · ' + escapeHtml(LABELS[x.category] || x.category) + '</small></span>' +
+        '<span class="amt">' + formatWon(x.amount) + '</span></button>';
+    }).join('') : '<div class="history-empty" style="padding:12px 4px;">No subscriptions yet.</div>';
+    document.getElementById('subTotal').textContent = formatWon(active.reduce(function(s, x){ return s + x.amount; }, 0));
+    document.getElementById('subTotalRow').style.display = active.length ? 'flex' : 'none';
+  }
+  function openSubList(){ renderSubList(); document.getElementById('subListOverlay').style.display = 'flex'; }
+  function closeSubList(){ document.getElementById('subListOverlay').style.display = 'none'; }
+  function renderSubCats(){
+    document.getElementById('subCats').innerHTML = moneyCategories.map(function(c){
+      return '<button type="button" class="installment-chip" data-sub-cat="' + escapeHtml(c.id) + '" data-selected="' + (c.id === subEditCat) + '">' + escapeHtml(c.label) + '</button>';
+    }).join('');
+  }
+  function openSubEdit(id, preset){
+    var sb = null; subs.forEach(function(x){ if(x.id === id) sb = x; });
+    subEditId = sb ? sb.id : null; subStopConfirm = false;
+    subEditCat = sb ? sb.category : (preset && preset.category) || (moneyCategories.some(function(c){ return c.id === 'subscriptions'; }) ? 'subscriptions' : moneyCategories[0].id);
+    document.getElementById('subEditTitle').textContent = sb ? 'Edit subscription' : 'New subscription';
+    document.getElementById('subName').value = sb ? sb.name : (preset && preset.name) || '';
+    document.getElementById('subAmount').value = sb ? formatAmountDigits(String(sb.amount)) : (preset && preset.amount ? formatAmountDigits(String(preset.amount)) : '');
+    var day = sb ? sb.day : (preset && preset.day) || new Date().getDate(), opts = '';
+    for(var d = 1; d <= 31; d++) opts += '<option value="' + d + '"' + (d === day ? ' selected' : '') + '>' + subOrdinal(d) + (d >= 29 ? ' (or last day)' : '') + '</option>';
+    document.getElementById('subDay').innerHTML = opts;
+    document.getElementById('subErr').textContent = '';
+    var stop = document.getElementById('subStop');
+    stop.style.display = sb ? 'block' : 'none'; stop.textContent = 'Stop subscription'; stop.className = 'de-del';
+    document.getElementById('subStopNote').style.display = sb ? 'block' : 'none';
+    renderSubCats();
+    document.getElementById('subEditOverlay').style.display = 'flex';
+  }
+  function closeSubEdit(){
+    document.getElementById('subEditOverlay').style.display = 'none';
+    if(document.getElementById('subListOverlay').style.display === 'flex') renderSubList();
+  }
+  function saveSubEdit(){
+    var name = document.getElementById('subName').value.trim();
+    var n = parseFloat(rawAmountValue(document.getElementById('subAmount').value));
+    var day = parseInt(document.getElementById('subDay').value, 10);
+    var err = document.getElementById('subErr');
+    if(!name){ err.textContent = 'Give it a name, like "Netflix".'; return; }
+    if(isNaN(n) || n <= 0){ err.textContent = 'Enter the monthly amount.'; return; }
+    if(subEditId){
+      subs.forEach(function(x){ if(x.id === subEditId){ x.name = name; x.amount = Math.round(n); x.day = day; x.category = subEditCat; } });   // changes apply to the next charges
+    } else {
+      var now = new Date(), start = subYm(now);
+      subs.push({ id:'sub_' + Date.now().toString(36), name:name, amount:Math.round(n), day:day, category:subEditCat, start:start, end:null, done:[] });
+    }
+    saveSubs();
+    applySubs();
+    closeSubEdit();
+    renderMoney();
+  }
+  document.getElementById('subCats').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !el.getAttribute('data-sub-cat')) el = el.parentNode;
+    if(!el || el === this) return;
+    subEditCat = el.getAttribute('data-sub-cat'); renderSubCats();
+  });
+  document.getElementById('subAmount').addEventListener('input', function(){ this.value = formatAmountDigits(this.value); });
+  document.getElementById('subSave').addEventListener('click', saveSubEdit);
+  document.getElementById('subCancel').addEventListener('click', closeSubEdit);
+  document.getElementById('subStop').addEventListener('click', function(){
+    if(!subEditId) return;
+    if(!subStopConfirm){ subStopConfirm = true; this.textContent = 'Tap again to stop'; this.className = 'de-del sure'; return; }
+    var nowYm = subYm(new Date());
+    subs.forEach(function(x){ if(x.id === subEditId) x.end = nowYm; });
+    // nothing more this month either, if it hasn't been charged yet
+    subs.forEach(function(x){ if(x.id === subEditId && x.done.indexOf(nowYm) < 0) x.done.push(nowYm); });
+    saveSubs();
+    closeSubEdit();
+    renderMoney();
+    clToast('Subscription stopped');
+  });
+  document.getElementById('subList').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !el.getAttribute('data-sub')) el = el.parentNode;
+    if(!el || el === this) return;
+    openSubEdit(el.getAttribute('data-sub'));
+  });
+  document.getElementById('subAddBtn').addEventListener('click', function(){ openSubEdit(null); });
+  document.getElementById('subListDone').addEventListener('click', closeSubList);
+  document.getElementById('subListOverlay').addEventListener('click', function(e){ if(e.target === this) closeSubList(); });
+  document.getElementById('expSubLink').addEventListener('click', function(){
+    var e = editingExpenseIdx !== null ? expenses[editingExpenseIdx] : null;
+    if(!e || !e.sub) return;
+    closeExpenseModal();
+    openSubEdit(e.sub.id);
+  });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && applySubs() && mode === 'money') renderMoney(); });
+  setInterval(function(){ if(applySubs() && mode === 'money') renderMoney(); }, 60000);
+  if(applySubs()) renderMoney();
 
   // ---- Claude connector sync ----
   // Pulls plan changes Claude made (through the Cloudflare connector) and

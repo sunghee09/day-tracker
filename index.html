@@ -554,6 +554,8 @@
   .tl-now i{ display:block; width:8px; height:8px; border-radius:50%; background:#F06595; box-shadow:0 0 0 4px rgba(240,101,149,.18); }
   .tl-plus{ grid-column:4; font-size:12px; font-weight:600; color:var(--text-dim); white-space:nowrap; justify-self:end; }
   .tl-gap{ grid-template-columns:58px 36px minmax(0,1fr) auto; }
+  .tl-block.unlogged .dl-tt{ color:var(--text-dim); font-weight:600; }
+  .tl-block.unlogged .tl-body{ border:1px dashed #3A3F4B; padding:6px 10px 10px; }
   .view-tabs{ margin-bottom:16px; }
   .view-tabs .tab{ min-height:44px; padding:12px; border-radius:12px; background:var(--card); font-size:14px; font-weight:700; }
   .view-tabs .tab[data-active="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
@@ -609,6 +611,23 @@
   .rm-n{ font-size:15px; font-weight:600; margin-top:2px; }
   .rm-b{ min-height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
   @media (prefers-reduced-motion:reduce){ .rm-banner{ animation:none; } }
+  .qp-scroll{ display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:12px -16px 0 0; padding:2px 16px 4px 0; scroll-snap-type:x proximity; }
+  .qp-scroll::-webkit-scrollbar{ display:none; }
+  .qp{ flex:none; scroll-snap-align:start; min-height:44px; padding:0 14px 0 12px; border-radius:999px; border:1px solid var(--border); background:var(--bg); color:var(--text); display:flex; align-items:center; gap:8px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; -webkit-appearance:none; appearance:none; transition:transform .12s ease, background .2s ease; }
+  .qp:active{ transform:scale(.96); }
+  .qp i{ display:block; width:8px; height:8px; border-radius:50%; background:#E8C24A; flex:none; }
+  .qp span{ font-weight:500; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .qp.long{ opacity:.55; }
+  .qp.add{ border-style:dashed; color:var(--text-dim); padding:0 14px; }
+  .nudge-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .nudge-link{ min-height:44px; margin:-12px -8px -12px 0; padding:0 8px; background:transparent; border:0; color:var(--text-dim); font:inherit; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; }
+  .qe-mins{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+  .q-row{ display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 4px; border:0; border-top:1px solid var(--border); background:transparent; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+  .q-row:first-child{ border-top:0; }
+  .q-row b{ flex:1; font-size:15px; font-weight:600; }
+  .q-row span{ font-size:13px; color:var(--text-dim); }
+  .q-row svg{ width:16px; height:16px; color:var(--text-dim); }
+  #qeOverlay, #deOverlay{ z-index:1300 !important; }
   .cl-p{ font-size:13px; color:var(--text-dim); line-height:1.45; margin:0 0 12px; }
   .cl-p b{ color:var(--text); font-weight:600; word-break:break-all; }
   .cl-status{ min-height:20px; font-size:13px; margin-top:10px; color:var(--text-dim); line-height:1.4; }
@@ -825,6 +844,24 @@
       </div>
 
       <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.</p>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="qeOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="qeTitle">
+      <div class="modal-title" id="qeTitle">New side quest</div>
+      <label class="installment-label" for="qeName" style="display:block;margin-top:0">Short name</label>
+      <input class="modal-input" id="qeName" type="text" maxlength="20" autocomplete="off" placeholder="e.g. Reading">
+      <div class="installment-label">How long</div>
+      <div class="qe-mins installment-chips" id="qeMins"></div>
+      <label class="installment-label" for="qeCustom" style="display:block">Or minutes</label>
+      <input class="modal-input" id="qeCustom" type="number" inputmode="numeric" min="5" max="180" placeholder="30">
+      <div class="de-err" id="qeErr" role="alert"></div>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="qeCancel">Cancel</button>
+        <button class="modal-btn-primary" id="qeSave">Save</button>
+      </div>
+      <button type="button" class="de-del" id="qeDelete" style="display:none">Delete</button>
     </div>
   </div>
 
@@ -2126,8 +2163,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var QUEST_BREAK_BUFFER_MS = 20*60*1000;    // breaks stay clear: no quest ideas for 20 min after a timer stops
   var SNOOZE_MS = 2*3600*1000;
   var DEFAULT_QUESTS = [
-    { id:'q_photos', label:'Organize Instagram photos', minutes:30 },
-    { id:'q_slides', label:'Work on presentation', minutes:30 }
+    { id:'q_insta', label:'Instagram', minutes:30 },
+    { id:'q_taobao', label:'Taobao', minutes:30 },
+    { id:'q_shopping', label:'Shopping', minutes:30 },
+    { id:'q_reading', label:'Reading', minutes:30 }
   ];
 
   function loadJson(key, fallback){
@@ -2185,6 +2224,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var quests = loadJson('dtk_quests', null);
   if(!Array.isArray(quests)){
     quests = DEFAULT_QUESTS.map(function(q){ return { id:q.id, label:q.label, minutes:q.minutes, last:null }; });
+  } else if(quests.length && quests.every(function(q){
+      return (q.id === 'q_photos' && q.label === 'Organize Instagram photos') || (q.id === 'q_slides' && q.label === 'Work on presentation');
+    })){
+    // still the old untouched starter list: swap in the short pills
+    quests = DEFAULT_QUESTS.map(function(q){ return { id:q.id, label:q.label, minutes:q.minutes, last:null }; });
+    saveJson('dtk_quests', quests);
   }
   var nudgeState = loadJson('dtk_nudge', {});
   if(!nudgeState || typeof nudgeState !== 'object' || Array.isArray(nudgeState)) nudgeState = {};
@@ -2222,7 +2267,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // rotates to a different one.
   function closeActive(endIso){
     if(!active) return;
-    sessions.push({ type: active.type, start: active.start, end: endIso });
+    var row = { type: active.type, start: active.start, end: endIso };
+    if(active.quest) row.label = active.quest.label;
+    sessions.push(row);
     if(active.quest) markQuestDone(active.quest.id, new Date(endIso).getTime());
     saveSessions(sessions);
   }
@@ -2613,7 +2660,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!n) return 'none';
     if(n.kind === 'stop') return 'stop|' + (active ? active.start : '');
     if(n.kind === 'gap') return 'gap|' + n.anchor;
-    if(n.kind === 'quest') return 'quest|' + n.quest.id;
+    if(n.kind === 'quest') return 'quest|' + JSON.stringify(quests.map(function(q){ return [q.id, q.label, q.minutes]; }));
     return 'done|' + n.quest.id + '|' + n.at;
   }
 
@@ -2675,11 +2722,17 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           '<button type="button" class="nudge-btn" data-act="gapSkip">Just Other</button>' +
         '</div>';
     } else if(nudge.kind === 'quest'){
-      html = '<div class="nudge-title">Free for a bit? Try a side quest</div>' +
-        '<div class="nudge-sub"><b>' + escapeHtml(nudge.quest.label) + '</b> · ' + nudge.quest.minutes + ' min. The timer stops it for you.</div>' +
+      var freeFor = nextPlanWorkStart(Date.now()) - Date.now();
+      html = '<div class="nudge-head"><div class="nudge-title">Free for a bit? Try a side quest</div>' +
+          '<button type="button" class="nudge-link" data-act="questEdit">Edit</button></div>' +
+        '<div class="nudge-sub">Tap one to start now. The timer stops it for you.</div>' +
+        '<div class="qp-scroll" role="list">' +
+          quests.map(function(q){
+            return '<button type="button" role="listitem" class="qp' + (q.minutes * MIN_MS > freeFor ? ' long' : '') + '" data-act="questPill" data-qid="' + escapeHtml(q.id) + '" aria-label="Start ' + escapeHtml(q.label) + ', ' + q.minutes + ' minutes"><i aria-hidden="true"></i>' + escapeHtml(q.label) + '<span>' + q.minutes + 'm</span></button>';
+          }).join('') +
+          '<button type="button" class="qp add" data-act="questAdd" aria-label="Add a side quest">+ Add</button>' +
+        '</div>' +
         '<div class="nudge-actions">' +
-          '<button type="button" class="nudge-btn primary" data-act="questStart">Start ' + nudge.quest.minutes + ' min</button>' +
-          '<button type="button" class="nudge-btn" data-act="questNext">Another</button>' +
           '<button type="button" class="nudge-btn" data-act="questLater">Not now</button>' +
         '</div>';
     } else if(nudge.kind === 'done'){
@@ -2744,7 +2797,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!active || !active.quest) return;
     var q = active.quest;
     var endMs = new Date(active.start).getTime() + q.limitMs;
-    sessions.push({ type:active.type, start:active.start, end:new Date(endMs).toISOString() });
+    sessions.push({ type:active.type, start:active.start, end:new Date(endMs).toISOString(), label:q.label });
     markQuestDone(q.id, endMs);
     saveSessions(sessions);
     active = null;
@@ -2783,6 +2836,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       saveJson('dtk_nudge', nudgeState);
       nudge = null;
       checkNudges();
+    } else if(act === 'questPill'){
+      startQuestPill(el.getAttribute('data-qid'));
+    } else if(act === 'questAdd'){
+      openQuestEdit(null);
+    } else if(act === 'questEdit'){
+      openQuestModal();
     } else if(act === 'questStart'){
       startQuest(nudge.quest);
     } else if(act === 'questNext'){
@@ -2805,9 +2864,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // ---- side quest list ----
   function renderQuestList(){
     questList.innerHTML = quests.length ? quests.map(function(q, i){
-      return '<div class="quest-row"><div class="quest-name">' + escapeHtml(q.label) +
-        '<span class="row-note">' + q.minutes + ' min</span></div>' +
-        '<button type="button" class="quest-del" data-act="delQuest" data-qi="' + i + '">✕</button></div>';
+      return '<button type="button" class="q-row" data-act="editQuest" data-qi="' + i + '"><b>' + escapeHtml(q.label) + '</b><span>' + q.minutes + ' min</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
     }).join('') : '<div class="history-empty" style="padding:12px 4px;">No side quests yet.</div>';
   }
   function openQuestModal(){
@@ -2819,6 +2877,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     checkNudges();
   }
   function addQuest(){
+    openQuestEdit(null); return;
     var name = window.prompt('Side quest name (like "Organize photos"):');
     if(name === null) return;
     name = name.trim();
@@ -2878,6 +2937,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   questList.addEventListener('click', function(e){
     var el = actFromEvent(e, questList);
     if(el && el.getAttribute('data-act') === 'delQuest') deleteQuestAt(Number(el.getAttribute('data-qi')));
+    if(el && el.getAttribute('data-act') === 'editQuest') openQuestEdit(Number(el.getAttribute('data-qi')));
   });
   planCategoryChips.addEventListener('click', function(e){
     var el = e.target;
@@ -3822,18 +3882,19 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var p = dialPt(a0, r), q = dialPt(a1, r);
     return 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
   }
-  function dialColor(type){ return type === 'break' ? DIAL_BREAK_COLOR : (COLORS[type] || '#8B909C'); }
-  function dialLabel(type){ return type === 'break' ? 'Walk break' : (LABELS[type] || type); }
+  var DIAL_UNLOGGED_COLOR = '#3A3F4B';
+  function dialColor(type){ return type === 'break' ? DIAL_BREAK_COLOR : type === 'unlogged' ? DIAL_UNLOGGED_COLOR : (COLORS[type] || '#8B909C'); }
+  function dialLabel(type){ return type === 'break' ? 'Walk break' : type === 'unlogged' ? 'Not logged' : (LABELS[type] || type); }
   // Everything on today's clock, as {type, s, e, state:'logged'|'now'|'planned'}
   function dialItems(now){
     var t0 = startOfToday(), t1 = t0 + 86400000, out = [];
-    function add(type, s, e, state, ref){
+    function add(type, s, e, state, ref, label){
       s = Math.max(s, t0); e = Math.min(e, t1);
-      if(e > s) out.push({ type:type, s:s, e:e, state:state, ref:ref });
+      if(e > s) out.push({ type:type, s:s, e:e, state:state, ref:ref, label:label || '' });
     }
-    sessions.forEach(function(x, i){ add(x.type, new Date(x.start).getTime(), new Date(x.end).getTime(), 'logged', 'session:' + i); });
+    sessions.forEach(function(x, i){ add(x.type, new Date(x.start).getTime(), new Date(x.end).getTime(), 'logged', 'session:' + i, typeof x.label === 'string' ? x.label : ''); });
     breaksLog.forEach(function(b, i){ add('break', new Date(b.start).getTime(), new Date(b.end).getTime(), 'logged', 'brk:' + i); });
-    if(active) add(active.type, new Date(active.start).getTime(), now, 'now', 'active');
+    if(active) add(active.type, new Date(active.start).getTime(), now, 'now', 'active', active.quest ? active.quest.label : '');
     plan.forEach(function(b, i){
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime(), type = b.kind === 'break' ? 'break' : b.type;
       if(s < now && e > now){
@@ -3841,6 +3902,16 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         add(type, Math.max(s, now), e, 'planned', 'plan:' + i);
       } else add(type, s, e, 'planned', 'plan:' + i);
     });
+    // time already gone today that nothing covers = "Not logged"
+    var cover = out.filter(function(it){ return it.state !== 'planned'; }).map(function(it){ return [it.s, it.e]; })
+      .sort(function(a, b){ return a[0] - b[0]; });
+    var c = t0;
+    cover.forEach(function(iv){
+      if(iv[0] > c && iv[0] - c >= 60000) out.push({ type:'unlogged', s:c, e:Math.min(iv[0], now), state:'gap', ref:'unl:' + c + ':' + Math.min(iv[0], now), label:'' });
+      c = Math.max(c, iv[1]);
+    });
+    if(now > c && now - c >= 60000) out.push({ type:'unlogged', s:c, e:now, state:'gap', ref:'unl:' + c + ':' + now, label:'' });
+    out = out.filter(function(it){ return it.e > it.s; });
     out.sort(function(a, b){ return a.s - b.s || a.e - b.e; });
     return out;
   }
@@ -3888,7 +3959,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var title = dialHalf === 'am' ? '12-hour morning dial, 12 AM to 12 PM' : dialHalf === 'pm' ? '12-hour evening dial, 12 PM to 12 AM' : '24-hour day dial, midnight at the top';
     return '<svg viewBox="0 0 300 300" role="img" aria-label="' + title + ': ' + spoken + '">' +
       '<defs>' + defs + '</defs>' +
-      '<circle cx="150" cy="150" r="98" fill="none" stroke="var(--border)" stroke-width="32"/>' +
+      '<circle cx="150" cy="150" r="98" fill="none" stroke="#23262E" stroke-width="32"/>' +
       '<g fill="none" stroke-width="32">' + arcs + '</g>' +
       '<path d="' + ticks + '" stroke="#7A7F8C" stroke-width="1.5" fill="none"/>' +
       '<g font-size="10.5" fill="#A9AEBB" text-anchor="middle" font-family="inherit" aria-hidden="true">' +
@@ -3908,10 +3979,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     work: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
     'break': '<circle cx="13" cy="4" r="1.8"/><path d="M11 21l2-6-2-2 1-5M8 11l3-3 3 1 3 3M15 15l2 6"/>',
+    unlogged: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/>',
     other: '<circle cx="12" cy="12" r="6"/>'
   };
   function dialIcon(type){
-    return '<span class="dl-ic" style="background:' + dialColor(type) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14121F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    return '<span class="dl-ic" style="background:' + dialColor(type) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + (type === 'unlogged' ? '#A9AEBB' : '#14121F') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       (DIAL_ICONS[type] || DIAL_ICONS.other) + '</svg></span>';
   }
   // Rows for the list: neighbouring pieces of the same thing are joined
@@ -3925,7 +3997,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         if(it.ref && it.ref.indexOf('plan:') === 0) last.ref = it.ref;     // edit the planned block, not the running timer
         return;
       }
-      rows.push({ type:it.type, s:it.s, e:it.e, state:it.state, ref:it.ref });
+      rows.push({ type:it.type, s:it.s, e:it.e, state:it.state, ref:it.ref, label:it.label });
     });
     return rows;
   }
@@ -3940,7 +4012,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var what = 'Nothing running', until = '', whatColor = 'var(--text-dim)';
     var pb = currentPlanBlock();
     if(active){
-      what = LABELS[active.type] || active.type; whatColor = dialColor(active.type);
+      what = active.quest ? active.quest.label : (LABELS[active.type] || active.type); whatColor = dialColor(active.type);
       until = 'running ' + dialDur(now - new Date(active.start).getTime());
     } else if(pb){
       var t = pb.kind === 'break' ? 'break' : pb.type;
@@ -3960,16 +4032,17 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(order.indexOf(it.type) < 0) order.push(it.type);
       var ms = it.e - it.s;
       if(it.state === 'planned') planned[it.type] = (planned[it.type] || 0) + ms;
-      else logged[it.type] = (logged[it.type] || 0) + ms;
+      else logged[it.type] = (logged[it.type] || 0) + ms;   // 'gap' (not logged) adds up the same way
     });
     var cats = timeCategories.map(function(c){ return c.id; }).filter(function(id){ return order.indexOf(id) >= 0; });
     if(order.indexOf('break') >= 0) cats.push('break');
+    if(order.indexOf('unlogged') >= 0) cats.push('unlogged');
     order.forEach(function(id){ if(cats.indexOf(id) < 0) cats.push(id); });
     if(cats.length){
       html += '<div class="dl-legend">' + cats.map(function(id){
         var l = logged[id] || 0, p = planned[id] || 0;
         return '<div class="dl-lg"><span class="ln"><i class="dl-d" style="background:' + dialColor(id) + '"></i>' + escapeHtml(dialLabel(id)) + '</span>' +
-          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
+          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (id === 'unlogged' ? 'today' : p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
       }).join('') + '</div>' +
         '<div class="dl-key"><span><i class="dl-sw" style="background:#A9AEBB"></i>Logged</span>' +
         '<span><i class="dl-sw" style="background:repeating-linear-gradient(45deg,#A9AEBB 0 2px,var(--border) 2px 5px)"></i>Planned</span>' +
@@ -4000,6 +4073,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           '<span class="tl-plus">+ Plan</span></button>';
       }
       rows.forEach(function(r){
+        if(r.type === 'unlogged' && r.e - r.s < 10 * 60000){ prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e); return; }   // tiny slivers stay off the list
         if(prevEnd !== null && r.s - prevEnd >= 15 * 60000) tl += gapRow(prevEnd, r.s, false);
         var dur = r.e - r.s, sub, isNow = r.state === 'now', bar = '', col = dialColor(r.type);
         if(isNow){
@@ -4007,16 +4081,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           sub = dialDur(done) + (r.split ? ' of ' + dialDur(dur) + ' so far' : ' so far');
           if(r.split) bar = '<span class="dl-bar"><i style="width:' + Math.min(100, Math.round(done / dur * 100)) + '%;background:' + col + '"></i></span>';
           nowShown = true;
+        } else if(r.type === 'unlogged'){
+          sub = dialDur(dur) + ' · tap to fill in';
         } else {
-          sub = dialDur(dur) + ' · ' + (r.state === 'logged' ? 'logged' : 'planned');
+          sub = dialDur(dur) + ' · ' + (r.state === 'logged' ? 'logged' : 'planned') + (r.label ? ' · ' + dialLabel(r.type) : '');
         }
         var stemH = Math.max(10, Math.min(110, Math.round(dur / 60000 * 0.7)));
-        var stemBg = r.state === 'planned' ? 'repeating-linear-gradient(180deg,' + col + ' 0 4px,transparent 4px 8px)' : col;
+        var stemBg = r.type === 'unlogged' ? 'repeating-linear-gradient(180deg,#4A4F5B 0 2px,transparent 2px 6px)' : r.state === 'planned' ? 'repeating-linear-gradient(180deg,' + col + ' 0 4px,transparent 4px 8px)' : col;
         dialRowRefs.push(r.ref);
-        tl += '<button type="button" class="dl-row tl-block' + (isNow ? ' now' : '') + (r.state === 'planned' ? ' planned' : '') + '" data-dl-row="' + (dialRowRefs.length - 1) + '" aria-label="' + escapeHtml(dialLabel(r.type) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', ' + sub + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+        tl += '<button type="button" class="dl-row tl-block' + (isNow ? ' now' : '') + (r.state === 'planned' ? ' planned' : '') + (r.type === 'unlogged' ? ' unlogged' : '') + '" data-dl-row="' + (dialRowRefs.length - 1) + '" aria-label="' + escapeHtml(dialLabel(r.type) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', ' + sub + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
           '<span class="tl-time">' + escapeHtml(fmtTod(r.s)) + '</span>' +
           '<span class="tl-rail" aria-hidden="true">' + dialIcon(r.type) + '<span class="tl-stem" style="height:' + stemH + 'px;background:' + stemBg + '"></span></span>' +
-          '<span class="tl-body"><span class="dl-tt">' + escapeHtml(dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</span>' +
+          '<span class="tl-body"><span class="dl-tt">' + escapeHtml(r.label || dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</span>' +
           '<span class="tl-range">' + escapeHtml(fmtTod(r.s)) + ' – ' + escapeHtml(fmtTod(r.e)) + '</span>' +
           '<span class="dl-ts">' + escapeHtml(sub) + '</span>' + bar + '</span>' +
           (r.ref === 'active' ? '<span></span>' : '<span class="tl-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>') +
@@ -4070,6 +4146,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function dialOpenEdit(ref){
     if(!ref) return;
     if(ref === 'active'){ clToast('That timer is running. Stop it first to edit it.'); return; }
+    if(ref.indexOf('unl:') === 0){
+      var u = ref.split(':');
+      openManualTimeModal();
+      manualStartInput.value = dialHM(+u[1]);
+      manualEndInput.value = dialHM(+u[2]);
+      return;
+    }
     var p = ref.split(':'), kind = p[0], idx = +p[1];
     var src = kind === 'plan' ? plan[idx] : kind === 'session' ? sessions[idx] : breaksLog[idx];
     if(!src) return;
@@ -4218,6 +4301,70 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) remCheck(); });
   setInterval(remCheck, 60000);
   setTimeout(remCheck, 300);
+
+  // ---- side quest pills: add / edit / delete ----
+  var qeIdx = null, qeMinutes = 30, qeConfirm = false;
+  function qeRenderMins(){
+    document.getElementById('qeMins').innerHTML = [15, 30, 45, 60].map(function(m){
+      return '<button type="button" class="installment-chip" data-qe-min="' + m + '" data-selected="' + (m === qeMinutes) + '">' + m + ' min</button>';
+    }).join('');
+    document.getElementById('qeCustom').value = [15, 30, 45, 60].indexOf(qeMinutes) < 0 ? qeMinutes : '';
+  }
+  function openQuestEdit(idx){
+    var q = idx === null ? null : quests[idx];
+    qeIdx = q ? idx : null; qeMinutes = q ? q.minutes : 30; qeConfirm = false;
+    document.getElementById('qeTitle').textContent = q ? 'Edit side quest' : 'New side quest';
+    document.getElementById('qeName').value = q ? q.label : '';
+    document.getElementById('qeErr').textContent = '';
+    var del = document.getElementById('qeDelete');
+    del.style.display = q ? 'block' : 'none'; del.textContent = 'Delete'; del.className = 'de-del';
+    qeRenderMins();
+    document.getElementById('qeOverlay').style.display = 'flex';
+  }
+  function closeQuestEdit(){
+    document.getElementById('qeOverlay').style.display = 'none';
+    if(questModalOverlay.style.display === 'flex') renderQuestList();
+    nudgeSigShown = null;
+    checkNudges();
+  }
+  function saveQuestEdit(){
+    var name = document.getElementById('qeName').value.trim().replace(/\s+/g, ' ');
+    var custom = parseInt(document.getElementById('qeCustom').value, 10);
+    var mins = !isNaN(custom) ? custom : qeMinutes;
+    var err = document.getElementById('qeErr');
+    if(!name){ err.textContent = 'Give it a short name, like "Reading".'; return; }
+    if(isNaN(mins) || mins < 5 || mins > 180){ err.textContent = 'Pick between 5 and 180 minutes.'; return; }
+    var dup = quests.some(function(q, i){ return i !== qeIdx && q.label.toLowerCase() === name.toLowerCase(); });
+    if(dup){ err.textContent = 'You already have "' + name + '".'; return; }
+    if(qeIdx === null) quests.push({ id:'q' + Date.now(), label:name, minutes:mins, last:null });
+    else { quests[qeIdx].label = name; quests[qeIdx].minutes = mins; }
+    saveJson('dtk_quests', quests);
+    closeQuestEdit();
+  }
+  document.getElementById('qeMins').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !el.getAttribute('data-qe-min')) el = el.parentNode;
+    if(!el || el === this) return;
+    qeMinutes = +el.getAttribute('data-qe-min');
+    qeRenderMins();
+  });
+  document.getElementById('qeCancel').addEventListener('click', closeQuestEdit);
+  document.getElementById('qeSave').addEventListener('click', saveQuestEdit);
+  document.getElementById('qeDelete').addEventListener('click', function(){
+    if(qeIdx === null) return;
+    if(!qeConfirm){ qeConfirm = true; this.textContent = 'Tap again to delete'; this.className = 'de-del sure'; return; }
+    quests.splice(qeIdx, 1);
+    saveJson('dtk_quests', quests);
+    closeQuestEdit();
+  });
+  // start a pill now; a plain timer that's running is stopped first
+  function startQuestPill(id){
+    var q = null;
+    for(var i = 0; i < quests.length; i++) if(quests[i].id === id) q = quests[i];
+    if(!q) return;
+    if(active && active.quest) return;
+    if(active){ closeActive(new Date().toISOString()); active = null; saveActive(null); }
+    startQuest(q);
+  }
 
   // ---- Claude connector sync ----
   // Pulls plan changes Claude made (through the Cloudflare connector) and

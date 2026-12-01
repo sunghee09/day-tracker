@@ -531,6 +531,29 @@
   .de-del.sure{ background:#F0807A; color:#14121F; border-color:#F0807A; }
   .de-err{ min-height:18px; font-size:13px; color:#F0807A; margin-top:10px; line-height:1.4; }
   .de-fixed{ display:inline-block; padding:10px 14px; border-radius:999px; background:#23332B; color:#4CC38A; font-size:14px; font-weight:600; }
+  .dl-rows.tl{ margin-top:14px; }
+  .tl-block, .tl-gap{ display:grid !important; grid-template-columns:58px 36px minmax(0,1fr) 20px; column-gap:12px; align-items:start; width:100%; padding:0 !important; margin:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; min-height:0 !important; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .tl-time{ font-size:12px; font-weight:600; color:var(--text-dim); font-variant-numeric:tabular-nums; padding-top:10px; text-align:right; }
+  .tl-rail{ display:flex; flex-direction:column; align-items:center; align-self:stretch; }
+  .tl-rail .dl-ic{ width:36px; height:36px; border-radius:11px; flex:none; }
+  .tl-block.planned .tl-rail .dl-ic{ opacity:.85; box-shadow:inset 0 0 0 2px rgba(0,0,0,.18); }
+  .tl-stem{ width:4px; border-radius:2px; margin:4px 0; flex:none; }
+  .tl-body{ display:flex; flex-direction:column; gap:1px; padding:6px 10px 12px; margin-bottom:6px; border-radius:12px; min-width:0; }
+  .tl-block.now .tl-body{ background:rgba(255,255,255,.05); }
+  .tl-block:active .tl-body{ background:rgba(255,255,255,.08); }
+  .tl-block.planned .dl-tt{ color:var(--text-dim); }
+  .tl-range{ font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .tl-body .dl-bar{ display:block; margin-top:8px; }
+  .tl-chev{ color:var(--text-dim); opacity:.6; padding-top:12px; }
+  .tl-chev svg{ width:16px; height:16px; display:block; }
+  .tl-gap{ align-items:center; min-height:52px !important; }
+  .tl-dots{ display:block; width:2px; height:100%; min-height:44px; background:repeating-linear-gradient(180deg,var(--border) 0 3px,transparent 3px 7px); }
+  .tl-gbody{ display:flex; flex-direction:column; gap:4px; padding:8px 0; }
+  .tl-gtx{ font-size:13px; color:var(--text-dim); }
+  .tl-now{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:#F06595; letter-spacing:.02em; }
+  .tl-now i{ display:block; width:8px; height:8px; border-radius:50%; background:#F06595; box-shadow:0 0 0 4px rgba(240,101,149,.18); }
+  .tl-plus{ grid-column:4; font-size:12px; font-weight:600; color:var(--text-dim); white-space:nowrap; justify-self:end; }
+  .tl-gap{ grid-template-columns:58px 36px minmax(0,1fr) auto; }
   .view-tabs{ margin-bottom:16px; }
   .view-tabs .tab{ min-height:44px; padding:12px; border-radius:12px; background:var(--card); font-size:14px; font-weight:700; }
   .view-tabs .tab[data-active="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
@@ -3908,7 +3931,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function renderDial(force){
     var now = Date.now();
-    var sig = Math.floor(now / 30000) + '|' + sessions.length + '|' + plan.length + '|' + breaksLog.length + '|' + (active ? active.type + active.start : '') + '|' + timeCategories.length + '|' + dialHalf;
+    // redraw whenever anything on the clock changes (not just how many blocks there are)
+    var sig = Math.floor(now / 30000) + '|' + dialHalf + '|' + JSON.stringify([plan, sessions.slice(-60), breaksLog, active, timeCategories, typeof COLORS === 'object' ? COLORS : 0]);
     if(!force && sig === dialSig) return;
     dialSig = sig;
     var items = dialItems(now);
@@ -3964,20 +3988,44 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       list += '<div class="dl-empty">No plan yet for today.</div>';
     } else {
       dialRowRefs = [];
-      list += '<div class="dl-rows">' + rows.map(function(r){
-        var dur = r.e - r.s, sub, isNow = r.state === 'now', bar = '';
+      var tl = '', prevEnd = null, nowShown = false;
+      function gapRow(gs, ge, open){
+        var hasNow = now >= gs && now < ge;
+        if(hasNow) nowShown = true;
+        var from = Math.max(gs, now > gs && now < ge ? now : gs);
+        return '<button type="button" class="tl-gap' + (hasNow ? ' has-now' : '') + '" data-dl-gap="' + from + '" aria-label="Open time ' + escapeHtml(fmtTod(gs)) + (open ? '' : ' to ' + escapeHtml(fmtTod(ge))) + ', tap to plan it">' +
+          '<span class="tl-time"></span><span class="tl-rail" aria-hidden="true"><span class="tl-dots"></span></span>' +
+          '<span class="tl-gbody">' + (hasNow ? '<span class="tl-now"><i></i>Now ' + escapeHtml(fmtTod(now)) + '</span>' : '') +
+          '<span class="tl-gtx">' + (open ? 'Open for the rest of the day' : 'Open · ' + escapeHtml(dialDur(ge - gs))) + '</span></span>' +
+          '<span class="tl-plus">+ Plan</span></button>';
+      }
+      rows.forEach(function(r){
+        if(prevEnd !== null && r.s - prevEnd >= 15 * 60000) tl += gapRow(prevEnd, r.s, false);
+        var dur = r.e - r.s, sub, isNow = r.state === 'now', bar = '', col = dialColor(r.type);
         if(isNow){
           var done = (r.split || now) - r.s;
           sub = dialDur(done) + (r.split ? ' of ' + dialDur(dur) + ' so far' : ' so far');
-          if(r.split) bar = '<div class="dl-bar"><i style="width:' + Math.min(100, Math.round(done / dur * 100)) + '%;background:' + dialColor(r.type) + '"></i></div>';
+          if(r.split) bar = '<span class="dl-bar"><i style="width:' + Math.min(100, Math.round(done / dur * 100)) + '%;background:' + col + '"></i></span>';
+          nowShown = true;
         } else {
           sub = dialDur(dur) + ' · ' + (r.state === 'logged' ? 'logged' : 'planned');
         }
+        var stemH = Math.max(10, Math.min(110, Math.round(dur / 60000 * 0.7)));
+        var stemBg = r.state === 'planned' ? 'repeating-linear-gradient(180deg,' + col + ' 0 4px,transparent 4px 8px)' : col;
         dialRowRefs.push(r.ref);
-        return '<button type="button" class="dl-row' + (isNow ? ' now' : '') + '" data-dl-row="' + (dialRowRefs.length - 1) + '" aria-label="' + escapeHtml(dialLabel(r.type) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (r.ref === 'active' ? '' : ', tap to edit')) + '"><div class="dl-tm"><span>' + escapeHtml(fmtTod(r.s)) + '</span><span class="e">' + escapeHtml(fmtTod(r.e)) + '</span></div>' +
-          dialIcon(r.type) + '<div><div class="dl-tt">' + escapeHtml(dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</div>' +
-          '<div class="dl-ts">' + escapeHtml(sub) + '</div>' + bar + '</div></button>';
-      }).join('') + '</div>';
+        tl += '<button type="button" class="dl-row tl-block' + (isNow ? ' now' : '') + (r.state === 'planned' ? ' planned' : '') + '" data-dl-row="' + (dialRowRefs.length - 1) + '" aria-label="' + escapeHtml(dialLabel(r.type) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', ' + sub + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+          '<span class="tl-time">' + escapeHtml(fmtTod(r.s)) + '</span>' +
+          '<span class="tl-rail" aria-hidden="true">' + dialIcon(r.type) + '<span class="tl-stem" style="height:' + stemH + 'px;background:' + stemBg + '"></span></span>' +
+          '<span class="tl-body"><span class="dl-tt">' + escapeHtml(dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</span>' +
+          '<span class="tl-range">' + escapeHtml(fmtTod(r.s)) + ' – ' + escapeHtml(fmtTod(r.e)) + '</span>' +
+          '<span class="dl-ts">' + escapeHtml(sub) + '</span>' + bar + '</span>' +
+          (r.ref === 'active' ? '<span></span>' : '<span class="tl-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>') +
+          '</button>';
+        prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e);
+      });
+      var dayEnd = startOfToday() + 86400000;
+      if(!nowShown && prevEnd !== null && now >= prevEnd && now < dayEnd) tl += gapRow(prevEnd, dayEnd, true);
+      list += '<div class="dl-rows tl">' + tl + '</div>';
     }
     dialListCard.innerHTML = list;
   }
@@ -3996,7 +4044,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   });
   dialListCard.addEventListener('click', function(e){
     var el = e.target;
-    while(el && el !== dialListCard){ if(el.id === 'dialPlanBtn'){ openPlanModal(); return; } if(el.id === 'dialEndBtn'){ endPlanNow(); renderDial(true); return; } var ri = el.getAttribute && el.getAttribute('data-dl-row'); if(ri !== null && ri !== undefined && ri !== ''){ dialOpenEdit(dialRowRefs[+ri]); return; } el = el.parentNode; }
+    while(el && el !== dialListCard){ if(el.id === 'dialPlanBtn'){ openPlanModal(); return; } if(el.id === 'dialEndBtn'){ endPlanNow(); renderDial(true); return; } var gp = el.getAttribute && el.getAttribute('data-dl-gap'); if(gp){ openPlanModal(); var st = document.getElementById('planStartInput'); if(st){ st.value = dialHM(Math.ceil(+gp / 300000) * 300000); st.dispatchEvent(new Event('input')); st.dispatchEvent(new Event('change')); } return; } var ri = el.getAttribute && el.getAttribute('data-dl-row'); if(ri !== null && ri !== undefined && ri !== ''){ dialOpenEdit(dialRowRefs[+ri]); return; } el = el.parentNode; }
   });
   tabDial.addEventListener('click', function(){ currentView = 'dial'; saveTimeView(); renderDial(true); render(); });
 

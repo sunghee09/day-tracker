@@ -520,6 +520,11 @@
   .dl-pill{ display:inline-block; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:#3A2133; color:#F06595; }
   .dl-bar{ height:4px; border-radius:2px; background:var(--border); margin-top:8px; }
   .dl-bar i{ display:block; height:100%; border-radius:2px; }
+  .dl-half{ position:absolute; top:0; z-index:1; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:var(--bg); color:var(--text-dim); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:background .2s, color .2s, border-color .2s; }
+  .dl-half svg{ width:20px; height:20px; }
+  .dl-half-am{ left:0; } .dl-half-pm{ right:0; }
+  .dl-half-am.on{ background:#E8C24A; border-color:#E8C24A; color:#14121F; }
+  .dl-half-pm.on{ background:#6C6FF0; border-color:#6C6FF0; color:#fff; }
   .view-tabs{ margin-bottom:16px; }
   .view-tabs .tab{ min-height:44px; padding:12px; border-radius:12px; background:var(--card); font-size:14px; font-weight:700; }
   .view-tabs .tab[data-active="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
@@ -3789,35 +3794,61 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return '<pattern id="' + id + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
       '<rect width="7" height="7" fill="' + color + '" fill-opacity=".16"/><line x1="0" y1="0" x2="0" y2="7" stroke="' + color + '" stroke-width="3"/></pattern>';
   }
+  // which part of the day the clock shows: 'day' (24h), 'am' (12 AM–12 PM) or 'pm' (12 PM–12 AM)
+  var dialHalf = (function(){ try{ var v = localStorage.getItem('dtk_dial_half'); return v === 'am' || v === 'pm' ? v : 'day'; }catch(e){ return 'day'; } })();
+  function dialWindow(){
+    var t0 = startOfToday();
+    if(dialHalf === 'am') return [t0, t0 + 43200000];
+    if(dialHalf === 'pm') return [t0 + 43200000, t0 + 86400000];
+    return [t0, t0 + 86400000];
+  }
+  function dialAng(ms, w){ return (ms - w[0]) / (w[1] - w[0]) * 2 * Math.PI; }
   function dialSvg(items, now){
-    var t0 = startOfToday(), defs = '', arcs = '', pats = {}, i;
+    var w = dialWindow(), defs = '', arcs = '', pats = {}, i;
     items.forEach(function(it){
+      var s = Math.max(it.s, w[0]), e = Math.min(it.e, w[1]);
+      if(e <= s) return;
       var col = dialColor(it.type), stroke = col;
       if(it.state === 'planned'){
         var pid = 'dlp' + String(col).replace(/[^a-zA-Z0-9]/g, '');
         if(!pats[pid]){ pats[pid] = 1; defs += dialPattern(pid, col); }
         stroke = 'url(#' + pid + ')';
       }
-      arcs += '<path d="' + dialArc(dialAngle(it.s, t0), dialAngle(it.e, t0), 98) + '" stroke="' + stroke + '"/>';
+      arcs += '<path d="' + dialArc(dialAng(s, w), dialAng(e, w), 98) + '" stroke="' + stroke + '"/>';
     });
-    var ticks = '';
-    for(i = 0; i < 24; i++){
-      if(i === 6 || i === 18) continue;            // the 6 AM / 6 PM labels sit there
-      var a = i / 24 * 2 * Math.PI, p = dialPt(a, 116), q = dialPt(a, i % 6 ? 120 : 124);
+    var half = dialHalf !== 'day', n = half ? 12 : 24, ticks = '';
+    for(i = 0; i < n; i++){
+      if(i % (n / 4) === 0 && i !== 0 && i !== n / 2) continue;   // side labels sit there
+      var a = i / n * 2 * Math.PI, p = dialPt(a, 116), q = dialPt(a, i % (n / 4) ? 120 : 124);
       ticks += 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'L' + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
     }
-    var na = dialAngle(now, t0), h0 = dialPt(na, 62), h1 = dialPt(na, 122);
+    var L = dialHalf === 'am' ? ['12 AM', '3 AM', '6 AM', '9 AM'] : dialHalf === 'pm' ? ['12 PM', '3 PM', '6 PM', '9 PM'] : ['12 AM', '6 AM', '12 PM', '6 PM'];
+    var hand = '';
+    if(now >= w[0] && now < w[1]){
+      var na = dialAng(now, w), h0 = dialPt(na, 62), h1 = dialPt(na, 122);
+      hand = '<line x1="' + h0[0].toFixed(2) + '" y1="' + h0[1].toFixed(2) + '" x2="' + h1[0].toFixed(2) + '" y2="' + h1[1].toFixed(2) + '" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<circle cx="' + h1[0].toFixed(2) + '" cy="' + h1[1].toFixed(2) + '" r="4.5" fill="var(--text)"/>';
+    }
     var spoken = items.filter(function(it){ return it.state !== 'planned'; }).length + ' logged, ' +
       items.filter(function(it){ return it.state === 'planned'; }).length + ' planned';
-    return '<svg viewBox="0 0 300 300" role="img" aria-label="24-hour day dial, midnight at the top: ' + spoken + '">' +
+    var title = dialHalf === 'am' ? '12-hour morning dial, 12 AM to 12 PM' : dialHalf === 'pm' ? '12-hour evening dial, 12 PM to 12 AM' : '24-hour day dial, midnight at the top';
+    return '<svg viewBox="0 0 300 300" role="img" aria-label="' + title + ': ' + spoken + '">' +
       '<defs>' + defs + '</defs>' +
       '<circle cx="150" cy="150" r="98" fill="none" stroke="var(--border)" stroke-width="32"/>' +
       '<g fill="none" stroke-width="32">' + arcs + '</g>' +
       '<path d="' + ticks + '" stroke="#7A7F8C" stroke-width="1.5" fill="none"/>' +
       '<g font-size="10.5" fill="#A9AEBB" text-anchor="middle" font-family="inherit" aria-hidden="true">' +
-      '<text x="150" y="16">12 AM</text><text x="279" y="154">6 AM</text><text x="150" y="294">12 PM</text><text x="21" y="154">6 PM</text></g>' +
-      '<line x1="' + h0[0].toFixed(2) + '" y1="' + h0[1].toFixed(2) + '" x2="' + h1[0].toFixed(2) + '" y2="' + h1[1].toFixed(2) + '" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<circle cx="' + h1[0].toFixed(2) + '" cy="' + h1[1].toFixed(2) + '" r="4.5" fill="var(--text)"/></svg>';
+      '<text x="150" y="16">' + L[0] + '</text><text x="279" y="154">' + L[1] + '</text><text x="150" y="294">' + L[2] + '</text><text x="21" y="154">' + L[3] + '</text></g>' +
+      hand + '</svg>';
+  }
+  var DIAL_HALF_ICONS = {
+    am: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    pm: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>'
+  };
+  function dialHalfBtn(h){
+    var on = dialHalf === h;
+    return '<button type="button" class="dl-half dl-half-' + h + (on ? ' on' : '') + '" data-dl-half="' + h + '" aria-pressed="' + on + '" aria-label="' + (h === 'am' ? 'Show 12 AM to 12 PM' : 'Show 12 PM to 12 AM') + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DIAL_HALF_ICONS[h] + '</svg></button>';
   }
   var DIAL_ICONS = {
     work: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
@@ -3845,7 +3876,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function renderDial(force){
     var now = Date.now();
-    var sig = Math.floor(now / 30000) + '|' + sessions.length + '|' + plan.length + '|' + breaksLog.length + '|' + (active ? active.type + active.start : '') + '|' + timeCategories.length;
+    var sig = Math.floor(now / 30000) + '|' + sessions.length + '|' + plan.length + '|' + breaksLog.length + '|' + (active ? active.type + active.start : '') + '|' + timeCategories.length + '|' + dialHalf;
     if(!force && sig === dialSig) return;
     dialSig = sig;
     var items = dialItems(now);
@@ -3863,7 +3894,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var next = items.filter(function(it){ return it.state === 'planned' && it.s > now; })[0];
       if(next){ what = 'Next: ' + dialLabel(next.type); until = 'at ' + fmtTod(next.s); }
     }
-    var html = '<div class="dl-wrap">' + dialSvg(items, now) +
+    var html = '<div class="dl-wrap">' + dialHalfBtn('am') + dialHalfBtn('pm') + dialSvg(items, now) +
       '<div class="dl-center"><span class="dl-now">' + escapeHtml(fmtTod(now)) + '</span>' +
       '<span class="dl-what" style="color:' + whatColor + '">' + escapeHtml(what) + '</span>' +
       (until ? '<span class="dl-until">' + escapeHtml(until) + '</span>' : '') + '</div></div>';
@@ -3914,6 +3945,19 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     dialListCard.innerHTML = list;
   }
+  dialCard.addEventListener('click', function(e){
+    var el = e.target;
+    while(el && el !== dialCard){
+      var h = el.getAttribute && el.getAttribute('data-dl-half');
+      if(h){
+        dialHalf = dialHalf === h ? 'day' : h;
+        try{ localStorage.setItem('dtk_dial_half', dialHalf); }catch(err){}
+        renderDial(true);
+        return;
+      }
+      el = el.parentNode;
+    }
+  });
   dialListCard.addEventListener('click', function(e){
     var el = e.target;
     while(el && el !== dialListCard){ if(el.id === 'dialPlanBtn'){ openPlanModal(); return; } el = el.parentNode; }

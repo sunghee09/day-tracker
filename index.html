@@ -635,6 +635,30 @@
   .qp.on i{ background:#0F1013 !important; }
   .qp.on span{ color:#173A2A; }
   .qp-strip{ border-left-color:#4CC38A !important; }
+  .mt-head{ display:flex; justify-content:space-between; align-items:center; margin:18px 0 6px; gap:8px; }
+  .mt-count{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.3px; font-weight:600; }
+  .mt-sort{ position:relative; display:flex; align-items:center; }
+  .mt-sort select{ -webkit-appearance:none; appearance:none; background:transparent; border:1px solid var(--border); border-radius:999px; color:var(--text-dim); font:inherit; font-size:12px; font-weight:600; padding:6px 26px 6px 12px; min-height:32px; cursor:pointer; }
+  .mt-sort::after{ content:""; position:absolute; right:11px; top:50%; width:6px; height:6px; border-right:1.6px solid var(--text-dim); border-bottom:1.6px solid var(--text-dim); transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+  .mt-sort select:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .money-table td:first-child{ white-space:nowrap; }
+  .mp-leg{ display:flex; flex-direction:column; gap:12px; padding:14px 0 6px; }
+  .mp-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:baseline; }
+  .mp-name{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; min-width:0; }
+  .mp-name .dot{ flex:none; }
+  .mp-amt{ font-size:13px; font-variant-numeric:tabular-nums; color:var(--text); white-space:nowrap; }
+  .mp-amt span{ color:var(--text-dim); }
+  .mp-bar{ grid-column:1 / -1; height:5px; border-radius:3px; background:var(--border); overflow:hidden; }
+  .mp-bar i{ display:block; height:100%; border-radius:3px; }
+  .mp-sub{ grid-column:1 / -1; font-size:12px; color:var(--text-dim); margin-top:-1px; }
+  .mp-sub.over{ color:#F0807A; font-weight:600; }
+  .mpm-row{ display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:10px; align-items:center; padding:6px 0; }
+  .mpm-row label{ display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; }
+  .mpm-row .amount-field{ margin:0; }
+  .mpm-row .modal-input{ margin:0; text-align:right; }
+  .mpm-total{ display:flex; justify-content:space-between; font-size:14px; font-weight:700; border-top:1px solid var(--border); margin-top:10px; padding-top:12px; }
+  .mpm-total span:last-child{ font-variant-numeric:tabular-nums; }
   .cl-p{ font-size:13px; color:var(--text-dim); line-height:1.45; margin:0 0 12px; }
   .cl-p b{ color:var(--text); font-weight:600; word-break:break-all; }
   .cl-status{ min-height:20px; font-size:13px; margin-top:10px; color:var(--text-dim); line-height:1.4; }
@@ -873,6 +897,20 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="mpOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mpTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+      <div class="modal-title" id="mpTitle">Monthly spending plan</div>
+      <p class="cl-p">How much you plan to spend on each category every month. Leave it empty for no plan.</p>
+      <div id="mpRows"></div>
+      <div class="mpm-total"><span>Planned per month</span><span id="mpTotal">₩0</span></div>
+      <p class="cl-p" id="mpOldNote" style="margin-top:10px; display:none;"></p>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="mpCancel">Cancel</button>
+        <button class="modal-btn-primary" id="mpSave">Save</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="clModalOverlay" style="display:none;">
     <div class="modal-box" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
       <div class="modal-title">Connect Claude</div>
@@ -921,7 +959,13 @@
         <input class="modal-input amount-input" id="expenseAmountInput" type="text" inputmode="numeric" placeholder="0">
       </div>
       <input class="modal-input note-input" id="expenseNoteInput" type="text" placeholder="Name (optional)">
-      <label class="installment-toggle">
+      <label class="installment-label" for="expenseDateInput" style="display:block;margin-top:12px;">Date</label>
+      <input class="modal-input" id="expenseDateInput" type="date">
+      <div id="expenseCatWrap" style="display:none;">
+        <div class="installment-label">Category</div>
+        <div class="installment-chips" id="expenseCatChips"></div>
+      </div>
+      <label class="installment-toggle" id="installmentToggleLabel">
         <input type="checkbox" id="installmentToggle">
         Split into installments
       </label>
@@ -935,6 +979,7 @@
         <button class="modal-btn-secondary" id="expenseCancelBtn">Cancel</button>
         <button class="modal-btn-primary" id="expenseSaveBtn">Add</button>
       </div>
+      <button type="button" class="de-del" id="expenseDeleteBtn" style="display:none;">Delete</button>
     </div>
   </div>
 
@@ -1193,6 +1238,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     saveTimeCategories(timeCategories);
   }
   var moneyBudget = loadMoneyBudget();
+  var moneySort = (function(){ try{ var v = localStorage.getItem('dtk_money_sort'); return ['newest','oldest','high','low'].indexOf(v) >= 0 ? v : 'newest'; }catch(e){ return 'newest'; } })();
   var editingMoney = false;
   var editingTime = false;
   var activeExpenseCategory = null;
@@ -1289,7 +1335,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function formatDateKey(key){
     var p = key.split('-').map(Number);
     var d = new Date(p[0], p[1]-1, p[2]);
-    return d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    return d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
   }
 
   function computeHistory(){
@@ -1335,7 +1381,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function formatMonthKey(mKey){
     var p = mKey.split('-').map(Number);
-    return new Date(p[0], p[1]-1, 1).toLocaleDateString(undefined, { month:'long', year:'numeric' });
+    return new Date(p[0], p[1]-1, 1).toLocaleDateString('en-US', { month:'long', year:'numeric' });
   }
   function shiftMonth(mKey, delta){
     var p = mKey.split('-').map(Number);
@@ -1518,7 +1564,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var questAddBtn = document.getElementById('questAddBtn');
   var questDoneBtn = document.getElementById('questDoneBtn');
 
-  dateLabel.textContent = new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+  dateLabel.textContent = new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
 
   function renderHistory(){
     var rows = computeHistory();
@@ -1802,14 +1848,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
     var isCurrentMonth = viewMonthMoney === currentMonthKey();
 
-    if(!isCurrentMonth){
+    var planTotal = typeof moneyPlanTotal === 'function' ? moneyPlanTotal() : 0;
+    if(planTotal > 0){
+      moneyBudgetLine.textContent = formatWon(total) + ' spent of ' + formatWon(planTotal) + ' planned' + (isCurrentMonth ? '' : ' in ' + formatMonthKey(viewMonthMoney));
+      moneyBudgetLine.style.color = total > planTotal ? '#E2574C' : 'var(--text-dim)';
+    } else if(!isCurrentMonth){
       moneyBudgetLine.textContent = formatWon(total) + ' spent in ' + formatMonthKey(viewMonthMoney);
       moneyBudgetLine.style.color = 'var(--text-dim)';
     } else if(moneyBudget > 0){
       moneyBudgetLine.textContent = formatWon(total) + ' spent out of ' + formatWon(moneyBudget);
       moneyBudgetLine.style.color = total > moneyBudget ? '#E2574C' : 'var(--text-dim)';
     } else {
-      moneyBudgetLine.textContent = '+ Set a monthly budget';
+      moneyBudgetLine.textContent = '+ Plan your spending';
       moneyBudgetLine.style.color = 'var(--text-dim)';
     }
 
@@ -1819,7 +1869,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       '<button class="month-arrow" id="nextMoneyMonth">\u203A</button>' +
       '</div>';
 
-    if(data.rows.length === 0 && (!isCurrentMonth || moneyBudget <= 0)){
+    if(data.rows.length === 0 && (!isCurrentMonth || moneyBudget <= 0) && !(planTotal > 0)){
       moneyCard.innerHTML = nav + '<div class="history-empty">Nothing logged this month.</div>';
       wireMoneyMonthNav();
       return;
@@ -1849,29 +1899,52 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
     var chart = '<div class="chart-wrap"><svg viewBox="0 0 200 200" width="200" height="200">' + buildDonut(chartVals, chartOrder) + centerHtml + '</svg></div>';
     var legendHtml = '<div class="legend">' + buildLegend(chartVals, chartOrder, formatWon) + '</div>';
+    if(planTotal > 0){
+      var pm = buildPlanMoney(data, total, isCurrentMonth);
+      chart = pm.chart; legendHtml = pm.legend; hasCenterTap = true;
+    }
 
-    var body = data.rows.map(function(e){
+    var sortedRows = data.rows.slice().sort(function(a, b){
+      var ia = expenses.indexOf(a), ib = expenses.indexOf(b);
+      var ta = new Date(a.date).getTime(), tb = new Date(b.date).getTime();
+      if(moneySort === 'oldest') return ta - tb || ia - ib;
+      if(moneySort === 'high') return b.amount - a.amount || tb - ta;
+      if(moneySort === 'low') return a.amount - b.amount || tb - ta;
+      return tb - ta || ib - ia;                                   // newest first; same time = added later first
+    });
+    var body = sortedRows.map(function(e){
       var rowIdx = expenses.indexOf(e);
       var d = new Date(e.date);
-      var dateStr = d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+      var dateStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
       var label = LABELS[e.category] || e.category;
       if(e.installment) label += ' (' + e.installment.index + '/' + e.installment.total + ')';
       var noteHtml = e.note ? '<span class="row-note">' + escapeHtml(e.note) + '</span>' : '';
       return '<tr data-expense-idx="' + rowIdx + '"><td>' + dateStr + '</td><td>' + label + noteHtml + '</td><td>' + formatWon(e.amount) + '</td></tr>';
     }).join('');
-    var table = '<table class="history-table money-table"><thead><tr><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody>' + body + '</tbody></table>';
+    var sortBar = '<div class="mt-head"><span class="mt-count">' + data.rows.length + (data.rows.length === 1 ? ' entry' : ' entries') + '</span>' +
+      '<label class="mt-sort"><span class="sr-only">Sort by</span><select id="moneySortSel">' +
+      [['newest', 'Newest first'], ['oldest', 'Oldest first'], ['high', 'Highest amount'], ['low', 'Lowest amount']].map(function(o){
+        return '<option value="' + o[0] + '"' + (o[0] === moneySort ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select></label></div>';
+    var table = (data.rows.length ? sortBar : '') + '<table class="history-table money-table"><thead><tr><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody>' + body + '</tbody></table>';
 
     moneyCard.innerHTML = nav + chart + legendHtml + table;
+    var sortSel = document.getElementById('moneySortSel');
+    if(sortSel) sortSel.addEventListener('change', function(){
+      moneySort = this.value;
+      try{ localStorage.setItem('dtk_money_sort', moneySort); }catch(err){}
+      renderMoney();
+    });
     if(hasCenterTap){
       var centerTapEl = document.getElementById('pieCenterTap');
-      if(centerTapEl) centerTapEl.addEventListener('click', openMoneyBudgetPrompt);
+      if(centerTapEl) centerTapEl.addEventListener('click', openMoneyPlan);
     }
     var rowEls = moneyCard.querySelectorAll('[data-expense-idx]');
     for(var i=0;i<rowEls.length;i++){
       (function(tr){
         tr.addEventListener('click', function(){
           var idx = parseInt(tr.getAttribute('data-expense-idx'), 10);
-          deleteExpenseAt(idx);
+          openExpenseEdit(idx);
         });
       })(rowEls[i]);
     }
@@ -1888,7 +1961,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var label = LABELS[e.category] || e.category;
     if(e.installment) label += ' (' + e.installment.index + '/' + e.installment.total + ')';
     var d = new Date(e.date);
-    var dateStr = d.toLocaleDateString(undefined, { month:'short', day:'numeric' });
+    var dateStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
     var msg = 'Delete ' + formatWon(e.amount) + ' for ' + label + ' on ' + dateStr + (e.note ? ' (' + e.note + ')' : '') + '?';
     if(!window.confirm(msg)) return;
     expenses.splice(idx, 1);
@@ -1971,8 +2044,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     renderMoney();
   }
 
-  function commitExpense(category, amount, note){
-    var entry = { category: category, amount: Math.round(amount), date: new Date().toISOString() };
+  function commitExpense(category, amount, note, dayKey){
+    var entry = { category: category, amount: Math.round(amount), date: dayKey ? expDateIso(dayKey) : new Date().toISOString() };
     if(note) entry.note = note;
     expenses.push(entry);
     saveExpenses(expenses);
@@ -1983,11 +2056,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // so on (clamped so odd days like the 31st never skip a short month).
   // Rounding remainder goes to the earliest months, one won at a time, so
   // the entries always sum to exactly the original total.
-  function commitInstallments(category, totalAmount, months, note){
+  function commitInstallments(category, totalAmount, months, note, dayKey){
     var groupId = 'grp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var base = Math.floor(totalAmount / months);
     var remainder = totalAmount - base * months;
-    var now = new Date();
+    var now = dayKey ? new Date(expDateIso(dayKey)) : new Date();
     for(var i = 0; i < months; i++){
       var amt = base + (i < remainder ? 1 : 0);
       var d = addMonthsClamped(now, i);
@@ -2043,7 +2116,62 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     installmentPreview.textContent = '\u2248 ' + formatWon(per) + '/month \u00D7 ' + selectedInstallmentMonths + ' months';
   }
 
+  var editingExpenseIdx = null, expenseDelConfirm = false;
+  function expDayKey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // the chosen day as an ISO time: now if it's today, otherwise noon that day (or keepTime's clock time)
+  function expDateIso(key, keepTime){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || '');
+    if(!m) return new Date().toISOString();
+    if(!keepTime && key === expDayKey(new Date())) return new Date().toISOString();
+    var base = keepTime ? new Date(keepTime) : null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3], base ? base.getHours() : 12, base ? base.getMinutes() : 0, base ? base.getSeconds() : 0);
+    return d.toISOString();
+  }
+  function expSetMode(edit){
+    document.getElementById('expenseCatWrap').style.display = edit ? 'block' : 'none';
+    document.getElementById('installmentToggleLabel').style.display = edit ? 'none' : '';
+    if(edit) installmentPanel.style.display = 'none';
+    expenseScanBtn.style.display = edit ? 'none' : '';
+    var del = document.getElementById('expenseDeleteBtn');
+    del.style.display = edit ? 'block' : 'none'; del.textContent = 'Delete'; del.className = 'de-del';
+    expenseSaveBtn.textContent = edit ? 'Save' : 'Add';
+    expenseDelConfirm = false;
+  }
+  function renderExpenseCatChips(){
+    document.getElementById('expenseCatChips').innerHTML = moneyCategories.map(function(c){
+      return '<button type="button" class="installment-chip" data-exp-cat="' + escapeHtml(c.id) + '" data-selected="' + (c.id === activeExpenseCategory) + '">' + escapeHtml(c.label) + '</button>';
+    }).join('');
+  }
+  function openExpenseEdit(idx){
+    var e = expenses[idx]; if(!e) return;
+    editingExpenseIdx = idx;
+    activeExpenseCategory = e.category;
+    expenseModalTitle.textContent = 'Edit' + (e.installment ? ' payment ' + e.installment.index + '/' + e.installment.total : '');
+    expenseAmountInput.value = formatAmountDigits(String(e.amount));
+    expenseNoteInput.value = e.note || '';
+    document.getElementById('expenseDateInput').value = expDayKey(new Date(e.date));
+    expSetMode(true);
+    renderExpenseCatChips();
+    expenseModalOverlay.style.display = 'flex';
+  }
+  document.getElementById('expenseCatChips').addEventListener('click', function(ev){
+    var el = ev.target; while(el && el !== this && !el.getAttribute('data-exp-cat')) el = el.parentNode;
+    if(!el || el === this) return;
+    activeExpenseCategory = el.getAttribute('data-exp-cat');
+    renderExpenseCatChips();
+  });
+  document.getElementById('expenseDeleteBtn').addEventListener('click', function(){
+    if(editingExpenseIdx === null) return;
+    if(!expenseDelConfirm){ expenseDelConfirm = true; this.textContent = 'Tap again to delete'; this.className = 'de-del sure'; return; }
+    expenses.splice(editingExpenseIdx, 1);
+    saveExpenses(expenses);
+    closeExpenseModal();
+    renderMoney();
+  });
   function openExpenseModal(category){
+    editingExpenseIdx = null;
+    expSetMode(false);
+    document.getElementById('expenseDateInput').value = expDayKey(new Date());
     activeExpenseCategory = category;
     expenseModalTitle.textContent = LABELS[category] || category;
     expenseAmountInput.value = '';
@@ -2060,6 +2188,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function closeExpenseModal(){
     expenseModalOverlay.style.display = 'none';
     activeExpenseCategory = null;
+    editingExpenseIdx = null;
   }
 
   function saveExpenseFromModal(){
@@ -2071,10 +2200,22 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       return;
     }
     var note = expenseNoteInput.value.trim();
+    var dayKey = document.getElementById('expenseDateInput').value;
+    if(editingExpenseIdx !== null){
+      var old = expenses[editingExpenseIdx];
+      var upd = { category: activeExpenseCategory, amount: Math.round(n), date: expDateIso(dayKey, old.date) };
+      if(note) upd.note = note;
+      if(old.installment) upd.installment = old.installment;
+      expenses[editingExpenseIdx] = upd;
+      saveExpenses(expenses);
+      closeExpenseModal();
+      renderMoney();
+      return;
+    }
     if(installmentToggle.checked && selectedInstallmentMonths > 1){
-      commitInstallments(activeExpenseCategory, Math.round(n), selectedInstallmentMonths, note);
+      commitInstallments(activeExpenseCategory, Math.round(n), selectedInstallmentMonths, note, dayKey);
     } else {
-      commitExpense(activeExpenseCategory, n, note);
+      commitExpense(activeExpenseCategory, n, note, dayKey);
     }
     closeExpenseModal();
   }
@@ -2255,7 +2396,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var planSelectedCategory = null;
 
   function fmtTod(ms){
-    return new Date(ms).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+    return new Date(ms).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
   }
   function toHHMM(ms){
     var d = new Date(ms);
@@ -3104,7 +3245,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   tabHistory.addEventListener('click', function(){ currentView = 'history'; saveTimeView(); historyDirty = true; render(); });
 
   undoExpenseBtn.addEventListener('click', undoLastExpense);
-  moneyBudgetLine.addEventListener('click', openMoneyBudgetPrompt);
+  moneyBudgetLine.addEventListener('click', function(){ openMoneyPlan(); });
   budgetAmountInput.addEventListener('input', function(){
     budgetAmountInput.value = formatAmountDigits(budgetAmountInput.value);
   });
@@ -4489,6 +4630,114 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   });
   setInterval(function(){ renderQuestStrip(false); }, 5000);
   renderQuestStrip(true);
+
+  // ---- per-category monthly spending plan ----
+  var moneyPlans = (function(){
+    try{ var v = JSON.parse(localStorage.getItem('dtk_money_plans') || '{}');
+      var out = {}; if(v && typeof v === 'object') Object.keys(v).forEach(function(k){ var n = Math.round(+v[k]); if(n > 0) out[k] = n; });
+      return out;
+    }catch(e){ return {}; }
+  })();
+  function moneyPlanTotal(){
+    return moneyCategories.reduce(function(sum, c){ return sum + (moneyPlans[c.id] || 0); }, 0);
+  }
+  function mpArc(a0, a1){ return donutPath(100, 100, 85, 55, a0, a1); }
+  function hexA(hex, a){
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if(!m) return hex;
+    return 'rgba(' + parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16) + ',' + a + ')';
+  }
+  // the donut, the legend and the centre for plan mode
+  function buildPlanMoney(data, total, isCurrentMonth){
+    var cats = data.order.filter(function(id){ return (moneyPlans[id] || 0) > 0 || (data.vals[id] || 0) > 0; });
+    var parts = cats.map(function(id){
+      var p = moneyPlans[id] || 0, x = data.vals[id] || 0, col = COLORS[id] || '#5A5F6B';
+      var segs = p > 0
+        ? [{ v:Math.min(x, p), fill:col }, { v:p - Math.min(x, p), fill:hexA(col, 0.3) }, { v:Math.max(0, x - p), fill:'url(#mpo_' + id.replace(/[^a-zA-Z0-9_-]/g, '') + ')', over:true }]
+        : [{ v:x, fill:col }];
+      return { id:id, p:p, x:x, col:col, segs:segs, size:segs.reduce(function(s, g){ return s + g.v; }, 0) };
+    });
+    var whole = parts.reduce(function(s, c){ return s + c.size; }, 0);
+    var svg = '', defs = '', angle = 0, gap = 2;
+    parts.forEach(function(c){
+      if(c.x > c.p && c.p > 0) defs += '<pattern id="mpo_' + c.id.replace(/[^a-zA-Z0-9_-]/g, '') + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="' + c.col + '"/><line x1="0" y1="0" x2="0" y2="6" stroke="#14121F" stroke-width="2.6"/></pattern>';
+    });
+    parts.forEach(function(c){
+      if(c.size <= 0 || whole <= 0) return;
+      var sweep = c.size / whole * 360, a = angle + gap / 2, end = angle + sweep - gap / 2;
+      c.segs.forEach(function(g){
+        if(g.v <= 0 || end <= a) return;
+        var b = Math.min(end, a + g.v / c.size * (sweep - gap));
+        if(b - a > 0.2) svg += '<path d="' + mpArc(a, b) + '" fill="' + g.fill + '"></path>';
+        a = b;
+      });
+      angle += sweep;
+    });
+    var plan = moneyPlanTotal(), left = plan - total, over = left < 0;
+    var center;
+    if(isCurrentMonth){
+      var now = new Date(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), daysLeft = dim - now.getDate() + 1;
+      center = over
+        ? [{ text: formatWon(-left), size:16, weight:700, color:'#E2574C', dy:-3 }, { text:'over your plan', size:9, weight:600, color:'#8B909C', dy:12 }]
+        : [{ text: formatWon(Math.floor(left / daysLeft)) + '/day', size:15, weight:700, color:'#EDEEF2', dy:-3 },
+           { text: daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' · ' + formatWon(left) + ' left', size:8.5, weight:600, color:'#8B909C', dy:12 }];
+    } else {
+      center = [{ text: formatWon(total), size:16, weight:700, color: over ? '#E2574C' : '#EDEEF2', dy:-3 }, { text:'of ' + formatWon(plan) + ' planned', size:9, weight:600, color:'#8B909C', dy:12 }];
+    }
+    var chart = '<div class="chart-wrap"><svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Spending plan: ' + escapeHtml(formatWon(total)) + ' spent of ' + escapeHtml(formatWon(plan)) + ' planned"><defs>' + defs + '</defs>' + svg +
+      '<circle cx="100" cy="100" r="55" fill="transparent" id="pieCenterTap" style="cursor:pointer;"></circle>' + buildDonutCenterText(center) + '</svg></div>';
+    var legend = '<div class="mp-leg">' + parts.map(function(c){
+      var pct = c.p > 0 ? Math.min(100, Math.round(c.x / c.p * 100)) : 100;
+      var sub = c.p <= 0 ? '<span class="mp-sub">No plan</span>'
+        : c.x > c.p ? '<span class="mp-sub over">' + formatWon(c.x - c.p) + ' over</span>'
+        : '<span class="mp-sub">' + formatWon(c.p - c.x) + ' left</span>';
+      return '<div class="mp-row"><span class="mp-name"><span class="dot" style="background:' + c.col + '"></span>' + escapeHtml(LABELS[c.id] || c.id) + '</span>' +
+        '<span class="mp-amt">' + formatWon(c.x) + (c.p > 0 ? ' <span>/ ' + formatWon(c.p) + '</span>' : '') + '</span>' +
+        '<span class="mp-bar" aria-hidden="true"><i style="width:' + pct + '%;background:' + (c.x > c.p && c.p > 0 ? 'repeating-linear-gradient(45deg,' + c.col + ' 0 5px,#14121F 5px 8px)' : c.col) + '"></i></span>' + sub + '</div>';
+    }).join('') + '</div>';
+    return { chart: chart, legend: legend };
+  }
+
+  function mpRenderTotal(){
+    var sum = 0;
+    moneyCategories.forEach(function(c){
+      var el = document.getElementById('mpIn_' + c.id);
+      var n = parseFloat(rawAmountValue(el ? el.value : ''));
+      if(!isNaN(n) && n > 0) sum += Math.round(n);
+    });
+    document.getElementById('mpTotal').textContent = formatWon(sum);
+  }
+  function openMoneyPlan(){
+    document.getElementById('mpRows').innerHTML = moneyCategories.map(function(c){
+      var v = moneyPlans[c.id];
+      return '<div class="mpm-row"><label for="mpIn_' + escapeHtml(c.id) + '"><span class="dot" style="background:' + (COLORS[c.id] || '#5A5F6B') + '"></span>' + escapeHtml(c.label) + '</label>' +
+        '<div class="amount-field"><span class="amount-prefix">₩</span><input class="modal-input amount-input mp-in" id="mpIn_' + escapeHtml(c.id) + '" type="text" inputmode="numeric" placeholder="0" value="' + (v ? formatAmountDigits(String(v)) : '') + '"></div></div>';
+    }).join('');
+    var note = document.getElementById('mpOldNote');
+    if(moneyBudget > 0 && moneyPlanTotal() === 0){ note.style.display = 'block'; note.textContent = 'Until you plan a category, your old monthly budget (' + formatWon(moneyBudget) + ') is used.'; }
+    else note.style.display = 'none';
+    mpRenderTotal();
+    document.getElementById('mpOverlay').style.display = 'flex';
+  }
+  function closeMoneyPlan(){ document.getElementById('mpOverlay').style.display = 'none'; }
+  document.getElementById('mpRows').addEventListener('input', function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains('mp-in')){ t.value = formatAmountDigits(t.value); mpRenderTotal(); }
+  });
+  document.getElementById('mpCancel').addEventListener('click', closeMoneyPlan);
+  document.getElementById('mpOverlay').addEventListener('click', function(e){ if(e.target === this) closeMoneyPlan(); });
+  document.getElementById('mpSave').addEventListener('click', function(){
+    var next = {};
+    moneyCategories.forEach(function(c){
+      var el = document.getElementById('mpIn_' + c.id);
+      var n = parseFloat(rawAmountValue(el ? el.value : ''));
+      if(!isNaN(n) && n > 0) next[c.id] = Math.round(n);
+    });
+    moneyPlans = next;
+    try{ localStorage.setItem('dtk_money_plans', JSON.stringify(moneyPlans)); }catch(err){}
+    closeMoneyPlan();
+    renderMoney();
+  });
 
   // ---- Claude connector sync ----
   // Pulls plan changes Claude made (through the Cloudflare connector) and

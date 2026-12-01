@@ -505,7 +505,7 @@
   .dl-sw{ display:block; width:14px; height:14px; border-radius:3px; flex:none; }
   .dl-empty{ text-align:center; font-size:13px; color:var(--text-dim); margin-top:12px; line-height:1.45; }
   .dl-card2{ margin-top:12px; }
-  .dl-phead{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .dl-phead{ display:flex; flex-direction:column; gap:0; }
   .dl-h2{ font-size:17px; font-weight:700; margin:0; letter-spacing:-.2px; }
   .dl-psub{ font-size:12px; color:var(--text-dim); margin-top:2px; }
   .dl-btn{ min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:600; cursor:pointer; -webkit-appearance:none; appearance:none; }
@@ -525,12 +525,17 @@
   .dl-half-am{ left:0; } .dl-half-pm{ right:0; }
   .dl-half-am.on{ background:#E8C24A; border-color:#E8C24A; color:#14121F; }
   .dl-half-pm.on{ background:#6C6FF0; border-color:#6C6FF0; color:#fff; }
+  button.dl-row{ width:100%; background:transparent; border-left:0; border-right:0; border-bottom:0; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  button.dl-row:active{ background:rgba(255,255,255,.06); }
+  .de-del{ display:block; width:100%; min-height:44px; margin-top:10px; border-radius:12px; border:1px solid rgba(240,128,122,.35); background:transparent; color:#F0807A; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .de-del.sure{ background:#F0807A; color:#14121F; border-color:#F0807A; }
+  .de-err{ min-height:18px; font-size:13px; color:#F0807A; margin-top:10px; line-height:1.4; }
+  .de-fixed{ display:inline-block; padding:10px 14px; border-radius:999px; background:#23332B; color:#4CC38A; font-size:14px; font-weight:600; }
   .view-tabs{ margin-bottom:16px; }
   .view-tabs .tab{ min-height:44px; padding:12px; border-radius:12px; background:var(--card); font-size:14px; font-weight:700; }
   .view-tabs .tab[data-active="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
-  #timeSection[data-view="dial"] #timeButtons, #timeSection[data-view="history"] #timeButtons,
-  #timeSection[data-view="dial"] #nudgeCard, #timeSection[data-view="history"] #nudgeCard,
-  #timeSection[data-view="dial"] #planCard, #timeSection[data-view="history"] #planCard{ display:none !important; }
+  #timeSection[data-view="history"] #timeButtons, #timeSection[data-view="history"] #nudgeCard,
+  #timeSection[data-view="history"] #planCard, #timeSection[data-view="dial"] #planCard, #todayCard{ display:none !important; }
 
   .mode-tabs{ position:fixed; left:0; right:0; bottom:0; z-index:400; margin:0; display:flex; justify-content:center; gap:0;
     padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px); background:rgba(22,24,29,0.92);
@@ -613,10 +618,10 @@
     <button class="mode-tab" id="modeTodoBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.5 6.5l1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2M3.5 17.5l1.2 1.2 2-2.2"/></svg><span>To Do</span><i class="nav-dot"></i></button>
   </nav>
 
-  <div id="timeSection" data-view="today">
+  <div id="timeSection" data-view="dial">
     <div class="tabs view-tabs" role="tablist" aria-label="Time views">
-      <button class="tab" id="tabToday" data-active="true">Today</button>
-      <button class="tab" id="tabDial" data-active="false">Day dial</button>
+      <button class="tab" id="tabToday" data-active="false" hidden>Today</button>
+      <button class="tab" id="tabDial" data-active="true">Day dial</button>
       <button class="tab" id="tabHistory" data-active="false">History</button>
     </div>
     <div class="buttons" id="timeButtons"></div>
@@ -815,6 +820,30 @@
     </div>
   </div>
   <div class="cl-toast" id="clToast" role="status" aria-live="polite"></div>
+
+  <div class="modal-overlay" id="deOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="deTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
+      <div class="modal-title" id="deTitle">Edit block</div>
+      <div class="installment-label" style="margin-top:0;">Category</div>
+      <div class="installment-chips" id="deChips"></div>
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1; min-width:0;">
+          <label class="installment-label" for="deFrom" style="display:block">From</label>
+          <input class="modal-input" id="deFrom" type="time">
+        </div>
+        <div style="flex:1; min-width:0;">
+          <label class="installment-label" for="deTo" style="display:block">To</label>
+          <input class="modal-input" id="deTo" type="time">
+        </div>
+      </div>
+      <div class="de-err" id="deErr" role="alert"></div>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="deCancel">Cancel</button>
+        <button class="modal-btn-primary" id="deSave">Save</button>
+      </div>
+      <button type="button" class="de-del" id="deDelete">Delete</button>
+    </div>
+  </div>
 
   <div class="modal-overlay" id="expenseModalOverlay" style="display:none;">
     <div class="modal-box">
@@ -1097,7 +1126,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   syncMoneyCategoryLookups();
   syncTimeCategoryLookups();
   var mode = 'time';
-  var currentView = (function(){ try{ var v = localStorage.getItem('dtk_time_view'); return v === 'dial' || v === 'history' ? v : 'today'; }catch(e){ return 'today'; } })();
+  var currentView = (function(){ try{ var v = localStorage.getItem('dtk_time_view'); return v === 'history' ? v : 'dial'; }catch(e){ return 'dial'; } })();
   function saveTimeView(){ try{ localStorage.setItem('dtk_time_view', currentView); }catch(e){} }
   var viewMonth = null;
   var viewMonthMoney = null;
@@ -1579,6 +1608,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     undoBtn.style.display = (sessions.length > 0 || active) ? 'block' : 'none';
 
     tabToday.setAttribute('data-active', String(currentView === 'today'));
+    if(currentView === 'today') currentView = 'dial';
     tabHistory.setAttribute('data-active', String(currentView === 'history'));
     tabDial.setAttribute('data-active', String(currentView === 'dial'));
     timeSection.setAttribute('data-view', currentView);
@@ -2904,7 +2934,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     moneySection.style.display = mode === 'money' ? 'block' : 'none';
     todoSection.style.display = mode === 'todo' ? 'block' : 'none';
     footnote.textContent = mode === 'time'
-      ? "Resets at midnight. \"Other\" is whatever's left of the 24 hours."
+      ? "Solid is logged, striped is planned. Resets at midnight."
       : mode === 'money'
         ? 'Just logs what you tap in. Nothing here is automatic.'
         : 'Saved on this phone only. Tap + Add to save an idea.';
@@ -3760,6 +3790,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // Solid = logged (sessions + finished breaks), striped = still planned.
   var DIAL_BREAK_COLOR = '#4CC38A';
   var dialSig = '';
+  var dialRowRefs = [];
   function dialDur(ms){ var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); m = m % 60; return h ? h + 'h' + (m ? ' ' + m + 'm' : '') : m + 'm'; }
   function dialAngle(ms, t0){ return (ms - t0) / 86400000 * 2 * Math.PI; }
   function dialPt(a, r){ return [150 + r * Math.sin(a), 150 - r * Math.cos(a)]; }
@@ -3773,19 +3804,19 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // Everything on today's clock, as {type, s, e, state:'logged'|'now'|'planned'}
   function dialItems(now){
     var t0 = startOfToday(), t1 = t0 + 86400000, out = [];
-    function add(type, s, e, state){
+    function add(type, s, e, state, ref){
       s = Math.max(s, t0); e = Math.min(e, t1);
-      if(e > s) out.push({ type:type, s:s, e:e, state:state });
+      if(e > s) out.push({ type:type, s:s, e:e, state:state, ref:ref });
     }
-    sessions.forEach(function(x){ add(x.type, new Date(x.start).getTime(), new Date(x.end).getTime(), 'logged'); });
-    breaksLog.forEach(function(b){ add('break', new Date(b.start).getTime(), new Date(b.end).getTime(), 'logged'); });
-    if(active) add(active.type, new Date(active.start).getTime(), now, 'now');
-    plan.forEach(function(b){
+    sessions.forEach(function(x, i){ add(x.type, new Date(x.start).getTime(), new Date(x.end).getTime(), 'logged', 'session:' + i); });
+    breaksLog.forEach(function(b, i){ add('break', new Date(b.start).getTime(), new Date(b.end).getTime(), 'logged', 'brk:' + i); });
+    if(active) add(active.type, new Date(active.start).getTime(), now, 'now', 'active');
+    plan.forEach(function(b, i){
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime(), type = b.kind === 'break' ? 'break' : b.type;
       if(s < now && e > now){
-        if(!active) add(type, s, now, 'now');           // running block: first part counts as happening
-        add(type, Math.max(s, now), e, 'planned');
-      } else add(type, s, e, 'planned');
+        if(!active) add(type, s, now, 'now', 'plan:' + i);           // running block: first part counts as happening
+        add(type, Math.max(s, now), e, 'planned', 'plan:' + i);
+      } else add(type, s, e, 'planned', 'plan:' + i);
     });
     out.sort(function(a, b){ return a.s - b.s || a.e - b.e; });
     return out;
@@ -3865,12 +3896,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var rows = [];
     items.forEach(function(it){
       var last = rows[rows.length - 1];
-      if(last && last.type === it.type && Math.abs(last.e - it.s) < 60000 && (last.state === it.state || (last.state === 'now' && it.state === 'planned'))){
+      if(last && last.type === it.type && Math.abs(last.e - it.s) < 60000 && last.state === 'now' && it.state === 'planned'){
         last.e = Math.max(last.e, it.e);
-        if(it.state === 'planned' && last.state === 'now') last.split = it.s;
+        last.split = it.s;
+        if(it.ref && it.ref.indexOf('plan:') === 0) last.ref = it.ref;     // edit the planned block, not the running timer
         return;
       }
-      rows.push({ type:it.type, s:it.s, e:it.e, state:it.state });
+      rows.push({ type:it.type, s:it.s, e:it.e, state:it.state, ref:it.ref });
     });
     return rows;
   }
@@ -3919,16 +3951,19 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         '<span><i class="dl-sw" style="background:repeating-linear-gradient(45deg,#A9AEBB 0 2px,var(--border) 2px 5px)"></i>Planned</span>' +
         '<span><i class="dl-sw" style="background:var(--text);width:3px;border-radius:2px"></i>Now</span></div>';
     } else {
-      html += '<div class="dl-empty">Nothing on today\'s clock yet. Start a timer from Today, or plan your day below.</div>';
+      html += '<div class="dl-empty">Nothing on today\'s clock yet. Tap a category above to start, or plan your day below.</div>';
     }
     dialCard.innerHTML = html;
     // today's list
     var rows = dialRows(items, now);
-    var list = '<div class="dl-phead"><div><h2 class="dl-h2">Today\'s plan</h2><div class="dl-psub">Plan my day + what you logged</div></div>' +
-      '<button type="button" class="dl-btn" id="dialPlanBtn">Plan my day</button></div>';
+    var list = '<div class="dl-phead"><div><h2 class="dl-h2">Today\'s plan</h2><div class="dl-psub">What you logged and what\'s planned</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+      (plan.length ? '<button type="button" class="dl-btn" id="dialEndBtn">End plan</button>' : '') +
+      '<button type="button" class="dl-btn" id="dialPlanBtn">Plan my day</button></div></div>';
     if(!rows.length){
       list += '<div class="dl-empty">No plan yet for today.</div>';
     } else {
+      dialRowRefs = [];
       list += '<div class="dl-rows">' + rows.map(function(r){
         var dur = r.e - r.s, sub, isNow = r.state === 'now', bar = '';
         if(isNow){
@@ -3938,9 +3973,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         } else {
           sub = dialDur(dur) + ' · ' + (r.state === 'logged' ? 'logged' : 'planned');
         }
-        return '<div class="dl-row' + (isNow ? ' now' : '') + '"><div class="dl-tm"><span>' + escapeHtml(fmtTod(r.s)) + '</span><span class="e">' + escapeHtml(fmtTod(r.e)) + '</span></div>' +
+        dialRowRefs.push(r.ref);
+        return '<button type="button" class="dl-row' + (isNow ? ' now' : '') + '" data-dl-row="' + (dialRowRefs.length - 1) + '" aria-label="' + escapeHtml(dialLabel(r.type) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (r.ref === 'active' ? '' : ', tap to edit')) + '"><div class="dl-tm"><span>' + escapeHtml(fmtTod(r.s)) + '</span><span class="e">' + escapeHtml(fmtTod(r.e)) + '</span></div>' +
           dialIcon(r.type) + '<div><div class="dl-tt">' + escapeHtml(dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</div>' +
-          '<div class="dl-ts">' + escapeHtml(sub) + '</div>' + bar + '</div></div>';
+          '<div class="dl-ts">' + escapeHtml(sub) + '</div>' + bar + '</div></button>';
       }).join('') + '</div>';
     }
     dialListCard.innerHTML = list;
@@ -3960,9 +3996,112 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   });
   dialListCard.addEventListener('click', function(e){
     var el = e.target;
-    while(el && el !== dialListCard){ if(el.id === 'dialPlanBtn'){ openPlanModal(); return; } el = el.parentNode; }
+    while(el && el !== dialListCard){ if(el.id === 'dialPlanBtn'){ openPlanModal(); return; } if(el.id === 'dialEndBtn'){ endPlanNow(); renderDial(true); return; } var ri = el.getAttribute && el.getAttribute('data-dl-row'); if(ri !== null && ri !== undefined && ri !== ''){ dialOpenEdit(dialRowRefs[+ri]); return; } el = el.parentNode; }
   });
   tabDial.addEventListener('click', function(){ currentView = 'dial'; saveTimeView(); renderDial(true); render(); });
+
+  // ---- edit / delete a block from Today's plan ----
+  var dialEdit = null;   // { kind:'plan'|'session'|'brk', idx, type, base }
+  function dialHM(ms){ var d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function dialFromHM(base, hm){
+    var m = /^(\d{2}):(\d{2})$/.exec(hm || ''); if(!m) return NaN;
+    var d = new Date(base); d.setHours(+m[1], +m[2], 0, 0); return d.getTime();
+  }
+  function dialEditSrc(){
+    if(!dialEdit) return null;
+    return dialEdit.kind === 'plan' ? plan[dialEdit.idx] : dialEdit.kind === 'session' ? sessions[dialEdit.idx] : breaksLog[dialEdit.idx];
+  }
+  function dialRenderEditChips(){
+    var opts = timeCategories.map(function(c){ return { id:c.id, label:c.label }; });
+    if(dialEdit.kind === 'plan') opts.push({ id:'break', label:'Walk break' });
+    var chips = document.getElementById('deChips');
+    chips.innerHTML = dialEdit.kind === 'brk' ? '<span class="de-fixed">Walk break</span>' : opts.map(function(o){
+      return '<button type="button" class="installment-chip" data-de-type="' + escapeHtml(o.id) + '" data-selected="' + (o.id === dialEdit.type) + '">' + escapeHtml(o.label) + '</button>';
+    }).join('');
+  }
+  function dialOpenEdit(ref){
+    if(!ref) return;
+    if(ref === 'active'){ clToast('That timer is running. Stop it first to edit it.'); return; }
+    var p = ref.split(':'), kind = p[0], idx = +p[1];
+    var src = kind === 'plan' ? plan[idx] : kind === 'session' ? sessions[idx] : breaksLog[idx];
+    if(!src) return;
+    var s = new Date(src.start).getTime(), e = new Date(src.end).getTime();
+    dialEdit = { kind:kind, idx:idx, type: kind === 'brk' || src.kind === 'break' ? 'break' : src.type, base:s, start:s, end:e, confirm:false };
+    document.getElementById('deTitle').textContent = kind === 'plan' ? 'Edit planned block' : 'Edit logged time';
+    document.getElementById('deFrom').value = dialHM(s);
+    document.getElementById('deTo').value = dialHM(e);
+    document.getElementById('deErr').textContent = '';
+    var del = document.getElementById('deDelete'); del.textContent = 'Delete'; del.className = 'de-del';
+    dialRenderEditChips();
+    document.getElementById('deOverlay').style.display = 'flex';
+  }
+  function dialCloseEdit(){ dialEdit = null; document.getElementById('deOverlay').style.display = 'none'; }
+  function dialAfterEdit(){
+    historyDirty = true;
+    renderPlan();
+    render();
+    renderDial(true);
+    if(typeof checkNudges === 'function') checkNudges();
+  }
+  function dialSaveEdit(){
+    var err = document.getElementById('deErr');
+    var s = dialFromHM(dialEdit.base, document.getElementById('deFrom').value);
+    var e = dialFromHM(dialEdit.base, document.getElementById('deTo').value);
+    if(isNaN(s) || isNaN(e)){ err.textContent = 'Pick a start and end time.'; return; }
+    if(e <= s) e += 86400000;                                     // runs past midnight
+    if(e - s > 16 * 3600000){ err.textContent = 'That\'s longer than 16 hours. Check the times.'; return; }
+    var now = Date.now(), k = dialEdit.kind, type = dialEdit.type;
+    if(k !== 'plan' && e > now + 60000){ err.textContent = 'Logged time can\'t end in the future.'; return; }
+    // no overlapping blocks of the same list
+    var list = k === 'plan' ? plan : k === 'session' ? sessions : breaksLog;
+    var clash = null;
+    list.forEach(function(x, i){
+      if(i === dialEdit.idx) return;
+      var xs = new Date(x.start).getTime(), xe = new Date(x.end).getTime();
+      if(xs < e && xe > s && !clash) clash = x;
+    });
+    if(clash){
+      var cl = clash.kind === 'break' || k === 'brk' ? 'Walk break' : (LABELS[clash.type] || clash.type);
+      err.textContent = 'That overlaps ' + cl + ' ' + fmtTod(new Date(clash.start).getTime()) + '–' + fmtTod(new Date(clash.end).getTime()) + '. Change or delete that one first.';
+      return;
+    }
+    var S = new Date(s).toISOString(), E = new Date(e).toISOString();
+    if(k === 'plan'){
+      plan[dialEdit.idx] = type === 'break' ? { kind:'break', start:S, end:E } : { kind:'work', type:type, start:S, end:E };
+      plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
+      saveJson('dtk_plan', plan);
+      syncPlan();
+    } else if(k === 'session'){
+      sessions[dialEdit.idx] = Object.assign({}, sessions[dialEdit.idx], { type:type, start:S, end:E });
+      sessions.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
+      saveSessions(sessions);
+    } else {
+      breaksLog[dialEdit.idx] = { start:S, end:E };
+      saveJson('dtk_breaks', breaksLog);
+    }
+    dialCloseEdit();
+    dialAfterEdit();
+  }
+  function dialDeleteEdit(){
+    var del = document.getElementById('deDelete');
+    if(!dialEdit.confirm){ dialEdit.confirm = true; del.textContent = 'Tap again to delete'; del.className = 'de-del sure'; return; }
+    var k = dialEdit.kind;
+    if(k === 'plan'){ plan.splice(dialEdit.idx, 1); saveJson('dtk_plan', plan); }
+    else if(k === 'session'){ sessions.splice(dialEdit.idx, 1); saveSessions(sessions); }
+    else { breaksLog.splice(dialEdit.idx, 1); saveJson('dtk_breaks', breaksLog); }
+    dialCloseEdit();
+    dialAfterEdit();
+  }
+  document.getElementById('deChips').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !el.getAttribute('data-de-type')) el = el.parentNode;
+    if(!el || el === this || !dialEdit) return;
+    dialEdit.type = el.getAttribute('data-de-type');
+    dialRenderEditChips();
+  });
+  document.getElementById('deCancel').addEventListener('click', dialCloseEdit);
+  document.getElementById('deSave').addEventListener('click', function(){ if(dialEdit) dialSaveEdit(); });
+  document.getElementById('deDelete').addEventListener('click', function(){ if(dialEdit) dialDeleteEdit(); });
+  document.getElementById('deOverlay').addEventListener('click', function(e){ if(e.target === this) dialCloseEdit(); });
 
   // ---- Settings sheet + to-do reminder ----
   var REM_KEY = 'dtk_todo_remind', REM_SEEN_KEY = 'dtk_todo_remind_seen';

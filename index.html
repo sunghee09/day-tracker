@@ -5471,7 +5471,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         var s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
         if(isNaN(s) || e <= s) return;
         if(b.kind === 'break'){ plan.push({ kind:'break', start:b.start, end:b.end }); return; }
-        if(!timeCategories.some(function(c){ return c.id === b.type; })) return;
+        if(/^(break|walk|walking)/i.test(String(b.type || ''))){ plan.push({ kind:'break', start:b.start, end:b.end }); return; }
+        if(!timeCategories.some(function(c){ return c.id === b.type; })){           // not one of hers -> Productivity
+          var dc = timeCategories.filter(function(c){ return c.id === 'productive' || /^product/i.test(c.label); })[0] || timeCategories[0];
+          if(!dc) return;
+          b = { type:dc.id, start:b.start, end:b.end };
+        }
         plan.push({ kind:'work', type:b.type, start:b.start, end:b.end });
         added.push(b);
       });

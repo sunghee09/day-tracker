@@ -2088,7 +2088,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var label = LABELS[e.category] || e.category;
       if(e.installment) label += ' (' + e.installment.index + '/' + e.installment.total + ')';
       if(e.sub) label += '<span class="sub-mark" aria-label="monthly">↻</span>';
-      var noteHtml = e.note ? '<span class="row-note">' + escapeHtml(e.note) + '</span>' : '';
+      var bought = '';
+      if(e.installment && e.installment.index > 1){
+        var first = expenses.filter(function(x){ return x.installment && x.installment.groupId === e.installment.groupId && x.installment.index === 1; })[0];
+        var bd = first ? new Date(first.date) : addMonthsClamped(d, 1 - e.installment.index);
+        bought = 'bought ' + bd.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+      }
+      var noteHtml = (e.note || bought) ? '<span class="row-note">' + escapeHtml([e.note, bought].filter(Boolean).join(' · ')) + '</span>' : '';
       return '<tr data-expense-idx="' + rowIdx + '"><td>' + dateStr + '</td><td>' + label + noteHtml + '</td><td>' + formatWon(e.amount) + '</td></tr>';
     }).join('');
     var sortBar = '<div class="mt-head"><span class="mt-count">' + data.rows.length + (data.rows.length === 1 ? ' entry' : ' entries') + '</span>' +

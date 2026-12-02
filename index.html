@@ -2380,7 +2380,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(note) upd.note = note;
       if(old.installment) upd.installment = old.installment;
       if(old.sub) upd.sub = old.sub;
+      if(old.sub) upd.sub = { id: old.sub.id, month: old.sub.month };
       expenses[editingExpenseIdx] = upd;
+      if(upd.sub && typeof subMoved === 'function') subMoved(upd);
       saveExpenses(expenses);
       closeExpenseModal();
       renderMoney();
@@ -5332,6 +5334,42 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     saveSubs();
     return added;
   }
+  function subExpYm(e){ return subYm(new Date(e.date)); }
+  // a subscription charge was moved to another month on the Money list:
+  // that month counts as paid, and the month it left gets charged again
+  function subMoved(e){
+    var sb = subs.filter(function(x){ return x.id === e.sub.id; })[0];
+    var ym = subExpYm(e), from = e.sub.month;
+    e.sub.month = ym;
+    if(sb && ym !== from){
+      var stillThere = expenses.some(function(x){ return x !== e && x.sub && x.sub.id === sb.id && subExpYm(x) === from; });
+      if(!stillThere) sb.done = sb.done.filter(function(m){ return m !== from; });
+      if(sb.done.indexOf(ym) < 0) sb.done.push(ym);
+      if(ym < sb.start) sb.start = ym;
+    }
+    saveExpenses(expenses);
+    saveSubs();
+    applySubs();
+  }
+  // repair: older edits dropped the subscription link from a moved charge
+  (function(){
+    var fixed = false;
+    subs.forEach(function(sb){
+      expenses.forEach(function(e){
+        if(e.sub || e.installment || e.note !== sb.name || e.category !== sb.category || e.amount !== sb.amount) return;
+        var ym = subExpYm(e);
+        if(ym < sb.start && ym < subYm(new Date(Date.now() - 62 * 864e5))) return;      // an old one-off, not this subscription
+        e.sub = { id:sb.id, month:ym }; fixed = true;
+        if(sb.done.indexOf(ym) < 0){
+          var empty = sb.done.filter(function(m){ return !expenses.some(function(x){ return x.sub && x.sub.id === sb.id && subExpYm(x) === m; }); }).sort();
+          if(empty.length) sb.done = sb.done.filter(function(m){ return m !== empty[empty.length - 1]; });
+          sb.done.push(ym);
+        }
+        if(ym < sb.start) sb.start = ym;
+      });
+    });
+    if(fixed){ saveExpenses(expenses); saveSubs(); }
+  })();
   // the Subscriptions category, added once (if you delete it, it stays deleted)
   (function(){
     var flag = null; try{ flag = localStorage.getItem('dtk_money_subcat'); }catch(e){}
@@ -5436,7 +5474,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && applySubs() && mode === 'money') renderMoney(); });
   setInterval(function(){ if(applySubs() && mode === 'money') renderMoney(); }, 60000);
-  if(applySubs()) renderMoney();
+  applySubs();                                   // Money draws itself a moment later, once its month is set
 
   // ---- Claude connector sync ----
   // Pulls plan changes Claude made (through the Cloudflare connector) and

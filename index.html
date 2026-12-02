@@ -566,6 +566,9 @@
   .t2-plans{ margin-top:12px; display:flex; flex-wrap:wrap; gap:6px; }
   .t2-plans span{ display:inline-flex; align-items:center; gap:4px; padding:4px 4px 4px 10px; border-radius:999px; background:#22324A; color:#9CC3FF; font-size:12.5px; font-weight:600; }
   .t2-plans button{ width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:#9CC3FF; cursor:pointer; font-size:15px; }
+
+  .t2-calhead{ flex-wrap:nowrap; margin-bottom:8px; }
+  .t2-weekhead.month{ justify-content:flex-end; }
   .dl-wrap{ position:relative; display:flex; justify-content:center; }
   .dl-wrap svg{ width:100%; max-width:300px; height:auto; display:block; }
   .dl-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none; max-width:150px; }
@@ -851,16 +854,14 @@
     <div class="t2-daylist" id="tdDayList"></div>
 
     <section class="td-card td-cal" id="tdCalWrap" style="display:none;" aria-labelledby="tdCalH">
-      <div class="td-cal-head">
-        <div class="td-cal-top">
-          <h2 class="td-h2" id="tdCalH">Done so far</h2>
-          <button type="button" class="td-btn" id="tdCalMode">To-do</button>
-        </div>
+      <h2 class="sr-only" id="tdCalH">Done so far</h2>
+      <div class="td-cal-head t2-calhead">
         <div class="td-cal-nav">
           <button type="button" class="td-nbtn" id="tdCalPrev" aria-label="Previous month">&#8249;</button>
           <span class="td-mlabel" id="tdCalMonth"></span>
           <button type="button" class="td-nbtn" id="tdCalNext" aria-label="Next month">&#8250;</button>
         </div>
+        <button type="button" class="td-btn" id="tdCalMode">To-do</button>
       </div>
       <div class="td-grid" id="tdCalGrid"></div>
       <div class="td-legend" id="tdLegend"></div>
@@ -4386,6 +4387,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     tdEl('tdDayList').innerHTML = dl;
     tdEl('tdMonthBtn').setAttribute('aria-expanded', String(t2MonthOpen));
     tdEl('tdCalWrap').style.display = t2MonthOpen ? 'block' : 'none';
+    ['tdWkPrev','tdWkLabel','tdWkNext','tdWeekStrip','tdDayList'].forEach(function(id){ tdEl(id).style.display = t2MonthOpen ? 'none' : ''; });
+    var wh = tdEl('tdMonthBtn').parentNode; if(wh && wh.classList) wh.classList.toggle('month', t2MonthOpen);
   }
   // the card sheet: everything about one item
   function t2RenderSheet(){

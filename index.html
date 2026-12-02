@@ -488,6 +488,84 @@
   .td-ghost{ position:fixed; left:0; top:0; z-index:9999; pointer-events:none; max-width:220px; padding:10px 14px; border-radius:12px; background:#F06595; color:#14121F; font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 8px 24px rgba(0,0,0,.45); }
   .td-day.drop{ background:#2563c9 !important; color:#fff; transform:scale(1.12); box-shadow:0 0 0 3px #fff; }
   body.td-dragging{ -webkit-user-select:none; user-select:none; }
+  .t2-top{ display:flex; gap:8px; align-items:center; margin-bottom:14px; }
+  .t2-search{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text-dim); }
+  .t2-search svg{ width:18px; height:18px; flex:none; }
+  .t2-search input{ flex:1; min-width:0; background:transparent; border:0; outline:0; color:var(--text); font:inherit; font-size:16px; }
+  .t2-search:focus-within{ border-color:var(--text-dim); }
+  .t2-add{ min-height:44px; flex:none; }
+  .t2-weekhead{ display:flex; align-items:center; gap:4px; font-size:13px; font-weight:700; }
+  .t2-weekhead #tdWkLabel{ flex:1; text-align:center; }
+  .t2-wnav{ width:44px; height:36px; border:0; background:transparent; color:var(--text-dim); font-size:22px; cursor:pointer; }
+  .t2-monthbtn{ min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--text-dim); font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+  .t2-monthbtn[aria-expanded="true"]{ background:var(--border); color:var(--text); }
+  .t2-week{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-top:4px; }
+  .t2-day{ min-height:58px; border:0; border-radius:12px; background:transparent; color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; padding:0; font:inherit; }
+  .t2-day .dn{ font-size:11px; color:var(--text-dim); font-weight:600; }
+  .t2-day .dd{ font-size:15px; font-weight:700; }
+  .t2-day .dots{ display:flex; gap:3px; height:5px; }
+  .t2-day .dots i{ display:block; width:5px; height:5px; border-radius:50%; }
+  .t2-day.today{ background:var(--text); color:var(--bg); }
+  .t2-day.today .dn{ color:#4A4F5B; }
+  .t2-day.sel{ box-shadow:inset 0 0 0 2px #6E9BEA; }
+  .t2-day.drop{ background:#2563c9 !important; color:#fff; }
+  .t2-daylist{ font-size:13px; color:var(--text-dim); }
+  .t2-daylist:not(:empty){ margin-top:8px; padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid var(--border); }
+  .t2-daylist button{ display:flex; width:100%; min-height:40px; align-items:center; gap:8px; border:0; background:transparent; color:var(--text); font:inherit; font-size:14px; text-align:left; cursor:pointer; padding:0; }
+  .t2-daylist i{ display:block; width:8px; height:8px; border-radius:50%; flex:none; }
+  #tdCalWrap{ margin-top:12px; }
+  .t2-sec{ display:flex; justify-content:space-between; align-items:baseline; margin:22px 0 8px; }
+  .t2-wkrow{ display:flex; align-items:center; gap:10px; min-height:60px; padding:6px 10px 6px 4px; border-radius:14px; background:var(--card); border:1px solid var(--border); margin-bottom:8px; }
+  .t2-wkrow .td-grip{ margin:0; border-radius:10px; min-height:44px; }
+  .t2-open{ font-size:13px; color:var(--text-dim); padding:2px 2px 0; }
+  .t2-seg{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; border-radius:14px; background:var(--card); border:1px solid var(--border); margin-top:22px; }
+  .t2-seg button{ min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--text-dim); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .t2-seg button span{ font-weight:500; margin-left:5px; opacity:.8; }
+  .t2-seg button[aria-selected="true"]{ background:var(--text); color:var(--bg); }
+  #tdSubsWrap{ margin-top:10px; }
+  #tdSubsWrap:empty, #tdSubsWrap.hide{ display:none; }
+  .t2-list{ margin-top:6px; }
+  .t2-row{ display:flex; align-items:center; gap:4px; min-height:60px; border-bottom:1px solid var(--border); }
+  .t2-cb{ width:44px; height:44px; flex:none; border:0; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; margin-left:-8px; padding:0; }
+  .t2-cb i{ display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:7px; border:2px solid #4A4F5B; color:#16181D; font-style:normal; font-size:13px; font-weight:800; }
+  .t2-cb.on i{ background:#4CC38A; border-color:#4CC38A; }
+  .t2-body{ flex:1; min-width:0; min-height:60px; border:0; background:transparent; color:var(--text); text-align:left; padding:8px 0; cursor:pointer; display:flex; align-items:center; gap:12px; font:inherit; }
+  .t2-tx{ flex:1; min-width:0; }
+  .t2-tx b{ display:block; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .t2-tx small{ display:block; font-size:12.5px; color:var(--text-dim); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .t2-row.done .t2-tx b{ color:var(--text-dim); text-decoration:line-through; }
+  .t2-tile{ width:42px; height:42px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:#16181D; overflow:hidden; }
+  .t2-tile img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .t2-badge{ display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#9CC3FF; margin-right:6px; }
+  .t2-pk{ flex:none; min-height:36px; padding:0 12px; border-radius:999px; border:1px solid #3A3F4B; background:transparent; color:var(--text-dim); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+  .t2-pk.on{ background:#F06595; border-color:#F06595; color:#16181D; }
+  .t2-chev{ color:#4A4F5B; flex:none; width:16px; height:16px; }
+  .t2-quote{ margin-top:14px; border-radius:18px; background:#211F2E; border:1px solid #3B3357; padding:18px 16px 12px; }
+  .t2-quote .k{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#CDB9FF; }
+  .t2-quote p{ margin:10px 0 0; font-size:19px; line-height:1.4; font-weight:600; min-height:54px; }
+  .t2-qnav{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; }
+  .t2-qnav span{ font-size:12px; color:var(--text-dim); font-weight:600; }
+  .t2-qnav div{ display:flex; gap:6px; }
+  .t2-qbtn{ min-width:44px; height:44px; border-radius:12px; border:1px solid #3B3357; background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:600; cursor:pointer; padding:0 10px; }
+  .t2-donebtn{ display:block; width:100%; min-height:48px; margin-top:12px; border:0; background:transparent; color:var(--text-dim); font:inherit; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; }
+  .t2-donebtn:empty{ display:none; }
+  .t2-empty{ padding:22px 4px; color:var(--text-dim); font-size:14px; text-align:center; }
+  .t2-sheetwrap{ align-items:flex-end !important; padding:0 !important; }
+  .t2-sheet{ width:100%; max-width:560px; margin:0 auto; background:var(--card); border-radius:22px 22px 0 0; border:1px solid var(--border); border-bottom:0; padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 22px); max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .t2-grab{ width:40px; height:5px; border-radius:3px; background:#3A3F4B; margin:0 auto 14px; }
+  .t2-cat{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px; color:#16181D; }
+  .t2-sheet h3{ margin:8px 0 0; font-size:22px; line-height:1.25; font-weight:700; }
+  .t2-meta{ font-size:13.5px; color:var(--text-dim); margin-top:6px; }
+  .t2-note{ font-size:14.5px; line-height:1.5; margin-top:14px; white-space:pre-line; }
+  .t2-sheet .td-info, .t2-sheet .td-tags, .t2-sheet .td-thumbs{ margin-top:12px; }
+  .t2-acts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:18px; }
+  .t2-acts .td-btn{ min-height:48px; justify-content:center; text-align:center; display:flex; align-items:center; }
+  .t2-acts .full{ grid-column:1 / -1; }
+  .t2-links{ display:flex; justify-content:center; gap:18px; margin-top:12px; }
+  .t2-links button{ min-height:44px; border:0; background:transparent; color:var(--text-dim); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .t2-plans{ margin-top:12px; display:flex; flex-wrap:wrap; gap:6px; }
+  .t2-plans span{ display:inline-flex; align-items:center; gap:4px; padding:4px 4px 4px 10px; border-radius:999px; background:#22324A; color:#9CC3FF; font-size:12.5px; font-weight:600; }
+  .t2-plans button{ width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:#9CC3FF; cursor:pointer; font-size:15px; }
   .dl-wrap{ position:relative; display:flex; justify-content:center; }
   .dl-wrap svg{ width:100%; max-width:300px; height:auto; display:block; }
   .dl-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none; max-width:150px; }
@@ -559,7 +637,7 @@
   .view-tabs{ margin-bottom:16px; }
   .view-tabs .tab{ min-height:44px; padding:12px; border-radius:12px; background:var(--card); font-size:14px; font-weight:700; }
   .view-tabs .tab[data-active="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
-  #timeSection[data-view="history"] #qpStrip,
+  #timeSection[data-view="history"] #qpStrip, #timeSection[data-view="history"] #chStrip,
   #timeSection[data-view="history"] #timeButtons, #timeSection[data-view="history"] #nudgeCard,
   #timeSection[data-view="history"] #planCard, #timeSection[data-view="dial"] #planCard, #todayCard{ display:none !important; }
 
@@ -635,6 +713,12 @@
   .qp.on i{ background:#0F1013 !important; }
   .qp.on span{ color:#173A2A; }
   .qp-strip{ border-left-color:#4CC38A !important; }
+  .ch-strip{ border-left-color:#E8A93C !important; }
+  .qp.ch i{ background:#E8A93C !important; }
+  .qp.ch.on{ background:#E8A93C; border-color:#E8A93C; color:#0F1013; }
+  .qp.ch.on i{ background:#0F1013 !important; }
+  .qp.ch.on span{ color:#4A3410; }
+  #chListOverlay{ z-index:1200 !important; }
   .mt-head{ display:flex; justify-content:space-between; align-items:center; margin:18px 0 6px; gap:8px; }
   .mt-count{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.3px; font-weight:600; }
   .mt-sort{ position:relative; display:flex; align-items:center; }
@@ -715,6 +799,7 @@
       <button class="undo" id="undoBtn" style="display:none;">undo last</button>
     </div>
 
+    <div class="nudge-card qp-strip ch-strip" id="chStrip"></div>
     <div class="nudge-card qp-strip" id="qpStrip"></div>
     <div class="nudge-card" id="nudgeCard" style="display:none;"></div>
     <div class="plan-card" id="planCard" style="display:none;"></div>
@@ -750,7 +835,22 @@
 
 
   <div id="todoSection" style="display:none;">
-    <section class="td-card td-cal" aria-labelledby="tdCalH">
+    <div class="t2-top">
+      <label class="t2-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <span class="sr-only">Search</span><input id="tdSearch" type="search" placeholder="Search to-dos and places" autocomplete="off"></label>
+      <button type="button" class="td-btn primary t2-add" id="tdAddBtn">+ Add</button>
+    </div>
+
+    <div class="t2-weekhead">
+      <button type="button" class="t2-wnav" id="tdWkPrev" aria-label="Previous week">&#8249;</button>
+      <span id="tdWkLabel"></span>
+      <button type="button" class="t2-wnav" id="tdWkNext" aria-label="Next week">&#8250;</button>
+      <button type="button" class="t2-monthbtn" id="tdMonthBtn" aria-expanded="false">Month</button>
+    </div>
+    <div class="t2-week" id="tdWeekStrip"></div>
+    <div class="t2-daylist" id="tdDayList"></div>
+
+    <section class="td-card td-cal" id="tdCalWrap" style="display:none;" aria-labelledby="tdCalH">
       <div class="td-cal-head">
         <div class="td-cal-top">
           <h2 class="td-h2" id="tdCalH">Done so far</h2>
@@ -768,23 +868,25 @@
       <div class="td-detail" id="tdDetail"></div>
     </section>
 
-    <section class="td-week" aria-labelledby="tdWkH">
-      <div class="td-wkhead">
-        <h2 class="td-h2" id="tdWkH">This week</h2>
-        <span class="td-wkn" id="tdWkCount">0 of 5 picked</span>
-      </div>
-      <div class="td-slots" id="tdSlots"></div>
+    <section class="t2-wk" aria-labelledby="tdWkH">
+      <div class="t2-sec"><h2 class="td-h2" id="tdWkH">This week</h2><span class="td-wkn" id="tdWkCount">0 of 5</span></div>
+      <div id="tdSlots"></div>
     </section>
 
-    <section aria-label="Saved ideas">
-      <div class="td-viewbar">
-        <button type="button" class="td-btn" id="tdCompactBtn" aria-pressed="false">Compact view</button>
-        <button type="button" class="td-btn primary" id="tdAddBtn">+ Add</button>
-      </div>
-      <div class="td-tabwrap"><div class="td-tabs" id="tdTabs" role="tablist" aria-label="Category"></div></div>
-      <div class="td-tabwrap" id="tdAreasWrap" style="display:none;"><div class="td-tabs td-areas" id="tdAreas" role="tablist" aria-label="Area"></div></div>
-      <div class="td-list" id="tdList"></div>
-    </section>
+    <div class="t2-seg" id="tdGroups" role="tablist" aria-label="Lists"></div>
+    <div class="td-tabwrap" id="tdSubsWrap"><div class="td-tabs" id="tdTabs" role="tablist" aria-label="Type"></div></div>
+    <div class="td-tabwrap" id="tdAreasWrap" style="display:none;"><div class="td-tabs td-areas" id="tdAreas" role="tablist" aria-label="Area"></div></div>
+    <div id="tdQuote"></div>
+    <div class="t2-list" id="tdList"></div>
+    <button type="button" class="t2-donebtn" id="tdDoneToggle"></button>
+    <button type="button" id="tdCompactBtn" hidden></button>
+  </div>
+
+  <div class="modal-overlay t2-sheetwrap" id="tdSheet" style="display:none;">
+    <div class="t2-sheet" role="dialog" aria-modal="true" aria-labelledby="tdSheetTitle">
+      <div class="t2-grab" aria-hidden="true"></div>
+      <div id="tdSheetBody"></div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="tdEditOverlay" style="display:none;">
@@ -870,15 +972,6 @@
       </div>
       <p class="st-note">The app shows the reminder when it's open at or after this time. Phone alerts for these come from Structured.</p>
 
-      <div class="st-sec">To Do</div>
-      <div class="st-group">
-        <div class="st-row">
-          <span class="st-ic" style="background:#23332B;color:#4CC38A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></span>
-          <span class="st-tx"><label class="st-t" for="stCompact" style="display:block">Compact list</label><span class="st-s" style="display:block">Hide photos and details on cards</span></span>
-          <span class="st-sw"><input type="checkbox" id="stCompact"><span></span></span>
-        </div>
-      </div>
-
       <div class="st-sec">Money</div>
       <div class="st-group">
         <button type="button" class="st-row" id="stMoneyPlan">
@@ -922,13 +1015,24 @@
       <button type="button" class="de-del" id="qeDelete" style="display:none">Delete</button>
     </div>
   </div>
+  <div class="modal-overlay" id="chListOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="chListTitle">
+      <div class="modal-title" id="chListTitle">To Do</div>
+      <p class="cl-p">One-time things. Each pill disappears once you've done it.</p>
+      <div id="chList"></div>
+      <button type="button" class="btn btn-dashed" id="chAddBtn" style="width:100%; margin-top:14px;">+ Add to-do</button>
+      <div class="modal-actions"><button class="modal-btn-primary" id="chDoneBtn" style="flex:1;">Done</button></div>
+    </div>
+  </div>
 
   <div class="modal-overlay" id="mpOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mpTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
       <div class="modal-title" id="mpTitle">Monthly spending plan</div>
-      <p class="cl-p">How much you plan to spend on each category every month. Leave it empty for no plan.</p>
+      <div class="mpm-row" style="padding-top:0"><label for="mpBudgetIn" style="font-weight:700">Total monthly budget</label>
+        <div class="amount-field"><span class="amount-prefix">₩</span><input class="modal-input amount-input" id="mpBudgetIn" type="text" inputmode="numeric" placeholder="0"></div></div>
+      <p class="cl-p" style="margin-top:12px">Plan any categories you want inside it. Leave one empty for no plan.</p>
       <div id="mpRows"></div>
-      <div class="mpm-total"><span>Planned per month</span><span id="mpTotal">₩0</span></div>
+      <div class="mpm-total"><span>Planned</span><span id="mpTotal">₩0</span></div>
       <p class="cl-p" id="mpOldNote" style="margin-top:10px; display:none;"></p>
       <div class="modal-actions">
         <button class="modal-btn-secondary" id="mpCancel">Cancel</button>
@@ -1293,6 +1397,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var moneyCategories = loadMoneyCategories();
   var timeCategories = loadTimeCategories();
   // side quests get their own green category; it has no timer button of its own
+  if(!timeCategories.some(function(c){ return c.id === 'chore'; })){
+    timeCategories.push({ id:'chore', label:'To Do', color:'#E8A93C', hidden:true });
+    saveTimeCategories(timeCategories);
+  }
   if(!timeCategories.some(function(c){ return c.id === 'sidequest'; })){
     timeCategories.push({ id:'sidequest', label:'Side quest', color:'#4CC38A', hidden:true });
     saveTimeCategories(timeCategories);
@@ -1909,7 +2017,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var isCurrentMonth = viewMonthMoney === currentMonthKey();
 
     var planTotal = typeof moneyPlanTotal === 'function' ? moneyPlanTotal() : 0;
-    if(planTotal > 0){
+    if(planTotal > 0 && !(moneyBudget > 0)){
       moneyBudgetLine.textContent = formatWon(total) + ' spent of ' + formatWon(planTotal) + ' planned' + (isCurrentMonth ? '' : ' in ' + formatMonthKey(viewMonthMoney));
       moneyBudgetLine.style.color = total > planTotal ? '#E2574C' : 'var(--text-dim)';
     } else if(!isCurrentMonth){
@@ -2493,7 +2601,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(active.quest) markQuestDone(active.quest.id, new Date(endIso).getTime());
     saveSessions(sessions);
   }
+  var choreLastDone = null;
   function markQuestDone(id, ms){
+    // a one-time to-do is gone once it's done (kept aside so "Not finished" can bring it back)
+    if(typeof chores !== 'undefined'){
+      for(var c = 0; c < chores.length; c++){
+        if(chores[c].id === id){ choreLastDone = chores[c]; chores.splice(c, 1); saveJson('dtk_chores', chores); if(typeof renderChoreStrip === 'function') renderChoreStrip(true); return; }
+      }
+    }
     for(var i = 0; i < quests.length; i++){
       if(quests[i].id === id){ quests[i].last = new Date(ms).toISOString(); }
     }
@@ -2956,6 +3071,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         '<div class="nudge-actions">' +
           '<button type="button" class="nudge-btn" data-act="questLater">Not now</button>' +
         '</div>';
+    } else if(nudge.kind === 'done' && nudge.quest.chore){
+      html = '<div class="nudge-title">' + (nudge.quest.early ? 'Nice, done early' : 'Time is up') + '</div>' +
+        '<div class="nudge-sub"><b>' + escapeHtml(nudge.quest.label) + '</b> is crossed off your To Do.</div>' +
+        '<div class="nudge-actions">' +
+          (nudge.quest.resume && LABELS[nudge.quest.resume] ? '<button type="button" class="nudge-btn primary" data-act="questResume">Back to ' + escapeHtml(LABELS[nudge.quest.resume]) + '</button>' : '<button type="button" class="nudge-btn primary" data-act="dismiss">Done</button>') +
+          '<button type="button" class="nudge-btn" data-act="choreBack">Not finished</button>' +
+        '</div>';
     } else if(nudge.kind === 'done'){
       html = '<div class="nudge-title">Time is up</div>' +
         '<div class="nudge-sub">Logged ' + nudge.quest.minutes + ' min on <b>' + escapeHtml(nudge.quest.label) + '</b>. Nice. Stop here, or take 15 more?</div>' +
@@ -3005,7 +3127,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function startQuest(q){
     var type = questType();
     if(!type || active) return;
+    if(q.chore && timeCategories.some(function(c){ return c.id === 'chore'; })) type = 'chore';
     active = { type:type, start:new Date().toISOString(), quest:{ id:q.id, label:q.label, limitMs:q.minutes*MIN_MS } };
+    if(q.chore) active.quest.chore = true;
     saveActive(active);
     historyDirty = true;
     nudge = null;
@@ -3026,7 +3150,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     active = null;
     saveActive(null);
     historyDirty = true;
-    nudge = { kind:'done', quest:{ id:q.id, label:q.label, minutes:Math.round(q.limitMs/MIN_MS), resume:q.resume || null }, at:Date.now() };
+    nudge = { kind:'done', quest:{ id:q.id, label:q.label, minutes:Math.round(q.limitMs/MIN_MS), resume:q.resume || null, chore:!!q.chore }, at:Date.now() };
     renderTimeButtons();
     render();
     renderNudge();
@@ -3059,6 +3183,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       saveJson('dtk_nudge', nudgeState);
       nudge = null;
       checkNudges();
+    } else if(act === 'choreBack'){
+      if(choreLastDone && !chores.some(function(c){ return c.id === choreLastDone.id; })){ chores.push(choreLastDone); saveJson('dtk_chores', chores); }
+      choreLastDone = null;
+      nudge = null;
+      renderNudge();
+      renderChoreStrip(true);
     } else if(act === 'questResume'){
       var rt = nudge.quest.resume;
       nudge = null;
@@ -3209,7 +3339,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       });
     } else if(mode === 'todo'){
       items.push({ label: 'Add to To Do', action: function(){ openTodoEdit(null); } });
-      items.push({ label: todoCompact ? 'Show details' : 'Compact view', action: function(){ todoSetCompact(!todoCompact); } });
     } else {
       items.push({ label: 'Spending plan', action: function(){ openMoneyPlan(); } });
       items.push({ label: 'Subscriptions', action: function(){ openSubList(); } });
@@ -4102,6 +4231,271 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
   todoLoad();
 
+  // ---- To Do, simplified layout (replaces how the To Do page is drawn) ----
+  var T2_GROUPS = [
+    { id:'todo', name:'To do', cats:['todo', 'fashion', 'makeup', 'aesthetic', 'other'] },
+    { id:'places', name:'Places', cats:['cafes', 'restaurants', 'bars', 'trips'] },
+    { id:'mind', name:'Mind', cats:['mindset', 'quotes'] }
+  ];
+  var T2_COLORS = { todo:'#E8794A', fashion:'#5DBB6F', makeup:'#E85A9E', aesthetic:'#B27BE0', other:'#8B909C', cafes:'#C9A27A', restaurants:'#E2574C', bars:'#8B7BE8', trips:'#4EA8E8', mindset:'#F06595', quotes:'#CDB9FF' };
+  var T2_SHORT = { todo:'To do', fashion:'Fashion', makeup:'Beauty', aesthetic:'Aesthetic', other:'Other', cafes:'Cafe', restaurants:'Restaurant', bars:'Bar', trips:'Place', mindset:'Mindset', quotes:'Quote' };
+  var t2Group = (function(){ try{ var v = localStorage.getItem('dtk_todo_group'); return v === 'places' || v === 'mind' ? v : 'todo'; }catch(e){ return 'todo'; } })();
+  var t2Query = '', t2ShowDone = false, t2Quote = 0, t2Sheet = null, t2WeekOff = 0, t2MonthOpen = false;
+  todoTab = 'all';
+  function t2GroupOf(cat){ for(var i = 0; i < T2_GROUPS.length; i++) if(T2_GROUPS[i].cats.indexOf(cat) >= 0) return T2_GROUPS[i]; return T2_GROUPS[0]; }
+  function t2Group_(){ for(var i = 0; i < T2_GROUPS.length; i++) if(T2_GROUPS[i].id === t2Group) return T2_GROUPS[i]; return T2_GROUPS[0]; }
+  function t2CatName(cat){ var c = TODO_CATS.filter(function(x){ return x.id === cat; })[0]; return cat === 'makeup' ? 'Beauty' : c ? c.name : cat; }
+  function t2Initial(t){ var m = /[A-Za-z0-9가-힣]/.exec(t || ''); return m ? m[0].toUpperCase() : '•'; }
+  function t2Monday(off){ var d = new Date(); d.setHours(12, 0, 0, 0); var dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow + off * 7); return d; }
+  function t2Meta(it){
+    var bits = [];
+    if(it.slot === 'weekend' && !it.done) bits.push('This week');
+    var pl = todoPlanDatesOf(it); if(pl.length && !it.done) bits.push('Planned ' + pl.map(todoPlanLabel).join(', '));
+    var g = t2GroupOf(it.cat);
+    if(g.id === 'places'){ var w = [T2_SHORT[it.cat] || it.cat, todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean); bits.unshift(w.join(' · ')); }
+    else if(t2Query || t2Group === 'todo' && todoTab === 'all' && it.cat !== 'todo') bits.unshift(t2CatName(it.cat));
+    if(it.cat === 'mindset' && it.practices && it.practices.length) bits.push('Practiced ' + it.practices.length + '×');
+    if(!bits.length && todoStr(it.note)) bits.push(todoStr(it.note).split('\n')[0].slice(0, 80));
+    return bits.join(' · ');
+  }
+  function t2Tile(it, small){
+    var ph = todoPhotoUrls(it);
+    if(ph.length) return '<span class="t2-tile"><img src="' + ph[0] + '" alt="" loading="lazy" decoding="async"></span>';
+    if(t2GroupOf(it.cat).id !== 'places' && !small) return '';
+    return '<span class="t2-tile" style="background:' + (T2_COLORS[it.cat] || '#5A5F6B') + '" aria-hidden="true">' + escapeHtml(t2Initial(it.title)) + '</span>';
+  }
+  function t2Row(it){
+    var id = escapeHtml(it.id), practice = it.cat === 'mindset' && !it.done, on = it.done;
+    var h = '<div class="t2-row' + (it.done ? ' done' : '') + '" data-id="' + id + '">';
+    if(!practice) h += '<button type="button" class="t2-cb' + (on ? ' on' : '') + '" data-td="check" data-id="' + id + '" aria-pressed="' + on + '" aria-label="' + escapeHtml((on ? 'Not done: ' : 'Done: ') + it.title) + '"><i>' + (on ? '✓' : '') + '</i></button>';
+    h += '<button type="button" class="t2-body" data-t2="open" data-id="' + id + '">' + t2Tile(it) +
+      '<span class="t2-tx"><b>' + escapeHtml(it.title) + '</b>' + (t2Meta(it) ? '<small>' + escapeHtml(t2Meta(it)) + '</small>' : '') + '</span>' +
+      '<svg class="t2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+    if(practice){ var pk = todoPracticedToday(it); h += '<button type="button" class="t2-pk' + (pk ? ' on' : '') + '" data-td="check" data-id="' + id + '" aria-pressed="' + pk + '">' + (pk ? 'Practiced' : 'Practice') + '</button>'; }
+    return h + '</div>';
+  }
+  // what the list shows
+  function t2Visible(includeDone){
+    var g = t2Group_();
+    return todoItems.filter(function(i){
+      if(!!i.done !== !!includeDone) return false;
+      if(g.cats.indexOf(i.cat) < 0) return false;
+      if(todoTab !== 'all' && i.cat !== todoTab) return false;
+      if(todoArea !== 'all' && TODO_AREA_CATS.indexOf(i.cat) >= 0 && todoAreaKey(i) !== todoArea) return false;
+      if(g.id === 'mind' && todoTab === 'all' && i.cat === 'quotes') return false;      // quotes live in the card
+      return true;
+    });
+  }
+  function t2Search(){
+    var q = t2Query.toLowerCase();
+    return todoItems.filter(function(i){
+      var hay = [i.title, i.note, i.region, i.food, i.address, (i.tags || []).join(' '), t2CatName(i.cat)].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+  }
+
+  renderTodoSlots = function(){
+    var w = todoWeekItems().slice(0, TODO_MAX_WEEK);
+    tdEl('tdWkCount').textContent = w.length + ' of ' + TODO_MAX_WEEK;
+    var html = w.map(function(it){
+      return '<div class="t2-wkrow" data-id="' + escapeHtml(it.id) + '">' +
+        '<div class="td-grip" data-td-drag="' + escapeHtml(it.id) + '" role="button" aria-label="Drag onto a day to plan it" title="Drag onto a day">⋮⋮</div>' +
+        '<button type="button" class="t2-body" data-t2="open" data-id="' + escapeHtml(it.id) + '">' + t2Tile(it, true) +
+        '<span class="t2-tx"><b>' + escapeHtml(it.title) + '</b><small>' + escapeHtml(t2CatName(it.cat) + (todoPlanDatesOf(it).length ? ' · planned ' + todoPlanDatesOf(it).map(todoPlanLabel).join(', ') : ' · drag onto a day to plan')) + '</small></span>' +
+        '<svg class="t2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+    }).join('');
+    var open = TODO_MAX_WEEK - w.length;
+    html += '<div class="t2-open">' + (open ? open + (open === 1 ? ' slot' : ' slots') + ' open · tap a to-do, then "Do this week"' : 'This week is full') + '</div>';
+    tdEl('tdSlots').innerHTML = html;
+  };
+  renderTodoTabs = function(){
+    tdEl('tdGroups').innerHTML = T2_GROUPS.map(function(g){
+      var n = todoItems.filter(function(i){ return !i.done && g.cats.indexOf(i.cat) >= 0; }).length;
+      return '<button type="button" role="tab" data-t2="group" data-v="' + g.id + '" aria-selected="' + (g.id === t2Group) + '">' + g.name + '<span>' + n + '</span></button>';
+    }).join('');
+    var g = t2Group_();
+    var cats = g.cats.filter(function(c){ return todoItems.some(function(i){ return !i.done && i.cat === c; }); });
+    if(todoTab !== 'all' && cats.indexOf(todoTab) < 0) todoTab = 'all';
+    var wrap = tdEl('tdSubsWrap');
+    if(cats.length < 2 || t2Query){ wrap.className = 'td-tabwrap hide'; tdEl('tdTabs').innerHTML = ''; return; }
+    wrap.className = 'td-tabwrap';
+    var total = todoItems.filter(function(i){ return !i.done && g.cats.indexOf(i.cat) >= 0; }).length;
+    tdEl('tdTabs').innerHTML = [{ id:'all', name:'All', n:total }].concat(cats.map(function(c){
+      return { id:c, name:t2CatName(c), n:todoItems.filter(function(i){ return !i.done && i.cat === c; }).length };
+    })).map(function(c){
+      return '<button type="button" class="td-tab" role="tab" data-td="tab" data-v="' + c.id + '" aria-selected="' + (c.id === todoTab) + '">' + escapeHtml(c.name) + '<span class="n">' + c.n + '</span></button>';
+    }).join('');
+  };
+  var t2OrigAreas = renderTodoAreas;
+  renderTodoAreas = function(){
+    if(t2Query){ tdEl('tdAreasWrap').style.display = 'none'; return; }
+    t2OrigAreas();
+  };
+  function t2RenderQuote(){
+    var el = tdEl('tdQuote');
+    var qs = todoSort(todoItems.filter(function(i){ return i.cat === 'quotes' && !i.done; }));
+    if(t2Query || t2Group !== 'mind' || todoTab === 'mindset' || !qs.length){ el.innerHTML = ''; return; }
+    if(todoTab === 'quotes'){ el.innerHTML = ''; return; }
+    t2Quote = ((t2Quote % qs.length) + qs.length) % qs.length;
+    var q = qs[t2Quote];
+    el.innerHTML = '<div class="t2-quote"><div class="k">Quote</div><p>“' + escapeHtml(q.title) + '”</p>' +
+      '<div class="t2-qnav"><span>' + (t2Quote + 1) + ' of ' + qs.length + '</span><div>' +
+      '<button type="button" class="t2-qbtn" data-t2="qopen" data-id="' + escapeHtml(q.id) + '">More</button>' +
+      '<button type="button" class="t2-qbtn" data-t2="qprev" aria-label="Previous quote">&#8249;</button>' +
+      '<button type="button" class="t2-qbtn" data-t2="qnext" aria-label="Next quote">&#8250;</button></div></div></div>' +
+      (todoItems.some(function(i){ return i.cat === 'mindset' && !i.done; }) ? '<div class="t2-sec" style="margin-top:20px"><h2 class="td-h2" style="font-size:15px">Mindset</h2><span class="td-wkn">Tap Practice each day</span></div>' : '');
+  }
+  renderTodoList = function(){
+    var list = tdEl('tdList');
+    var shown = t2Query ? t2Search() : t2Visible(false);
+    shown = todoSort(shown);
+    if(t2Query) shown.sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+    list.innerHTML = shown.length ? shown.map(t2Row).join('')
+      : '<div class="t2-empty">' + (t2Query ? 'Nothing matches "' + escapeHtml(t2Query) + '".' : 'Nothing here yet. Tap + Add to save one.') + '</div>';
+    var done = t2Query ? [] : t2Visible(true);
+    var btn = tdEl('tdDoneToggle');
+    btn.textContent = done.length ? (t2ShowDone ? 'Hide completed' : 'Show completed (' + done.length + ')') : '';
+    if(t2ShowDone && done.length) list.innerHTML += todoSort(done).map(t2Row).join('');
+  };
+  function t2RenderWeek(){
+    var mon = t2Monday(t2WeekOff), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    var mn = function(d){ return TODO_MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); };
+    tdEl('tdWkLabel').textContent = t2WeekOff === 0 ? 'This week · ' + mn(mon) + ' – ' + mn(sun) : mn(mon) + ' – ' + mn(sun);
+    var today = todoKey(new Date()), doneBy = todoDoneByDay(), planBy = {};
+    todoItems.forEach(function(it){ if(!it.done) todoPlanDatesOf(it).forEach(function(k){ (planBy[k] = planBy[k] || []).push(it); }); });
+    var html = '';
+    for(var i = 0; i < 7; i++){
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
+      var k = todoKey(d), ev = doneBy[k] || [], dots = '';
+      if(planBy[k]) dots += '<i style="background:#4E8BE8"></i>';
+      if(ev.some(function(e){ return e.kind === 'done'; })) dots += '<i style="background:#4CC38A"></i>';
+      if(ev.some(function(e){ return e.kind === 'practice'; })) dots += '<i style="background:#F06595"></i>';
+      html += '<button type="button" class="t2-day' + (k === today ? ' today' : '') + (k === todoSelDay ? ' sel' : '') + '" data-td="day" data-v="' + k + '" aria-label="' + escapeHtml(TODO_MONTHS[d.getMonth()] + ' ' + d.getDate() + ((planBy[k] || []).length ? ', ' + planBy[k].length + ' planned' : '') + (ev.length ? ', ' + ev.length + ' done' : '')) + '">' +
+        '<span class="dn">' + ['M','T','W','T','F','S','S'][i] + '</span><span class="dd">' + d.getDate() + '</span><span class="dots">' + dots + '</span></button>';
+    }
+    tdEl('tdWeekStrip').innerHTML = html;
+    var dl = '';
+    if(todoSelDay){
+      var p = planBy[todoSelDay] || [], dn = doneBy[todoSelDay] || [], parts = todoSelDay.split('-');
+      var title = TODO_MONTHS[+parts[1] - 1] + ' ' + (+parts[2]);
+      dl = '<div style="font-weight:700;color:var(--text);margin-bottom:4px">' + title + '</div>';
+      if(!p.length && !dn.length) dl += 'Nothing planned or done. Drag a This week card here to plan it.';
+      p.forEach(function(it){ dl += '<button type="button" data-t2="open" data-id="' + escapeHtml(it.id) + '"><i style="background:#4E8BE8"></i>' + escapeHtml(it.title) + '</button>'; });
+      dn.forEach(function(e){ dl += '<div style="display:flex;gap:8px;align-items:center;min-height:32px"><i style="display:block;width:8px;height:8px;border-radius:50%;background:' + (e.kind === 'practice' ? '#F06595' : '#4CC38A') + '"></i>' + escapeHtml(e.title) + (e.kind === 'practice' ? ' (practiced)' : ' (done)') + '</div>'; });
+    }
+    tdEl('tdDayList').innerHTML = dl;
+    tdEl('tdMonthBtn').setAttribute('aria-expanded', String(t2MonthOpen));
+    tdEl('tdCalWrap').style.display = t2MonthOpen ? 'block' : 'none';
+  }
+  // the card sheet: everything about one item
+  function t2RenderSheet(){
+    var it = t2Sheet ? todoItem(t2Sheet) : null;
+    if(!it){ tdEl('tdSheet').style.display = 'none'; t2Sheet = null; return; }
+    var id = escapeHtml(it.id), practice = it.cat === 'mindset' && !it.done;
+    var h = '<span class="t2-cat" style="background:' + (T2_COLORS[it.cat] || '#5A5F6B') + '">' + escapeHtml(t2CatName(it.cat)) + '</span>' +
+      '<h3 id="tdSheetTitle">' + escapeHtml(it.title) + '</h3>';
+    var where = [todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean).join(' · ');
+    var st = it.done ? 'Done' : it.slot === 'weekend' ? 'In This week' : '';
+    if(where || st) h += '<div class="t2-meta">' + escapeHtml([where, st].filter(Boolean).join(' · ')) + '</div>';
+    if(todoStr(it.note)) h += '<div class="t2-note">' + escapeHtml(it.note) + '</div>';
+    var rows = [['Address', it.address], ['Hours', it.hours], ['Phone', it.phone]].filter(function(r){ return todoStr(r[1]); });
+    if(rows.length) h += '<div class="td-info">' + rows.map(function(r){
+      var v = todoStr(r[1]);
+      var inner = r[0] === 'Phone' && /^[0-9+\-\s()]{6,20}$/.test(v) ? '<a class="td-link" href="tel:' + escapeHtml(v.replace(/[^0-9+]/g, '')) + '">' + escapeHtml(v) + '</a>' : escapeHtml(v);
+      return '<div class="td-info-row"><span class="td-info-k">' + r[0] + '</span><span class="td-info-v">' + inner + '</span></div>';
+    }).join('') + '</div>';
+    var links = '';
+    var ml = todoMapLink(it); if(ml) links += todoLink(ml, 'Kakao Map');
+    var ig = todoIg(it); if(ig) links += todoLink(ig, 'Instagram');
+    var wl = todoHttps(it.webUrl); if(wl) links += todoLink(wl, 'Website');
+    if(Array.isArray(it.links)) it.links.slice(0, 4).forEach(function(l){ if(l && todoHttps(l.url) && typeof l.label === 'string') links += todoLink(l.url, l.label.slice(0, 40)); });
+    if(Array.isArray(it.tags)) it.tags.slice(0, 10).forEach(function(t){ if(typeof t === 'string' && t.trim()) links += '<span class="td-pill quiet">#' + escapeHtml(t.trim().slice(0, 40)) + '</span>'; });
+    if(links) h += '<div class="td-tags">' + links + '</div>';
+    var ph = todoPhotoUrls(it);
+    if(ph.length) h += '<div class="td-thumbs">' + ph.map(function(src, pi){ return '<button type="button" class="td-thumb" data-td="photo" data-id="' + id + '" data-v="' + pi + '" aria-label="Open photo ' + (pi + 1) + ' of ' + ph.length + '"><img src="' + src + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div>';
+    var pl = todoPlanDatesOf(it);
+    if(pl.length && !it.done) h += '<div class="t2-plans">' + pl.map(function(k){ return '<span>' + escapeHtml(todoPlanLabel(k)) + '<button type="button" data-td="rmplan" data-id="' + id + '" data-v="' + k + '" aria-label="Remove ' + escapeHtml(todoPlanLabel(k)) + '">×</button></span>'; }).join('') + '</div>';
+    h += '<div class="t2-acts">';
+    if(!it.done){
+      h += it.slot === 'weekend'
+        ? '<button type="button" class="td-btn" data-td="later" data-id="' + id + '">Back to later</button>'
+        : '<button type="button" class="td-btn primary" data-td="week" data-id="' + id + '">Do this week</button>';
+      h += '<label class="td-btn td-datebtn">' + (pl.length ? 'Add a date' : 'Plan a date') + '<input type="date" data-td-plan="' + id + '" aria-label="' + escapeHtml('Plan a date for ' + it.title) + '"></label>';
+      if(practice){
+        var pk = todoPracticedToday(it);
+        h += '<button type="button" class="td-btn' + (pk ? ' primary' : '') + '" data-td="check" data-id="' + id + '">' + (pk ? 'Practiced today ✓' : 'Practiced today') + '</button>';
+        h += '<button type="button" class="td-btn" data-td="complete" data-id="' + id + '">Completed</button>';
+      } else {
+        h += '<button type="button" class="td-btn full" data-td="check" data-id="' + id + '">Mark as done</button>';
+      }
+    } else {
+      h += '<button type="button" class="td-btn full" data-td="check" data-id="' + id + '">Not done yet</button>';
+    }
+    h += '</div><div class="t2-links"><button type="button" data-td="edit" data-id="' + id + '">Edit</button><button type="button" data-td="del" data-id="' + id + '">Delete</button><button type="button" data-t2="close">Close</button></div>';
+    tdEl('tdSheetBody').innerHTML = h;
+    tdEl('tdSheet').style.display = 'flex';
+  }
+  renderTodo = function(){
+    t2RenderWeek();
+    if(t2MonthOpen) renderTodoCal();
+    renderTodoSlots();
+    renderTodoTabs();
+    renderTodoAreas();
+    t2RenderQuote();
+    renderTodoList();
+    if(t2Sheet) t2RenderSheet();
+  };
+  function t2Act(act, id, v){
+    if(act === 'group'){ t2Group = v; todoTab = 'all'; todoArea = 'all'; t2ShowDone = false; try{ localStorage.setItem('dtk_todo_group', v); }catch(e){} renderTodo(); }
+    else if(act === 'open' || act === 'qopen'){ t2Sheet = id; t2RenderSheet(); }
+    else if(act === 'close'){ t2Sheet = null; t2RenderSheet(); }
+    else if(act === 'qprev'){ t2Quote--; t2RenderQuote(); }
+    else if(act === 'qnext'){ t2Quote++; t2RenderQuote(); }
+  }
+  todoSection.addEventListener('click', function(e){
+    var el = todoAttrEl(e, 'data-t2');
+    if(el) t2Act(el.getAttribute('data-t2'), el.getAttribute('data-id'), el.getAttribute('data-v'));
+  });
+  tdEl('tdWeekStrip').addEventListener('click', function(e){
+    var el = todoAttrEl(e, 'data-td');
+    if(!el || el.getAttribute('data-td') !== 'day') return;
+    e.stopPropagation();
+    var k = el.getAttribute('data-v');
+    todoSelDay = todoSelDay === k ? null : k;
+    t2RenderWeek();
+  });
+  tdEl('tdWkPrev').addEventListener('click', function(){ t2WeekOff--; t2RenderWeek(); });
+  tdEl('tdWkNext').addEventListener('click', function(){ t2WeekOff++; t2RenderWeek(); });
+  tdEl('tdMonthBtn').addEventListener('click', function(){ t2MonthOpen = !t2MonthOpen; if(t2MonthOpen){ todoCalMode = 'plan'; renderTodoCal(); } t2RenderWeek(); });
+  tdEl('tdDoneToggle').addEventListener('click', function(){ t2ShowDone = !t2ShowDone; renderTodoList(); });
+  tdEl('tdSearch').addEventListener('input', function(){ t2Query = String(tdEl('tdSearch').value || '').trim(); renderTodoTabs(); renderTodoAreas(); t2RenderQuote(); renderTodoList(); });
+  // the sheet uses the same actions as the old cards
+  tdEl('tdSheet').addEventListener('click', function(e){
+    if(e.target === this){ t2Sheet = null; t2RenderSheet(); return; }
+    var el2 = todoAttrEl(e, 'data-t2');
+    if(el2){ t2Act(el2.getAttribute('data-t2'), el2.getAttribute('data-id'), el2.getAttribute('data-v')); return; }
+    var el = todoAttrEl(e, 'data-td');
+    if(!el) return;
+    var act = el.getAttribute('data-td');
+    if(act === 'edit' || act === 'del'){ t2Sheet = null; tdEl('tdSheet').style.display = 'none'; }
+    todoAct(act, el.getAttribute('data-id'), el.getAttribute('data-v'));
+  });
+  tdEl('tdSheet').addEventListener('change', function(e){
+    var el = todoAttrEl(e, 'data-td-plan');
+    if(!el) return;
+    var it = todoItem(el.getAttribute('data-td-plan'));
+    if(it) todoSetPlan(it, el.value);
+  });
+  // a new item starts in the list you're looking at
+  var t2OrigOpenEdit = openTodoEdit;
+  openTodoEdit = function(id){
+    var keep = todoTab;
+    if(!id && todoTab === 'all') todoTab = t2Group_().cats[0];
+    t2OrigOpenEdit(id);
+    todoTab = keep;
+  };
+  renderTodo();
+
   // ---- Day dial: today on a 24-hour clock (midnight at the top) ----
   // Solid = logged (sessions + finished breaks), striped = still planned.
   var DIAL_BREAK_COLOR = '#58B9E0';   // sky blue, so it doesn't clash with the green side quests
@@ -4515,7 +4909,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     document.getElementById('stRemOn').checked = remCfg.on;
     document.getElementById('stRemTime').value = remCfg.time;
     document.getElementById('stRemTime').disabled = !remCfg.on;
-    document.getElementById('stCompact').checked = !!todoCompact;
     var pt = moneyPlanTotal();
     document.getElementById('stMoneyPlanVal').textContent = pt > 0 ? formatWon(pt) : 'Not set';
     var ns = typeof subs !== 'undefined' ? subs.filter(function(x){ return !x.end; }).length : 0;
@@ -4537,23 +4930,35 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('stRemTime').addEventListener('change', function(){
     if(/^\d{2}:\d{2}$/.test(this.value)){ remCfg.time = this.value; remSave(); remCheck(); }
   });
-  document.getElementById('stCompact').addEventListener('change', function(){ todoSetCompact(this.checked); });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) remCheck(); });
   setInterval(remCheck, 60000);
   setTimeout(remCheck, 300);
 
   // ---- side quest pills: add / edit / delete ----
-  var qeIdx = null, qeMinutes = 30, qeConfirm = false;
+  var qeIdx = null, qeMinutes = 30, qeConfirm = false, qeKind = 'quest';
+  // one-time to-do pills (gone once done); same timer as side quests
+  var chores = (function(){
+    try{ var a = JSON.parse(localStorage.getItem('dtk_chores') || '[]');
+      return Array.isArray(a) ? a.filter(function(x){ return x && typeof x.id === 'string' && typeof x.label === 'string' && x.minutes > 0; }) : [];
+    }catch(e){ return []; }
+  })();
+  function saveChores(){ saveJson('dtk_chores', chores); }
+  function qeList(){ return qeKind === 'chore' ? chores : quests; }
+  function qeSave(){ if(qeKind === 'chore') saveChores(); else saveJson('dtk_quests', quests); }
   function qeRenderMins(){
-    document.getElementById('qeMins').innerHTML = [15, 30, 45, 60].map(function(m){
+    var opts = qeKind === 'chore' ? [5, 10, 15, 30] : [15, 30, 45, 60];
+    document.getElementById('qeMins').innerHTML = opts.map(function(m){
       return '<button type="button" class="installment-chip" data-qe-min="' + m + '" data-selected="' + (m === qeMinutes) + '">' + m + ' min</button>';
     }).join('');
-    document.getElementById('qeCustom').value = [15, 30, 45, 60].indexOf(qeMinutes) < 0 ? qeMinutes : '';
+    document.getElementById('qeCustom').value = opts.indexOf(qeMinutes) < 0 ? qeMinutes : '';
   }
-  function openQuestEdit(idx){
-    var q = idx === null ? null : quests[idx];
-    qeIdx = q ? idx : null; qeMinutes = q ? q.minutes : 30; qeConfirm = false;
-    document.getElementById('qeTitle').textContent = q ? 'Edit side quest' : 'New side quest';
+  function openQuestEdit(idx, kind){
+    qeKind = kind === 'chore' ? 'chore' : 'quest';
+    var list = qeList();
+    var q = idx === null ? null : list[idx];
+    qeIdx = q ? idx : null; qeMinutes = q ? q.minutes : (qeKind === 'chore' ? 10 : 30); qeConfirm = false;
+    document.getElementById('qeTitle').textContent = qeKind === 'chore' ? (q ? 'Edit to-do' : 'New to-do') : (q ? 'Edit side quest' : 'New side quest');
+    document.getElementById('qeName').placeholder = qeKind === 'chore' ? 'e.g. Laundry' : 'e.g. Reading';
     document.getElementById('qeName').value = q ? q.label : '';
     document.getElementById('qeErr').textContent = '';
     var del = document.getElementById('qeDelete');
@@ -4567,19 +4972,22 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     nudgeSigShown = null;
     checkNudges();
     renderQuestStrip(true);
+    if(typeof renderChoreStrip === 'function') renderChoreStrip(true);
+    if(document.getElementById('chListOverlay').style.display === 'flex') openChoreList();
   }
   function saveQuestEdit(){
     var name = document.getElementById('qeName').value.trim().replace(/\s+/g, ' ');
     var custom = parseInt(document.getElementById('qeCustom').value, 10);
     var mins = !isNaN(custom) ? custom : qeMinutes;
     var err = document.getElementById('qeErr');
-    if(!name){ err.textContent = 'Give it a short name, like "Reading".'; return; }
+    if(!name){ err.textContent = qeKind === 'chore' ? 'Give it a short name, like "Laundry".' : 'Give it a short name, like "Reading".'; return; }
     if(isNaN(mins) || mins < 5 || mins > 180){ err.textContent = 'Pick between 5 and 180 minutes.'; return; }
-    var dup = quests.some(function(q, i){ return i !== qeIdx && q.label.toLowerCase() === name.toLowerCase(); });
+    var list = qeList();
+    var dup = list.some(function(q, i){ return i !== qeIdx && q.label.toLowerCase() === name.toLowerCase(); });
     if(dup){ err.textContent = 'You already have "' + name + '".'; return; }
-    if(qeIdx === null) quests.push({ id:'q' + Date.now(), label:name, minutes:mins, last:null });
-    else { quests[qeIdx].label = name; quests[qeIdx].minutes = mins; }
-    saveJson('dtk_quests', quests);
+    if(qeIdx === null) list.push(qeKind === 'chore' ? { id:'c' + Date.now(), label:name, minutes:mins } : { id:'q' + Date.now(), label:name, minutes:mins, last:null });
+    else { list[qeIdx].label = name; list[qeIdx].minutes = mins; }
+    qeSave();
     closeQuestEdit();
   }
   document.getElementById('qeMins').addEventListener('click', function(e){
@@ -4593,8 +5001,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('qeDelete').addEventListener('click', function(){
     if(qeIdx === null) return;
     if(!qeConfirm){ qeConfirm = true; this.textContent = 'Tap again to delete'; this.className = 'de-del sure'; return; }
-    quests.splice(qeIdx, 1);
-    saveJson('dtk_quests', quests);
+    qeList().splice(qeIdx, 1);
+    qeSave();
     closeQuestEdit();
   });
   // start a pill now.
@@ -4614,10 +5022,16 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function qBlockLabel(b){ return b.kind === 'break' ? 'your walk break' : (LABELS[b.type] || b.type); }
   function startQuestPill(id){
-    var q = null;
+    var q = null, isChore = false;
     for(var i = 0; i < quests.length; i++) if(quests[i].id === id) q = quests[i];
+    for(var j = 0; j < chores.length; j++) if(chores[j].id === id){ q = chores[j]; isChore = true; }
     if(!q) return;
-    if(active && active.quest && active.quest.id === id){ stopActiveAt(Date.now()); renderQuestStrip(true); return; }   // tap again = stop early
+    if(active && active.quest && active.quest.id === id){                     // tap again = stop early
+      var ended = active.quest;
+      stopActiveAt(Date.now());
+      if(ended.chore){ nudge = { kind:'done', quest:{ id:ended.id, label:ended.label, minutes:Math.round(ended.limitMs / MIN_MS), chore:true, early:true }, at:Date.now() }; renderNudge(); }
+      renderQuestStrip(true); return;
+    }
     var now = Date.now(), L = q.minutes * MIN_MS, mins = q.minutes, note = '', resume = null;
     if(active){
       if(!active.quest) resume = active.type;
@@ -4659,7 +5073,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
     saveJson('dtk_plan', plan);
     syncPlan();
-    startQuest({ id:q.id, label:q.label, minutes:mins });
+    startQuest({ id:q.id, label:q.label, minutes:mins, chore:isChore });
     if(active && active.quest && resume){ active.quest.resume = resume; saveActive(active); }
     renderPlan();
     if(typeof renderDial === 'function') renderDial(true);
@@ -4674,7 +5088,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!el) return;
     var now = Date.now();
     var free = !active && !planInProgress(now) && !planBreakNow(now);
-    var runId = active && active.quest ? active.quest.id : '';
+    var runId = active && active.quest && !active.quest.chore ? active.quest.id : '';
     var left = runId ? Math.max(0, active.quest.limitMs - (now - new Date(active.start).getTime())) : 0;
     var sig = (free ? 'f' : 'b') + '|' + runId + '|' + Math.ceil(left / 60000) + '|' + JSON.stringify(quests.map(function(q){ return [q.id, q.label, q.minutes]; }));
     if(!force && sig === qpSig) return;
@@ -4704,7 +5118,57 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     else if(act === 'questEdit') openQuestModal();
     renderQuestStrip(true);
   });
-  setInterval(function(){ renderQuestStrip(false); }, 5000);
+  var chSig = '';
+  function renderChoreStrip(force){
+    var el = document.getElementById('chStrip');
+    if(!el) return;
+    var now = Date.now();
+    var runId = active && active.quest ? active.quest.id : '';
+    var left = runId ? Math.max(0, active.quest.limitMs - (now - new Date(active.start).getTime())) : 0;
+    var sig = runId + '|' + Math.ceil(left / 60000) + '|' + JSON.stringify(chores.map(function(q){ return [q.id, q.label, q.minutes]; }));
+    if(!force && sig === chSig) return;
+    chSig = sig;
+    var running = chores.some(function(q){ return q.id === runId; });
+    el.innerHTML = '<div class="nudge-head"><div class="nudge-title">To Do</div>' +
+        '<button type="button" class="nudge-link" data-act="choreEdit">Edit</button></div>' +
+      '<div class="nudge-sub">' + (running ? 'Tap it again when you finish early.' : chores.length ? 'Tap one to start. It disappears once it\'s done.' : 'Quick one-time things, 10 min by default. Done = gone.') + '</div>' +
+      '<div class="qp-scroll" role="list">' +
+        chores.map(function(q){
+          var on = q.id === runId;
+          return '<button type="button" role="listitem" class="qp ch' + (on ? ' on' : '') + '" data-act="questPill" data-qid="' + escapeHtml(q.id) + '" aria-label="' + (on ? 'Finish ' + escapeHtml(q.label) : 'Start ' + escapeHtml(q.label) + ', ' + q.minutes + ' minutes') + '">' +
+            '<i aria-hidden="true"></i>' + escapeHtml(q.label) + '<span>' + (on ? Math.ceil(left / 60000) + 'm left' : q.minutes + 'm') + '</span></button>';
+        }).join('') +
+        '<button type="button" class="qp add" data-act="choreAdd" aria-label="Add a to-do">+ Add</button>' +
+      '</div>';
+    var on = el.querySelector('.qp.on'), row = el.querySelector('.qp-scroll');
+    if(on && row && on.offsetLeft !== undefined) row.scrollLeft = Math.max(0, on.offsetLeft - 16);
+  }
+  function openChoreList(){
+    var html = chores.length ? chores.map(function(q, i){
+      return '<button type="button" class="q-row" data-act="editChore" data-qi="' + i + '"><b>' + escapeHtml(q.label) + '</b><span>' + q.minutes + ' min</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+    }).join('') : '<div class="history-empty" style="padding:12px 4px;">No to-dos yet.</div>';
+    document.getElementById('chList').innerHTML = html;
+    document.getElementById('chListOverlay').style.display = 'flex';
+  }
+  document.getElementById('chStrip').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
+    if(!el || el === this) return;
+    var act = el.getAttribute('data-act');
+    if(act === 'questPill') startQuestPill(el.getAttribute('data-qid'));
+    else if(act === 'choreAdd') openQuestEdit(null, 'chore');
+    else if(act === 'choreEdit') openChoreList();
+    renderChoreStrip(true);
+  });
+  document.getElementById('chList').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
+    if(!el || el === this) return;
+    openQuestEdit(Number(el.getAttribute('data-qi')), 'chore');
+  });
+  document.getElementById('chAddBtn').addEventListener('click', function(){ openQuestEdit(null, 'chore'); });
+  document.getElementById('chDoneBtn').addEventListener('click', function(){ document.getElementById('chListOverlay').style.display = 'none'; });
+  setInterval(function(){ renderQuestStrip(false); renderChoreStrip(false); }, 5000);
+  renderChoreStrip(true);
   renderQuestStrip(true);
 
   // ---- per-category monthly spending plan ----
@@ -4733,6 +5197,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         : [{ v:x, fill:col }];
       return { id:id, p:p, x:x, col:col, segs:segs, size:segs.reduce(function(s, g){ return s + g.v; }, 0) };
     });
+    var used = parts.reduce(function(s, c){ return s + c.size; }, 0);
+    // the ring is your whole monthly budget; what no category has claimed yet stays grey
+    if(moneyBudget > used) parts.push({ id:'__rest', p:0, x:0, col:'#3A3F4B', rest:true, segs:[{ v:moneyBudget - used, fill:'#3A3F4B' }], size:moneyBudget - used });
     var whole = parts.reduce(function(s, c){ return s + c.size; }, 0);
     var svg = '', defs = '', angle = 0, gap = 2;
     parts.forEach(function(c){
@@ -4749,27 +5216,29 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       });
       angle += sweep;
     });
-    var plan = moneyPlanTotal(), left = plan - total, over = left < 0;
+    var plan = moneyBudget > 0 ? moneyBudget : moneyPlanTotal(), left = plan - total, over = left < 0;
     var center;
     if(isCurrentMonth){
       var now = new Date(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), daysLeft = dim - now.getDate() + 1;
       center = over
-        ? [{ text: formatWon(-left), size:16, weight:700, color:'#E2574C', dy:-3 }, { text:'over your plan', size:9, weight:600, color:'#8B909C', dy:12 }]
+        ? [{ text: formatWon(-left), size:16, weight:700, color:'#E2574C', dy:-3 }, { text: moneyBudget > 0 ? 'over your budget' : 'over your plan', size:9, weight:600, color:'#8B909C', dy:12 }]
         : [{ text: formatWon(Math.floor(left / daysLeft)) + '/day', size:15, weight:700, color:'#EDEEF2', dy:-3 },
            { text: daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' · ' + formatWon(left) + ' left', size:8.5, weight:600, color:'#8B909C', dy:12 }];
     } else {
-      center = [{ text: formatWon(total), size:16, weight:700, color: over ? '#E2574C' : '#EDEEF2', dy:-3 }, { text:'of ' + formatWon(plan) + ' planned', size:9, weight:600, color:'#8B909C', dy:12 }];
+      center = [{ text: formatWon(total), size:16, weight:700, color: over ? '#E2574C' : '#EDEEF2', dy:-3 }, { text:'of ' + formatWon(plan) + (moneyBudget > 0 ? '' : ' planned'), size:9, weight:600, color:'#8B909C', dy:12 }];
     }
     var chart = '<div class="chart-wrap"><svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Spending plan: ' + escapeHtml(formatWon(total)) + ' spent of ' + escapeHtml(formatWon(plan)) + ' planned"><defs>' + defs + '</defs>' + svg +
       '<circle cx="100" cy="100" r="55" fill="transparent" id="pieCenterTap" style="cursor:pointer;"></circle>' + buildDonutCenterText(center) + '</svg></div>';
     var legend = '<div class="mp-leg">' + parts.map(function(c){
+      if(c.rest) return '<div class="mp-row"><span class="mp-name"><span class="dot" style="background:#3A3F4B"></span>Not planned yet</span><span class="mp-amt">' + formatWon(c.size) + '</span>' +
+        '<span class="mp-sub">Rest of your ' + formatWon(moneyBudget) + ' budget</span></div>';
       var pct = c.p > 0 ? Math.min(100, Math.round(c.x / c.p * 100)) : 100;
       var sub = c.p <= 0 ? '<span class="mp-sub">No plan</span>'
         : c.x > c.p ? '<span class="mp-sub over">' + formatWon(c.x - c.p) + ' over</span>'
         : '<span class="mp-sub">' + formatWon(c.p - c.x) + ' left</span>';
       return '<div class="mp-row"><span class="mp-name"><span class="dot" style="background:' + c.col + '"></span>' + escapeHtml(LABELS[c.id] || c.id) + '</span>' +
         '<span class="mp-amt">' + formatWon(c.x) + (c.p > 0 ? ' <span>/ ' + formatWon(c.p) + '</span>' : '') + '</span>' +
-        '<span class="mp-bar" aria-hidden="true"><i style="width:' + pct + '%;background:' + (c.x > c.p && c.p > 0 ? 'repeating-linear-gradient(45deg,' + c.col + ' 0 5px,#14121F 5px 8px)' : c.col) + '"></i></span>' + sub + '</div>';
+        (c.p <= 0 ? '' : '<span class="mp-bar" aria-hidden="true"><i style="width:' + pct + '%;background:' + (c.x > c.p && c.p > 0 ? 'repeating-linear-gradient(45deg,' + c.col + ' 0 5px,#14121F 5px 8px)' : c.col) + '"></i></span>') + sub + '</div>';
     }).join('') + '</div>';
     return { chart: chart, legend: legend };
   }
@@ -4781,7 +5250,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var n = parseFloat(rawAmountValue(el ? el.value : ''));
       if(!isNaN(n) && n > 0) sum += Math.round(n);
     });
-    document.getElementById('mpTotal').textContent = formatWon(sum);
+    var b = parseFloat(rawAmountValue(document.getElementById('mpBudgetIn').value));
+    document.getElementById('mpTotal').textContent = formatWon(sum) + (b > 0 ? ' of ' + formatWon(Math.round(b)) : '');
+    document.getElementById('mpTotal').style.color = b > 0 && sum > b ? '#E2574C' : '';
   }
   function openMoneyPlan(){
     document.getElementById('mpRows').innerHTML = moneyCategories.map(function(c){
@@ -4789,13 +5260,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       return '<div class="mpm-row"><label for="mpIn_' + escapeHtml(c.id) + '"><span class="dot" style="background:' + (COLORS[c.id] || '#5A5F6B') + '"></span>' + escapeHtml(c.label) + '</label>' +
         '<div class="amount-field"><span class="amount-prefix">₩</span><input class="modal-input amount-input mp-in" id="mpIn_' + escapeHtml(c.id) + '" type="text" inputmode="numeric" placeholder="0" value="' + (v ? formatAmountDigits(String(v)) : '') + '"></div></div>';
     }).join('');
-    var note = document.getElementById('mpOldNote');
-    if(moneyBudget > 0 && moneyPlanTotal() === 0){ note.style.display = 'block'; note.textContent = 'Until you plan a category, your old monthly budget (' + formatWon(moneyBudget) + ') is used.'; }
-    else note.style.display = 'none';
+    document.getElementById('mpBudgetIn').value = moneyBudget > 0 ? formatAmountDigits(String(moneyBudget)) : '';
+    document.getElementById('mpOldNote').style.display = 'none';
     mpRenderTotal();
     document.getElementById('mpOverlay').style.display = 'flex';
   }
   function closeMoneyPlan(){ document.getElementById('mpOverlay').style.display = 'none'; }
+  document.getElementById('mpBudgetIn').addEventListener('input', function(){ this.value = formatAmountDigits(this.value); mpRenderTotal(); });
   document.getElementById('mpRows').addEventListener('input', function(e){
     var t = e.target;
     if(t && t.classList && t.classList.contains('mp-in')){ t.value = formatAmountDigits(t.value); mpRenderTotal(); }
@@ -4810,6 +5281,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(!isNaN(n) && n > 0) next[c.id] = Math.round(n);
     });
     moneyPlans = next;
+    var b = parseFloat(rawAmountValue(document.getElementById('mpBudgetIn').value));
+    moneyBudget = !isNaN(b) && b > 0 ? Math.round(b) : 0;
+    saveMoneyBudget(moneyBudget);
     try{ localStorage.setItem('dtk_money_plans', JSON.stringify(moneyPlans)); }catch(err){}
     closeMoneyPlan();
     renderMoney();

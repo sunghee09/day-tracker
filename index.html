@@ -821,7 +821,7 @@
   .t3-ln::before{ content:""; position:absolute; left:15px; top:-4px; width:10px; height:10px; border-radius:50%; background:#FF5C7A; }
   .t3-foot{ display:flex; justify-content:center; margin:10px 0 4px; }
   /* + button for planning */
-  .t3-fab{ position:fixed; right:max(16px, calc(50vw - 220px + 16px)); bottom:calc(env(safe-area-inset-bottom,0px) + 92px); z-index:60; width:56px; height:56px; border-radius:18px; border:0; background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,.45); cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .t3-fab{ position:fixed; right:max(16px, calc(50vw - 220px + 16px)); bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 80px); z-index:60; width:56px; height:56px; border-radius:18px; border:0; background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,.45); cursor:pointer; -webkit-appearance:none; appearance:none; }
   .t3-fab svg{ width:24px; height:24px; }
   .t3-fab:active{ transform:scale(.95); }
   #moneyButtons .btn{ padding:14px 8px; }
@@ -829,9 +829,22 @@
   #dialListCard #nudgeCard .nudge-times input{ flex:1; min-width:0; font-size:16px; padding:0 8px; }
   /* bottom nav: same height on every page, whatever is on the page */
   html, body{ overflow-x:hidden; }
-  .mode-tabs{ height:calc(68px + env(safe-area-inset-bottom,0px)) !important; box-sizing:border-box; align-items:flex-start; }
+  /* iPhone can report a big bottom safe area (≈90px); the home bar only needs ~20px, so cap it */
+  .mode-tabs{ height:calc(64px + min(env(safe-area-inset-bottom,0px), 22px)) !important; padding-bottom:min(env(safe-area-inset-bottom,0px), 22px) !important; box-sizing:border-box; align-items:flex-start; }
   .mode-tab{ height:54px; min-height:54px; max-height:54px; box-sizing:border-box; }
   input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea{ font-size:16px !important; }
+  /* Now line inside the block that's happening: moves down a little every minute */
+  .t3-blk{ position:relative; }
+  .t3-nowin{ position:absolute; left:0; right:0; margin:0 !important; transform:translateY(-50%); pointer-events:none; z-index:1; }
+  .t3-nowin .t3-t{ background:var(--bg); border-radius:4px; }
+  .t3-nowin{ right:auto; width:108px; grid-template-columns:44px minmax(0,1fr); }
+  .t3-nowin .t3-t{ color:#FF5C7A !important; font-weight:800; }
+  .t3-nowin .t3-ln{ background:#FF5C7A; }
+  .app{ padding-bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 84px) !important; }
+  body{ padding-bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 24px) !important; }
+  .td-toast, .cl-toast{ bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 80px) !important; }
+  .t2-sheet{ padding-bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 22px) !important; }
+  .mode-tabs{ padding-top:6px !important; }
 
   .t3-quick .qp.add{ order:2; }
 </style>
@@ -4718,7 +4731,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function renderDial(force){
     var now = Date.now();
     // redraw whenever anything on the clock changes (not just how many blocks there are)
-    var sig = Math.floor(now / 30000) + '|' + dialHalf + '|' + JSON.stringify([plan, sessions.slice(-60), breaksLog, active, timeCategories, typeof COLORS === 'object' ? COLORS : 0]);
+    var sig = Math.floor(now / 60000) + '|' + dialHalf + '|' + JSON.stringify([plan, sessions.slice(-60), breaksLog, active, timeCategories, typeof COLORS === 'object' ? COLORS : 0]);
     if(!force && sig === dialSig) return;
     dialSig = sig;
     var items = dialItems(now);
@@ -4805,7 +4818,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             '<span class="t3-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t3-rail"><span class="t3-bar" style="height:' + h + 'px;' + (planned ? 'border-color:' + col : 'background:' + col + ';border-color:' + col) + '">' + icon + '</span></span>' +
             '<span class="t3-info"><span class="dl-tt">' + escapeHtml(r.label || dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</span>' +
-            '<span class="dl-ts">' + sub + '</span>' + (planned ? '<span class="t3-tag">Planned</span>' : '') + extra + '</span></button>';
+            '<span class="dl-ts">' + sub + '</span>' + (planned ? '<span class="t3-tag">Planned</span>' : '') + extra + '</span>' +
+            (isNow && r.split ? '<span class="t3-now t3-nowin" style="top:' + Math.round(Math.min(1, Math.max(0, (now - r.s) / dur)) * h) + 'px" aria-hidden="true"><span class="t3-t">' + escapeHtml(hm(now)) + '</span><span class="t3-ln"></span></span>' : '') +
+            '</button>';
+          if(isNow && r.split) nowDone = true;           // the line runs through the block it's in
         }
         prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e);
       });

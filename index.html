@@ -875,9 +875,13 @@
   .ad-del{ display:block; width:100%; min-height:44px; margin-top:8px; border:0; background:transparent; color:#FF7A8A; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
   .ad-del.sure{ background:rgba(255,122,138,.12); border-radius:12px; }
   #adOverlay{ z-index:1300 !important; }
+  .upd-bar{ position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top,0px) + 8px); z-index:2000; width:calc(100% - 24px); max-width:420px; display:flex; align-items:center; gap:12px; background:#4CC38A; color:#0F1013; padding:8px 8px 8px 14px; border-radius:14px; font-size:14px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .upd-bar span{ flex:1; }
+  .upd-bar button{ min-height:40px; padding:0 16px; border-radius:10px; border:0; background:#0F1013; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
 </style>
 </head>
 <body>
+<div class="upd-bar" id="updBar" role="status" style="display:none;"><span>New version ready</span><button type="button" id="updBtn">Update</button></div>
 <div class="app">
   <button type="button" class="t3-fab" id="t3Fab" aria-label="Plan a block" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <div class="header-row">
@@ -1112,7 +1116,7 @@
         </div>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 3, 12:10 PM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 3, 12:25 PM</p>
     </div>
   </div>
 
@@ -6184,6 +6188,27 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     mnPreview();
   });
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
+
+  // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
+  var APP_VERSION = 'Dec 3, 12:25 PM';
+  var updShown = false;
+  function updCheck(){
+    if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
+    fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+      var m = /var APP_VERSION = '([^']+)'/.exec(t || '');
+      if(!m || m[1] === APP_VERSION || m[1] === '__APP_VERSION__') return;
+      updShown = true;
+      var bar = document.getElementById('updBar');
+      if(bar){ bar.style.display = 'flex'; }
+    }).catch(function(){});
+  }
+  function updReload(){ location.replace(location.pathname + '?v=' + Date.now()); }
+  (function(){
+    var b = document.getElementById('updBtn'); if(b) b.addEventListener('click', updReload);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) updCheck(); });
+    setTimeout(updCheck, 1500);
+    setInterval(updCheck, 5 * 60000);
+  })();
 
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();

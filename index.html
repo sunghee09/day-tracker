@@ -4638,18 +4638,16 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     sessions.forEach(function(x, i){ add(x.type, new Date(x.start).getTime(), new Date(x.end).getTime(), 'logged', 'session:' + i, typeof x.label === 'string' ? x.label : ''); });
     breaksLog.forEach(function(b, i){ add('break', new Date(b.start).getTime(), new Date(b.end).getTime(), 'logged', 'brk:' + i); });
-    var aStart = active ? new Date(active.start).getTime() : 0, aFrom = aStart;
-    // a timer for the same thing a planned block started earlier: show it from the planned start (10:00, not 10:18)
-    if(active && !active.quest) plan.forEach(function(b){
-      var s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
-      if(b.kind === 'work' && b.type === active.type && s < aStart && e > aStart) aFrom = Math.min(aFrom, s);
-    });
-    if(active) add(active.type, aFrom, now, 'now', 'active', active.quest ? active.quest.label : '');
+    if(active) add(active.type, new Date(active.start).getTime(), now, 'now', 'active', active.quest ? active.quest.label : '');
     plan.forEach(function(b, i){
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime(), type = b.kind === 'break' ? 'break' : b.type;
       if(s < now && e > now){
-        if(!active) add(type, s, now, 'now', 'plan:' + i);           // running block: first part counts as happening
-        else if(aFrom > s) add(type, s, aFrom, 'logged', 'plan:' + i);  // the planned part before the timer started still counts
+        // the part already gone: only where nothing else was logged or running
+        var segs = freeSegments(s, now);
+        segs.forEach(function(sg, k){
+          var touchesNow = k === segs.length - 1 && sg[1] >= now - 60000 && !active;
+          add(type, sg[0], sg[1], touchesNow ? 'now' : 'logged', 'plan:' + i);
+        });
         add(type, Math.max(s, now), e, 'planned', 'plan:' + i);
       } else add(type, s, e, 'planned', 'plan:' + i);
     });
@@ -4742,12 +4740,16 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function dialRows(items, now){
     var rows = [];
     items.forEach(function(it){
+      if(it.e - it.s < 60000 && it.ref !== 'active') return;             // 0-minute crumbs stay off the list
       var last = rows[rows.length - 1];
-      if(last && last.type === it.type && Math.abs(last.e - it.s) < 60000 && last.state === 'now' && it.state === 'planned'){
-        last.e = Math.max(last.e, it.e);
-        last.split = it.s;
-        if(it.ref && it.ref.indexOf('plan:') === 0) last.ref = it.ref;     // edit the planned block, not the running timer
-        return;
+      if(last && last.type === it.type && Math.abs(last.e - it.s) < 60000){
+        // planned piece that already happened + the timer for it, or what's happening + the rest of the plan
+        if((last.state === 'logged' && String(last.ref).indexOf('plan:') === 0 && it.state === 'now') || (last.state === 'now' && it.state === 'planned')){
+          if(it.state === 'planned'){ last.split = it.s; if(it.ref && String(it.ref).indexOf('plan:') === 0 && last.ref !== 'active') last.ref = it.ref; }
+          else { last.state = 'now'; last.ref = it.ref; last.label = it.label || last.label; }
+          last.e = Math.max(last.e, it.e);
+          return;
+        }
       }
       rows.push({ type:it.type, s:it.s, e:it.e, state:it.state, ref:it.ref, label:it.label });
     });

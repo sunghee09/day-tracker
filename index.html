@@ -722,6 +722,9 @@
   .qp.ch.on i{ background:#0F1013 !important; }
   .qp.ch.on span{ color:#4A3410; }
   #chListOverlay{ z-index:1200 !important; }
+  .q-undo{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 80px); z-index:1500; width:calc(100% - 24px); max-width:420px; display:flex; align-items:center; gap:12px; background:var(--text); color:var(--bg); padding:8px 8px 8px 14px; border-radius:14px; font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .q-undo span{ flex:1; line-height:1.35; }
+  .q-undo button{ flex:none; min-height:40px; padding:0 16px; border-radius:10px; border:0; background:var(--bg); color:var(--text); font:inherit; font-weight:700; cursor:pointer; }
   .mt-head{ display:flex; justify-content:space-between; align-items:center; margin:18px 0 6px; gap:8px; }
   .mt-count{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.3px; font-weight:600; }
   .mt-sort{ position:relative; display:flex; align-items:center; }
@@ -845,6 +848,8 @@
   .td-toast, .cl-toast{ bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 80px) !important; }
   .t2-sheet{ padding-bottom:calc(min(env(safe-area-inset-bottom,0px), 22px) + 22px) !important; }
   .mode-tabs{ padding-top:6px !important; }
+  .t3-quick .qp.on{ background:#4CC38A; border-color:#4CC38A; color:#0F1013; }
+  .t3-quick .qp.ch.on{ background:#E8A93C; border-color:#E8A93C; }
 
   .t3-quick .qp.add{ order:2; }
 </style>
@@ -1104,6 +1109,16 @@
       <button type="button" class="de-del" id="qeDelete" style="display:none">Delete</button>
     </div>
   </div>
+    <div class="modal-overlay" id="cmOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+      <div class="modal-title" id="cmTitle">Clear this month?</div>
+      <p class="cl-p" id="cmText"></p>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="cmCancel" type="button">Cancel</button>
+        <button class="modal-btn-primary" id="cmGo" type="button" style="background:#E5484D;border-color:#E5484D;color:#fff;">Clear</button>
+      </div>
+    </div>
+  </div>
   <div class="modal-overlay" id="chListOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="chListTitle">
       <div class="modal-title" id="chListTitle">To Do</div>
@@ -1113,6 +1128,7 @@
       <div class="modal-actions"><button class="modal-btn-primary" id="chDoneBtn" style="flex:1;">Done</button></div>
     </div>
   </div>
+  <div class="q-undo" id="qUndoToast" role="status" style="display:none;"><span id="qUndoMsg"></span><button type="button" id="qUndoBtn">Undo</button></div>
 
   <div class="modal-overlay" id="mpOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mpTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
@@ -3418,7 +3434,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     'Compact view': '<path d="M5 7h14M5 12h14M5 17h14"/>',
     'Show details': '<path d="M4 6h16M4 12h10M4 18h7"/>',
     'Spending plan': '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
-    'Subscriptions': '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>'
+    'Subscriptions': '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>',
+    'Clear this month': '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
   };
   function menuIcon(label){
     var d = MENU_ICONS[label] || '<circle cx="12" cy="12" r="3"/>';
@@ -3439,6 +3456,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     } else {
       items.push({ label: 'Spending plan', action: function(){ openMoneyPlan(); } });
       items.push({ label: 'Subscriptions', action: function(){ openSubList(); } });
+      items.push({ label: 'Clear this month', action: function(){ openClearMonth(); } });
       items.push({
         label: editingMoney ? 'Done editing categories' : 'Edit categories',
         action: function(){ editingMoney = !editingMoney; renderMoneyButtons(); }
@@ -3485,7 +3503,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     else { renderTodo(); }
   }
 
-  undoBtn.addEventListener('click', undoLast);
+  undoBtn.addEventListener('click', function(){ undoLast(); });
   manualCancelBtn.addEventListener('click', closeManualTimeModal);
   manualSaveBtn.addEventListener('click', saveManualTimeEntry);
   manualTimeModalOverlay.addEventListener('click', function(e){
@@ -4812,7 +4830,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             if(r.split) extra = '<span class="dl-bar"><i style="width:' + Math.min(100, Math.round(done / dur * 100)) + '%;background:' + col + '"></i></span>';
           } else sub += escapeHtml(dialDur(dur));
           if(r.label && r.label !== dialLabel(r.type)) sub += ' · ' + escapeHtml(dialLabel(r.type));
-          var h = Math.round(Math.max(dur < 20 * 60000 ? 44 : 56, Math.min(150, dur / 60000 * 0.75)));
+          var h = Math.round(Math.max(dur < 20 * 60000 ? 44 : 56, Math.min(240, dur / 60000 * 1.5)));   // 1h = 90px, 2h = 180px, longer stops at 240px
           var icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + (planned ? col : '#14121F') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           tl += '<button type="button" class="dl-row t3-blk' + (isNow ? ' now' : '') + (planned ? ' planned' : '') + '" data-dl-row="' + idx + '" aria-label="' + escapeHtml((r.label || dialLabel(r.type)) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t3-t">' + escapeHtml(hm(r.s)) + '</span>' +
@@ -4911,6 +4929,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(e <= s) e += 86400000;                                     // runs past midnight
     if(e - s > 16 * 3600000){ err.textContent = 'That\'s longer than 16 hours. Check the times.'; return; }
     var now = Date.now(), k = dialEdit.kind, type = dialEdit.type;
+    var planRest = null;
+    if(k === 'session' && e > now + 60000 && s < now){
+      // "I'm doing this 10–11": log up to now, plan the rest
+      planRest = { kind:'work', type:type, start:new Date(now).toISOString(), end:new Date(e).toISOString() };
+      var pc = plan.filter(function(x){ var xs = new Date(x.start).getTime(), xe = new Date(x.end).getTime(); return xs < e && xe > now && !(x.kind === 'work' && x.type === type); })[0];
+      if(pc){ err.textContent = 'The rest overlaps ' + (pc.kind === 'break' ? 'Walk break' : (LABELS[pc.type] || pc.type)) + ' ' + fmtTod(new Date(pc.start).getTime()) + '–' + fmtTod(new Date(pc.end).getTime()) + ' in your plan. Change or delete that one first.'; return; }
+      e = now;
+    }
     if(k !== 'plan' && e > now + 60000){ err.textContent = 'Logged time can\'t end in the future.'; return; }
     // no overlapping blocks of the same list
     var list = k === 'plan' ? plan : k === 'session' ? sessions : breaksLog;
@@ -4935,6 +4961,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       sessions[dialEdit.idx] = Object.assign({}, sessions[dialEdit.idx], { type:type, start:S, end:E });
       sessions.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
       saveSessions(sessions);
+      if(planRest){
+        var rs = now, re = new Date(planRest.end).getTime();
+        plan = plan.filter(function(x){ return !(x.kind === 'work' && x.type === type && new Date(x.start).getTime() < re && new Date(x.end).getTime() > rs); });   // same thing already planned there: replace it
+        plan.push(planRest);
+        plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
+        saveJson('dtk_plan', plan);
+      }
     } else {
       breaksLog[dialEdit.idx] = { start:S, end:E };
       saveJson('dtk_breaks', breaksLog);
@@ -5134,6 +5167,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       renderQuestStrip(true); return;
     }
     var now = Date.now(), L = q.minutes * MIN_MS, mins = q.minutes, note = '', resume = null;
+    // remember how things were, so an accidental tap can be undone completely
+    qUndo = { id:q.id, plan:JSON.parse(JSON.stringify(plan)), sessions:JSON.parse(JSON.stringify(sessions)), breaks:JSON.parse(JSON.stringify(breaksLog)), active:active ? JSON.parse(JSON.stringify(active)) : null };
     if(active){
       if(!active.quest) resume = active.type;
       closeActive(new Date(now).toISOString()); active = null; saveActive(null);
@@ -5179,8 +5214,39 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     renderPlan();
     if(typeof renderDial === 'function') renderDial(true);
     renderQuestStrip(true);
-    if(note) clToast(note);
+    qUndoToast(note);
   }
+  var qUndo = null;
+  // put everything back the way it was before the pill was tapped
+  function qUndoStart(){
+    if(!qUndo || !(active && active.quest && active.quest.id === qUndo.id)) return false;
+    plan = qUndo.plan; sessions = qUndo.sessions; breaksLog = qUndo.breaks; active = qUndo.active;
+    saveJson('dtk_plan', plan); saveSessions(sessions); saveJson('dtk_breaks', breaksLog); saveActive(active);
+    qUndo = null;
+    if(typeof nudge !== 'undefined' && nudge && nudge.kind === 'done') nudge = null;
+    historyDirty = true;
+    renderTimeButtons(); renderPlan(); render();
+    if(typeof renderDial === 'function') renderDial(true);
+    renderQuestStrip(true); renderChoreStrip(true);
+    var t = document.getElementById('qUndoToast'); if(t) t.style.display = 'none';
+    return true;
+  }
+  var qUndoTimer = null;
+  function qUndoToast(note){
+    var t = document.getElementById('qUndoToast');
+    if(!t){ if(note) clToast(note); return; }
+    document.getElementById('qUndoMsg').textContent = note || 'Started ' + (active && active.quest ? active.quest.label : 'side quest');
+    t.style.display = 'flex';
+    clearTimeout(qUndoTimer);
+    qUndoTimer = setTimeout(function(){ t.style.display = 'none'; }, 8000);
+  }
+  (function(){
+    var b = document.getElementById('qUndoBtn');
+    if(b) b.addEventListener('click', qUndoStart);
+  })();
+  // "undo last" while a pill is running undoes the whole tap (plan included), not just the timer
+  var qUndoLastBase = undoLast;
+  undoLast = function(){ if(qUndoStart()) return; return qUndoLastBase.apply(this, arguments); };
   // ---- always-visible side quest strip on the Day dial page ----
   var qpSig = '';
   var qpReady = true;
@@ -5807,6 +5873,48 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(st){ st.value = dialHM(Math.ceil(from / 300000) * 300000); st.dispatchEvent(new Event('input')); st.dispatchEvent(new Event('change')); }
   });
   (function(){ var t = document.querySelector && document.querySelector('.header-row .title'); if(t) t.textContent = T3_TITLES[mode] || 'Time'; })();
+
+  // ---------- Money: clear one month's log ----------
+  // keeps subscription charges and payments for things bought in an earlier month
+  function cmYm(e){ var d = new Date(e.date); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function cmFirstYm(e){
+    if(!e.installment) return cmYm(e);
+    var first = expenses.filter(function(x){ return x.installment && x.installment.groupId === e.installment.groupId && x.installment.index === 1; })[0];
+    return first ? cmYm(first) : cmYm(e);
+  }
+  function cmPlan(ym){
+    var groups = {};
+    expenses.forEach(function(e){ if(e.installment && cmYm(e) === ym && cmFirstYm(e) === ym) groups[e.installment.groupId] = true; });
+    return expenses.filter(function(e){
+      if(e.installment && groups[e.installment.groupId]) return true;          // bought this month: all its payments go
+      if(cmYm(e) !== ym || e.sub) return false;
+      if(e.installment && cmFirstYm(e) < ym) return false;                    // bought earlier: keep this month's payment
+      return true;
+    });
+  }
+  function cmMonthName(ym){ var p = ym.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-US', { month:'long', year:'numeric' }); }
+  function openClearMonth(){
+    var ym = viewMonthMoney, gone = cmPlan(ym), sum = 0;
+    gone.forEach(function(e){ sum += e.amount; });
+    var name = cmMonthName(ym);
+    document.getElementById('cmTitle').textContent = 'Clear ' + name + '?';
+    document.getElementById('cmText').textContent = gone.length
+      ? 'This deletes ' + gone.length + (gone.length === 1 ? ' entry' : ' entries') + ' (' + formatWon(sum) + '). Subscription charges and payments for things you bought before ' + name.split(' ')[0] + ' stay. This can’t be undone.'
+      : 'Nothing to clear in ' + name + '. Subscription charges and earlier installments stay.';
+    var go = document.getElementById('cmGo');
+    go.style.display = gone.length ? '' : 'none';
+    go.textContent = 'Clear ' + name.split(' ')[0];
+    document.getElementById('cmOverlay').style.display = 'flex';
+  }
+  document.getElementById('cmCancel').addEventListener('click', function(){ document.getElementById('cmOverlay').style.display = 'none'; });
+  document.getElementById('cmOverlay').addEventListener('click', function(e){ if(e.target === this) this.style.display = 'none'; });
+  document.getElementById('cmGo').addEventListener('click', function(){
+    var gone = cmPlan(viewMonthMoney);
+    expenses = expenses.filter(function(e){ return gone.indexOf(e) < 0; });
+    saveExpenses(expenses);
+    document.getElementById('cmOverlay').style.display = 'none';
+    renderMoney();
+  });
 
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();

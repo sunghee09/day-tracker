@@ -826,7 +826,12 @@
   .t3-fab:active{ transform:scale(.95); }
   #moneyButtons .btn{ padding:14px 8px; }
   .td-tabwrap{ margin:0 -12px !important; padding:0 12px 2px !important; }
-  #dialListCard #nudgeCard .nudge-times input{ flex:1; min-width:0; font-size:14px; padding:0 8px; }
+  #dialListCard #nudgeCard .nudge-times input{ flex:1; min-width:0; font-size:16px; padding:0 8px; }
+  /* bottom nav: same height on every page, whatever is on the page */
+  html, body{ overflow-x:hidden; }
+  .mode-tabs{ height:calc(68px + env(safe-area-inset-bottom,0px)) !important; box-sizing:border-box; align-items:flex-start; }
+  .mode-tab{ height:54px; min-height:54px; max-height:54px; box-sizing:border-box; }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea{ font-size:16px !important; }
 
   .t3-quick .qp.add{ order:2; }
 </style>
@@ -4778,7 +4783,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var tl = '', prevEnd = null, nowDone = false;
       rows.forEach(function(r){
         if(r.type === 'unlogged' && r.e - r.s < 10 * 60000){ prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e); return; }   // tiny slivers stay off the list
-        if(!nowDone && r.s >= now && (prevEnd === null || prevEnd <= now)){ tl += nowLine(); nowDone = true; }
+        if(!nowDone && r.s >= now && r.state !== 'now'){ tl += nowLine(); nowDone = true; }
         if(prevEnd !== null && r.s - prevEnd >= 15 * 60000 && r.state === 'planned') tl += freeRow(prevEnd, r.s, false);
         dialRowRefs.push(r.ref);
         var dur = r.e - r.s, col = dialColor(r.type), idx = dialRowRefs.length - 1;
@@ -4801,7 +4806,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             '<span class="t3-rail"><span class="t3-bar" style="height:' + h + 'px;' + (planned ? 'border-color:' + col : 'background:' + col + ';border-color:' + col) + '">' + icon + '</span></span>' +
             '<span class="t3-info"><span class="dl-tt">' + escapeHtml(r.label || dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</span>' +
             '<span class="dl-ts">' + sub + '</span>' + (planned ? '<span class="t3-tag">Planned</span>' : '') + extra + '</span></button>';
-          if(isNow) nowDone = true;
         }
         prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e);
       });

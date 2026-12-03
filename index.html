@@ -4638,11 +4638,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     sessions.forEach(function(x, i){ add(x.type, new Date(x.start).getTime(), new Date(x.end).getTime(), 'logged', 'session:' + i, typeof x.label === 'string' ? x.label : ''); });
     breaksLog.forEach(function(b, i){ add('break', new Date(b.start).getTime(), new Date(b.end).getTime(), 'logged', 'brk:' + i); });
-    if(active) add(active.type, new Date(active.start).getTime(), now, 'now', 'active', active.quest ? active.quest.label : '');
+    var aStart = active ? new Date(active.start).getTime() : 0, aFrom = aStart;
+    // a timer for the same thing a planned block started earlier: show it from the planned start (10:00, not 10:18)
+    if(active && !active.quest) plan.forEach(function(b){
+      var s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
+      if(b.kind === 'work' && b.type === active.type && s < aStart && e > aStart) aFrom = Math.min(aFrom, s);
+    });
+    if(active) add(active.type, aFrom, now, 'now', 'active', active.quest ? active.quest.label : '');
     plan.forEach(function(b, i){
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime(), type = b.kind === 'break' ? 'break' : b.type;
       if(s < now && e > now){
         if(!active) add(type, s, now, 'now', 'plan:' + i);           // running block: first part counts as happening
+        else if(aFrom > s) add(type, s, aFrom, 'logged', 'plan:' + i);  // the planned part before the timer started still counts
         add(type, Math.max(s, now), e, 'planned', 'plan:' + i);
       } else add(type, s, e, 'planned', 'plan:' + i);
     });

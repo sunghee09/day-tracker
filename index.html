@@ -852,6 +852,29 @@
   .t3-quick .qp.ch.on{ background:#E8A93C; border-color:#E8A93C; }
 
   .t3-quick .qp.add{ order:2; }
+  /* ---------- Today row: things for today, tap = edit, hold = start now ---------- */
+  .ad-row{ display:flex; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:2px -12px 6px; padding:4px 12px 2px; }
+  .ad-row::-webkit-scrollbar{ display:none; }
+  .ad-it{ flex:none; width:76px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:transparent; color:var(--text); font:inherit; cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation; -webkit-appearance:none; appearance:none; }
+  .ad-ic{ position:relative; width:56px; height:56px; border-radius:50%; background:#2A2E38; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; transition:transform .15s ease; }
+  .ad-ic svg.ring{ position:absolute; inset:-3px; width:62px; height:62px; transform:rotate(-90deg); pointer-events:none; }
+  .ad-it.holding .ad-ic{ transform:scale(.92); }
+  .ad-it.holding .ad-ic svg.ring circle{ transition:stroke-dashoffset .5s linear; stroke-dashoffset:0 !important; }
+  .ad-tx{ font-size:12px; font-weight:600; line-height:1.25; text-align:center; width:100%; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ad-it.done .ad-ic{ opacity:.45; }
+  .ad-it.done .ad-tx{ color:var(--text-dim); text-decoration:line-through; }
+  .ad-it.on .ad-ic{ box-shadow:0 0 0 3px #E8A93C; }
+  .ad-it.old .ad-tx::after{ content:" · late"; color:#E8A93C; }
+  .ad-it.add .ad-ic{ background:transparent; border:2px dashed var(--border); color:var(--text-dim); font-size:26px; font-weight:400; }
+  .ad-it.add .ad-tx{ color:var(--text-dim); }
+  .ad-hint{ font-size:11.5px; color:var(--text-faint, #6B707C); margin:0 0 6px; }
+  .ad-lbl{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim); margin:14px 0 8px; }
+  .ad-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .ad-err{ color:#FF7A8A; font-size:13px; min-height:18px; margin-top:8px; }
+  .ad-done{ width:100%; margin-top:6px; min-height:48px; padding:0 !important; }
+  .ad-del{ display:block; width:100%; min-height:44px; margin-top:8px; border:0; background:transparent; color:#FF7A8A; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .ad-del.sure{ background:rgba(255,122,138,.12); border-radius:12px; }
+  #adOverlay{ z-index:1300 !important; }
 </style>
 </head>
 <body>
@@ -892,6 +915,7 @@
       <button class="undo" id="undoBtn" style="display:none;">undo last</button>
     </div>
 
+    <div class="ad-row" id="adRow" aria-label="Today"></div>
     <div class="t3-quick" aria-label="Quick starts">
       <div class="nudge-card qp-strip ch-strip" id="chStrip"></div>
       <div class="nudge-card qp-strip" id="qpStrip"></div>
@@ -1088,7 +1112,7 @@
         </div>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 3, 10:55 AM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 3, 12:10 PM</p>
     </div>
   </div>
 
@@ -1117,6 +1141,25 @@
         <button class="modal-btn-secondary" id="cmCancel" type="button">Cancel</button>
         <button class="modal-btn-primary" id="cmGo" type="button" style="background:#E5484D;border-color:#E5484D;color:#fff;">Clear</button>
       </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="adOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+      <div class="modal-title" id="adTitle">Today</div>
+      <p class="cl-p">Tip: hold its circle on the Time page to start it right away.</p>
+      <input type="text" class="modal-input" id="adName" maxlength="40" placeholder="Like: Text mom, Cancel card" autocomplete="off">
+      <div class="ad-lbl">How long when you start it</div>
+      <div class="ad-chips" id="adMins"></div>
+      <div class="ad-lbl">Day</div>
+      <div class="ad-chips" id="adDays"></div>
+      <input type="date" class="modal-input" id="adDate" style="display:none;margin-top:8px;">
+      <div class="ad-err" id="adErr"></div>
+      <button type="button" class="btn ad-done" id="adDone">Mark as done</button>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="adCancel" type="button">Cancel</button>
+        <button class="modal-btn-primary" id="adSave" type="button">Save</button>
+      </div>
+      <button type="button" class="ad-del" id="adDelete">Delete</button>
     </div>
   </div>
   <div class="modal-overlay" id="chListOverlay" style="display:none;">
@@ -1274,6 +1317,7 @@
       <div class="installment-chips" id="manualCategoryChips"></div>
 
       <div class="installment-label">Date</div>
+      <div class="installment-chips" id="mnDays" style="margin-bottom:8px;"><button type="button" class="installment-chip" data-mn-day="y">Yesterday</button><button type="button" class="installment-chip" data-mn-day="t">Today</button></div>
       <input class="modal-input" id="manualDateInput" type="date" style="margin-bottom:12px;">
 
       <div style="display:flex; gap:10px;">
@@ -1286,6 +1330,7 @@
           <input class="modal-input" id="manualEndInput" type="time">
         </div>
       </div>
+      <div id="mnPreview" style="font-size:13px; color:var(--text-dim); margin-top:10px; line-height:1.4; min-height:18px;"></div>
 
       <div class="modal-actions">
         <button class="modal-btn-secondary" id="manualCancelBtn">Cancel</button>
@@ -3297,6 +3342,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       nudge = null;
       checkNudges();
     } else if(act === 'choreBack'){
+      if(adLastDone && nudge && nudge.quest && nudge.quest.id === adLastDone.id){ adLastDone.done = false; delete adLastDone.doneAt; saveAllday(); renderAllday(true); adLastDone = null; choreLastDone = null; }
       if(choreLastDone && !chores.some(function(c){ return c.id === choreLastDone.id; })){ chores.push(choreLastDone); saveJson('dtk_chores', chores); }
       choreLastDone = null;
       nudge = null;
@@ -3505,7 +3551,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
   undoBtn.addEventListener('click', function(){ undoLast(); });
   manualCancelBtn.addEventListener('click', closeManualTimeModal);
-  manualSaveBtn.addEventListener('click', saveManualTimeEntry);
+  manualSaveBtn.addEventListener('click', function(){ saveManualTimeEntry(); });
   manualTimeModalOverlay.addEventListener('click', function(e){
     if(e.target === manualTimeModalOverlay) closeManualTimeModal();
   });
@@ -4638,7 +4684,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     sessions.forEach(function(x, i){ add(x.type, new Date(x.start).getTime(), new Date(x.end).getTime(), 'logged', 'session:' + i, typeof x.label === 'string' ? x.label : ''); });
     breaksLog.forEach(function(b, i){ add('break', new Date(b.start).getTime(), new Date(b.end).getTime(), 'logged', 'brk:' + i); });
-    if(active) add(active.type, new Date(active.start).getTime(), now, 'now', 'active', active.quest ? active.quest.label : '');
+    if(active) add(active.type, new Date(active.start).getTime(), Math.max(now, new Date(active.start).getTime() + 1), 'now', 'active', active.quest ? active.quest.label : '');   // shows the moment it starts
+    if(active && active.quest && active.quest.limitMs){                  // a timed pill: show where it will end
+      var qEnd = new Date(active.start).getTime() + active.quest.limitMs;
+      if(qEnd > now) add(active.type, now, qEnd, 'planned', 'active', active.quest.label);
+    }
     plan.forEach(function(b, i){
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime(), type = b.kind === 'break' ? 'break' : b.type;
       if(s < now && e > now){
@@ -5168,6 +5218,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var q = null, isChore = false;
     for(var i = 0; i < quests.length; i++) if(quests[i].id === id) q = quests[i];
     for(var j = 0; j < chores.length; j++) if(chores[j].id === id){ q = chores[j]; isChore = true; }
+    if(typeof allday !== 'undefined') for(var k = 0; k < allday.length; k++) if(allday[k].id === id){ q = allday[k]; isChore = true; }
     if(!q) return;
     if(active && active.quest && active.quest.id === id){                     // tap again = stop early
       var ended = active.quest;
@@ -5924,6 +5975,215 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     document.getElementById('cmOverlay').style.display = 'none';
     renderMoney();
   });
+
+  // ---------- Today row: tap = edit, hold = start it now (30 min by default) ----------
+  var allday = (function(){ try{ var v = JSON.parse(localStorage.getItem('dtk_allday') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })();
+  function saveAllday(){ saveJson('dtk_allday', allday); }
+  var AD_COLORS = ['#E8794A', '#58B9E0', '#4CC38A', '#E85A8A', '#9B7BF0', '#E8C547', '#5B8DEF'];
+  var adLastDone = null, adEditId = null, adEditMins = 30, adEditDay = '', adDelSure = false;
+  function adKey(ms){ var d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function adToday(){ return adKey(Date.now()); }
+  function adColor(it){ var h = 0; for(var i = 0; i < it.id.length; i++) h = (h * 31 + it.id.charCodeAt(i)) >>> 0; return AD_COLORS[h % AD_COLORS.length]; }
+  function adGlyph(label){
+    var ch = Array.from ? Array.from(label.trim())[0] || '?' : label.trim().charAt(0);
+    return /[A-Za-z]/.test(ch) ? ch.toUpperCase() : ch;
+  }
+  // what the row shows: today's items, plus unfinished ones from earlier days
+  function adVisible(){
+    var t = adToday();
+    return allday.filter(function(it){ return it.day === t || (!it.done && it.day < t); })
+      .sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0); });
+  }
+  var adSig = '';
+  function renderAllday(force){
+    var el = document.getElementById('adRow'); if(!el) return;
+    var runId = active && active.quest ? active.quest.id : '';
+    var vis = adVisible(), t = adToday();
+    var sig = runId + '|' + t + '|' + JSON.stringify(vis);
+    if(!force && sig === adSig) return;
+    adSig = sig;
+    el.innerHTML = vis.map(function(it){
+      var on = it.id === runId, col = adColor(it);
+      return '<button type="button" class="ad-it' + (it.done ? ' done' : '') + (on ? ' on' : '') + (it.day < t ? ' old' : '') + '" data-ad="' + escapeHtml(it.id) + '" aria-label="' + escapeHtml(it.label + (it.done ? ', done' : on ? ', running, tap to finish' : ', tap to edit, hold to start now for ' + it.minutes + ' minutes')) + '">' +
+        '<span class="ad-ic" style="color:' + col + ';background:' + col + '22">' + escapeHtml(it.done ? '✓' : adGlyph(it.label)) +
+          '<svg class="ring" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round"/></svg></span>' +
+        '<span class="ad-tx">' + escapeHtml(it.label) + '</span></button>';
+    }).join('') +
+      '<button type="button" class="ad-it add" data-ad="+" aria-label="Add something for today"><span class="ad-ic">+</span><span class="ad-tx">Today</span></button>';
+  }
+  // ---- tap vs hold ----
+  var adHold = null;
+  function adPress(btn){
+    var id = btn.getAttribute('data-ad');
+    if(id === '+'){ return; }
+    var it = allday.filter(function(x){ return x.id === id; })[0];
+    if(!it || it.done) return;
+    if(active && active.quest && active.quest.id === id) return;       // running: a tap finishes it
+    btn.classList.add('holding');
+    adHold = { btn:btn, id:id, fired:false, t:setTimeout(function(){
+      var me = adHold; me.fired = true; btn.classList.remove('holding');
+      setTimeout(function(){ if(adHold === me) adHold = null; }, 600);    // swallow only the click that ends this hold
+      try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
+      startQuestPill(id);
+      renderAllday(true);
+    }, 500) };
+  }
+  function adRelease(cancelOnly){
+    if(!adHold) return null;
+    clearTimeout(adHold.t); adHold.btn.classList.remove('holding');
+    var h = adHold; adHold = null;
+    return cancelOnly ? null : h;
+  }
+  (function(){
+    var row = document.getElementById('adRow'); if(!row || !row.addEventListener) return;
+    function target(e){ var el = e.target; while(el && el !== row && !(el.getAttribute && el.getAttribute('data-ad'))) el = el.parentNode; return el && el !== row ? el : null; }
+    row.addEventListener('pointerdown', function(e){ var b = target(e); if(b) adPress(b); });
+    row.addEventListener('pointerleave', function(){ adRelease(true); });
+    row.addEventListener('pointercancel', function(){ adRelease(true); });
+    row.addEventListener('scroll', function(){ adRelease(true); });
+    row.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    row.addEventListener('click', function(e){
+      var b = target(e); if(!b) return;
+      var h = adRelease(false);
+      if(h && h.fired) return;                                          // it was a hold: already started
+      var id = b.getAttribute('data-ad');
+      if(id === '+'){ adOpen(null); return; }
+      if(active && active.quest && active.quest.id === id){ startQuestPill(id); renderAllday(true); return; }   // tap while running = finished
+      var it = allday.filter(function(x){ return x.id === id; })[0];
+      if(it && it.done){ it.done = false; delete it.doneAt; saveAllday(); renderAllday(true); return; }       // tap a done one = not done
+      adOpen(id);
+    });
+  })();
+  // ---- edit sheet ----
+  function adRenderChips(){
+    document.getElementById('adMins').innerHTML = [15, 30, 45, 60].map(function(m){
+      return '<button type="button" class="installment-chip" data-ad-min="' + m + '" data-selected="' + (m === adEditMins) + '">' + m + ' min</button>';
+    }).join('');
+    var t = adToday(), tm = adKey(Date.now() + 86400000);
+    var other = adEditDay !== t && adEditDay !== tm;
+    document.getElementById('adDays').innerHTML = [[t, 'Today'], [tm, 'Tomorrow'], ['pick', 'Pick a day']].map(function(o){
+      var sel = o[0] === 'pick' ? other : o[0] === adEditDay;
+      return '<button type="button" class="installment-chip" data-ad-day="' + o[0] + '" data-selected="' + sel + '">' + o[1] + '</button>';
+    }).join('');
+    var di = document.getElementById('adDate');
+    di.style.display = other ? 'block' : 'none';
+    if(other) di.value = adEditDay;
+  }
+  function adOpen(id){
+    var it = id ? allday.filter(function(x){ return x.id === id; })[0] : null;
+    adEditId = it ? it.id : null; adEditMins = it ? it.minutes : 30; adEditDay = it ? it.day : adToday(); adDelSure = false;
+    document.getElementById('adTitle').textContent = it ? 'Edit' : 'Add for today';
+    document.getElementById('adName').value = it ? it.label : '';
+    document.getElementById('adErr').textContent = '';
+    document.getElementById('adDone').style.display = it ? 'block' : 'none';
+    var del = document.getElementById('adDelete'); del.style.display = it ? 'block' : 'none'; del.textContent = 'Delete'; del.className = 'ad-del';
+    adRenderChips();
+    document.getElementById('adOverlay').style.display = 'flex';
+    if(!it) setTimeout(function(){ try{ document.getElementById('adName').focus(); }catch(e){} }, 50);
+  }
+  function adClose(){ document.getElementById('adOverlay').style.display = 'none'; adEditId = null; }
+  document.getElementById('adMins').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !el.getAttribute('data-ad-min')) el = el.parentNode;
+    if(!el || el === this) return; adEditMins = +el.getAttribute('data-ad-min'); adRenderChips();
+  });
+  document.getElementById('adDays').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !el.getAttribute('data-ad-day')) el = el.parentNode;
+    if(!el || el === this) return;
+    var v = el.getAttribute('data-ad-day');
+    adEditDay = v === 'pick' ? adKey(Date.now() + 2 * 86400000) : v;
+    adRenderChips();
+  });
+  document.getElementById('adDate').addEventListener('change', function(){ if(this.value) adEditDay = this.value; });
+  document.getElementById('adCancel').addEventListener('click', adClose);
+  document.getElementById('adOverlay').addEventListener('click', function(e){ if(e.target === this) adClose(); });
+  document.getElementById('adSave').addEventListener('click', function(){
+    var name = document.getElementById('adName').value.trim();
+    if(!name){ document.getElementById('adErr').textContent = 'Give it a name.'; return; }
+    if(adEditId){
+      allday.forEach(function(x){ if(x.id === adEditId){ x.label = name; x.minutes = adEditMins; x.day = adEditDay; } });
+    } else {
+      allday.push({ id:'ad_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label:name, minutes:adEditMins, day:adEditDay, done:false });
+    }
+    saveAllday(); adClose(); renderAllday(true);
+  });
+  document.getElementById('adDone').addEventListener('click', function(){
+    allday.forEach(function(x){ if(x.id === adEditId){ x.done = true; x.doneAt = new Date().toISOString(); } });
+    saveAllday(); adClose(); renderAllday(true);
+  });
+  document.getElementById('adDelete').addEventListener('click', function(){
+    if(!adDelSure){ adDelSure = true; this.textContent = 'Tap again to delete'; this.className = 'ad-del sure'; return; }
+    var id = adEditId;
+    allday = allday.filter(function(x){ return x.id !== id; });
+    saveAllday(); adClose(); renderAllday(true);
+  });
+  // ---- when it runs out (or you finish early), it's checked off; "Not finished" un-checks it ----
+  var adMarkBase = markQuestDone;
+  markQuestDone = function(id, ms){
+    var it = allday.filter(function(x){ return x.id === id; })[0];
+    if(it){ it.done = true; it.doneAt = new Date(ms || Date.now()).toISOString(); adLastDone = it; saveAllday(); renderAllday(true); return; }
+    return adMarkBase.apply(this, arguments);
+  };
+  // keep done ones for a week, then tidy up
+  (function(){
+    var cut = adKey(Date.now() - 7 * 86400000), n = allday.length;
+    allday = allday.filter(function(x){ return !(x.done && x.day < cut); });
+    if(allday.length !== n) saveAllday();
+  })();
+  setInterval(function(){ if(mode === 'time') renderAllday(false); }, 5000);
+  renderAllday(true);
+
+  // ---------- Add past entry: day chips + overnight that does the right thing ----------
+  function mnKey(ms){ var d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // start/end from the form. Overnight (end before start) means it ran past midnight;
+  // if that would end in the future, it must have started the night before (11:50 PM yesterday → 6 AM today)
+  function mnRange(){
+    var dateStr = manualDateInput.value, a = manualStartInput.value, b = manualEndInput.value;
+    if(!dateStr || !a || !b) return null;
+    var s = new Date(dateStr + 'T' + a + ':00').getTime(), e = new Date(dateStr + 'T' + b + ':00').getTime();
+    if(isNaN(s) || isNaN(e)) return null;
+    if(e <= s){
+      e += 86400000;
+      if(e > Date.now() + 60000 && e - 86400000 <= Date.now() + 60000){ s -= 86400000; e -= 86400000; }
+    }
+    return [s, e];
+  }
+  function mnFmt(ms){ return new Date(ms).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) + ', ' + fmtTod(ms); }
+  function mnPreview(){
+    var el = document.getElementById('mnPreview'); if(!el) return;
+    var r = mnRange();
+    if(!r){ el.textContent = ''; return; }
+    var future = r[1] > Date.now() + 60000;
+    el.textContent = mnFmt(r[0]) + '  →  ' + mnFmt(r[1]) + ' · ' + dialDur(r[1] - r[0]) + (future ? '  (that’s in the future)' : '');
+    el.style.color = future ? '#FF7A8A' : '';
+    var t = mnKey(Date.now()), y = mnKey(Date.now() - 86400000);
+    var chips = document.querySelectorAll('#mnDays [data-mn-day]');
+    for(var i = 0; i < chips.length; i++){
+      var v = chips[i].getAttribute('data-mn-day');
+      chips[i].setAttribute('data-selected', String((v === 't' && manualDateInput.value === t) || (v === 'y' && manualDateInput.value === y)));
+    }
+  }
+  saveManualTimeEntry = function(){
+    var r = mnRange();
+    if(!r){ window.alert('Fill in the date and both times.'); return; }
+    if(r[1] > Date.now() + 60000){ window.alert('That ends in the future. Check the date.'); return; }
+    if(r[1] - r[0] > 16 * 3600000){ window.alert('That’s longer than 16 hours. Check the times.'); return; }
+    sessions.push({ type: manualSelectedCategory, start: new Date(r[0]).toISOString(), end: new Date(r[1]).toISOString() });
+    sessions.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
+    saveSessions(sessions);
+    historyDirty = true;
+    closeManualTimeModal();
+    render();
+    if(typeof renderDial === 'function') renderDial(true);
+  };
+  var mnOpenBase = openManualTimeModal;
+  openManualTimeModal = function(){ var r = mnOpenBase.apply(this, arguments); setTimeout(mnPreview, 0); return r; };
+  document.getElementById('mnDays').addEventListener('click', function(e){
+    var el = e.target; while(el && el !== this && !el.getAttribute('data-mn-day')) el = el.parentNode;
+    if(!el || el === this) return;
+    manualDateInput.value = mnKey(Date.now() - (el.getAttribute('data-mn-day') === 'y' ? 86400000 : 0));
+    mnPreview();
+  });
+  [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();

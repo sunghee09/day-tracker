@@ -878,6 +878,75 @@
   .upd-bar{ position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top,0px) + 8px); z-index:2000; width:calc(100% - 24px); max-width:420px; display:flex; align-items:center; gap:12px; background:#4CC38A; color:#0F1013; padding:8px 8px 8px 14px; border-radius:14px; font-size:14px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,.4); }
   .upd-bar span{ flex:1; }
   .upd-bar button{ min-height:40px; padding:0 16px; border-radius:10px; border:0; background:#0F1013; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  /* ---------- warm look (Time page) ---------- */
+  body.t-warm{ --bg:#F4F1EA; --card:#FFFFFF; --border:#E6DFD2; --text:#2E2A24; --text-dim:#8A8378; --text-faint:#B3AA9B; background:#F4F1EA !important; color:#2E2A24; }
+  body.t-warm .header-row .title{ font-family:'Iowan Old Style','Palatino','Georgia',serif; font-weight:400; font-size:34px; letter-spacing:-.3px; }
+  body.t-warm .eyebrow{ text-transform:uppercase; letter-spacing:.12em; font-size:11.5px; color:#8A8378; }
+  body.t-warm .menu-trigger{ background:#FFFFFF; border-color:transparent; color:#2E2A24; box-shadow:0 2px 10px rgba(80,60,20,.06); }
+  body.t-warm .view-tabs{ background:#ECE5D8; border:0; }
+  body.t-warm .view-tabs .tab{ color:#8A8378; }
+  body.t-warm .view-tabs .tab[data-active="true"]{ background:#FFFFFF !important; color:#2E2A24 !important; box-shadow:0 2px 8px rgba(80,60,20,.08); }
+  /* start buttons */
+  body.t-warm #timeButtons .btn{ background:#FFFFFF; border:0; color:#2E2A24; box-shadow:0 2px 10px rgba(80,60,20,.06); border-radius:16px; }
+  body.t-warm .status-row:not(.t3-run) .status{ color:#8A8378; }
+  /* To do row: tiles, no boxes */
+  body.t-warm .ad-row{ margin-top:6px; }
+  body.t-warm .ad-ic{ border-radius:18px; width:54px; height:54px; }
+  body.t-warm .ad-ic svg.ring{ inset:-3px; width:60px; height:60px; }
+  body.t-warm .ad-it.add .ad-ic{ border-color:#CFC6B6; color:#A49C8E; }
+  body.t-warm .ad-it.on .ad-ic{ box-shadow:0 0 0 3px #E07A3F; }
+  .ad-ic{ position:relative; }
+  .ad-tag{ position:absolute; right:-6px; bottom:-4px; font-size:10px; font-weight:800; font-style:normal; background:#2E2A24; color:#fff; border-radius:8px; padding:2px 5px; line-height:1.2; }
+  body:not(.t-warm) .ad-tag{ background:#EDEEF2; color:#16181D; }
+  /* side quests: soft pills, no border */
+  body.t-warm .t3-quick .qp{ background:#ECE5D8 !important; border:0 !important; color:#2E2A24; border-radius:12px; min-height:38px; }
+  body.t-warm .t3-quick .qp .qp-min, body.t-warm .t3-quick .qp span{ color:#8A8378; }
+  body.t-warm .t3-quick .qp.add{ background:transparent !important; color:#A49C8E; }
+  body.t-warm .t3-quick .qp.on{ background:#4CC38A !important; color:#0F1013; }
+  #chStrip{ display:none !important; }                    /* To Do pills moved into the To do row */
+  /* timeline: color bars sized by length, no boxes */
+  body.t-warm .t3-blk, .t3-blk{ grid-template-columns:38px 10px minmax(0,1fr) !important; column-gap:12px !important; margin-bottom:12px !important; }
+  body.t-warm .t3-t{ font-size:11.5px; color:#8A8378; padding-top:10px; }
+  .t3-rail{ align-self:stretch; }
+  .t3-bar{ width:10px !important; border-radius:5px !important; padding:0 !important; border-width:2px !important; }
+  .t3-bar svg{ display:none; }
+  .t3-blk.planned .t3-bar{ border-style:dashed !important; background:transparent !important; }
+  .t3-info{ justify-content:center; padding:6px 0 !important; }
+  .t3-blk .dl-tt{ font-size:17px; font-weight:700; }
+  .t3-blk .dl-ts{ font-size:13px; }
+  body.t-warm .t3-blk.planned .dl-tt{ color:#8A8378; }
+  body.t-warm .t3-blk .dl-ts{ color:#8A8378; }
+  body.t-warm .t3-tag{ background:#ECE5D8; color:#8A8378; }
+  .t3-blk.now{ background:#FBEFE4 !important; border-radius:16px !important; padding:6px 10px 6px 0 !important; }
+  body:not(.t-warm) .t3-blk.now{ background:#2A221C !important; }
+  .t3-blk.now .t3-t{ color:#E07A3F !important; }
+  body.t-warm .dl-pill{ background:#E07A3F; color:#fff; }
+  body.t-warm .dl-bar{ background:#F1E6D9; }
+  body.t-warm .t3-gtx, body.t-warm .t3-ftx{ font-style:italic; color:#A49C8E; }
+  body.t-warm .t3-gtx u{ color:#2E2A24; font-style:normal; }
+  body.t-warm .t3-plus{ color:#2E2A24; }
+  body.t-warm .t3-dots{ background:repeating-linear-gradient(180deg,#D9D1C2 0 3px,transparent 3px 7px); }
+  .t3-now .t3-t, .t3-nowin .t3-t{ color:#E07A3F !important; }
+  .t3-ln, .t3-nowin .t3-ln{ background:#E07A3F !important; }
+  .t3-ln::before{ background:#E07A3F !important; }
+  body.t-warm .t3-nowin .t3-t{ background:#F4F1EA; }
+  .t3-nowin{ width:62px !important; }
+  /* question card, + button, nav */
+  body.t-warm #nudgeCard{ background:#FFFFFF; border-color:#E6DFD2; color:#2E2A24; box-shadow:0 2px 12px rgba(80,60,20,.06); }
+  body.t-warm .t3-fab{ background:#F2B544; color:#2E2A24; box-shadow:0 8px 24px rgba(160,110,20,.3); border-radius:50%; }
+  body.t-warm .mode-tabs{ background:rgba(255,255,255,.92) !important; border-top:1px solid #E6DFD2; }
+  body.t-warm .mode-tab{ color:#A49C8E; }
+  body.t-warm .mode-tab[data-active="true"], body.t-warm .mode-tab.active{ color:#E07A3F; }
+  body.t-warm .footnote{ color:#B3AA9B; }
+  body.t-warm #dialCard, body.t-warm #historyCard{ background:#FFFFFF; border-color:#E6DFD2; }
+  /* iPhone's clock is white here, so keep a warm dark strip behind it on the light page */
+  body.t-warm::before{ content:""; position:fixed; left:0; right:0; top:0; height:env(safe-area-inset-top,0px); background:#2E2A24; z-index:2500; pointer-events:none; }
+  body.t-warm .status{ font-family:inherit !important; font-size:13px; color:#8A8378; }
+  body.t-warm .status-row.t3-run .status{ color:#14121F !important; }
+  .t3-nowin{ grid-template-columns:38px minmax(0,1fr) !important; column-gap:12px !important; width:64px !important; }
+  .t3-nowin .t3-ln::before{ left:-1px !important; }
+  .t3-now{ grid-template-columns:38px minmax(0,1fr) !important; }
+  .t3-now .t3-ln::before{ left:-1px !important; }
 </style>
 </head>
 <body>
@@ -1116,7 +1185,7 @@
         </div>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 4, 6:46 PM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 8, 10:01 AM</p>
     </div>
   </div>
 
@@ -4893,7 +4962,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             if(r.split) extra = '<span class="dl-bar"><i style="width:' + Math.min(100, Math.round(done / dur * 100)) + '%;background:' + col + '"></i></span>';
           } else sub += escapeHtml(dialDur(dur));
           if(r.label && r.label !== dialLabel(r.type)) sub += ' · ' + escapeHtml(dialLabel(r.type));
-          var h = Math.round(Math.max(dur < 20 * 60000 ? 44 : 56, Math.min(240, dur / 60000 * 1.5)));   // 1h = 90px, 2h = 180px, longer stops at 240px
+          var h = Math.round(Math.max(dur < 20 * 60000 ? 52 : 60, Math.min(210, dur / 60000 * 1.6)));   // 1h ≈ 96px, sleep stops at 210px
           var icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + (planned ? col : '#14121F') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           tl += '<button type="button" class="dl-row t3-blk' + (isNow ? ' now' : '') + (planned ? ' planned' : '') + '" data-dl-row="' + idx + '" aria-label="' + escapeHtml((r.label || dialLabel(r.type)) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t3-t">' + escapeHtml(hm(r.s)) + '</span>' +
@@ -5654,7 +5723,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!name){ err.textContent = 'Give it a name, like "Netflix".'; return; }
     if(isNaN(n) || n <= 0){ err.textContent = 'Enter the monthly amount.'; return; }
     if(subEditId){
-      subs.forEach(function(x){ if(x.id === subEditId){ x.name = name; x.amount = Math.round(n); x.day = day; x.category = subEditCat; } });   // changes apply to the next charges
+      subs.forEach(function(x){ if(x.id === subEditId){ x.name = name; x.amount = Math.round(n); x.day = day; x.category = subEditCat; } });
+      // this month's charge (and any later ones) follow the change; earlier months keep what was really paid
+      var fromYm = subYm(new Date()), changed = 0;
+      expenses.forEach(function(e){
+        if(e.sub && e.sub.id === subEditId && subExpYm(e) >= fromYm){ e.amount = Math.round(n); e.note = name; e.category = subEditCat; changed++; }
+      });
+      if(changed) saveExpenses(expenses);
     } else {
       var now = new Date(), start = subYm(now);
       subs.push({ id:'sub_' + Date.now().toString(36), name:name, amount:Math.round(n), day:day, category:subEditCat, start:start, end:null, done:[] });
@@ -5995,7 +6070,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // what the row shows: today's items, plus unfinished ones from earlier days
   function adVisible(){
     var t = adToday();
-    return allday.filter(function(it){ return it.day === t || (!it.done && it.day < t); })
+    return allday.filter(function(it){
+        if(it.day === 'any') return !it.done || (it.doneAt && adKey(Date.parse(it.doneAt)) === t);   // Anytime: until done (done ones leave tomorrow)
+        return it.day === t || (!it.done && it.day < t);
+      })
       .sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0); });
   }
   var adSig = '';
@@ -6008,12 +6086,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     adSig = sig;
     el.innerHTML = vis.map(function(it){
       var on = it.id === runId, col = adColor(it);
-      return '<button type="button" class="ad-it' + (it.done ? ' done' : '') + (on ? ' on' : '') + (it.day < t ? ' old' : '') + '" data-ad="' + escapeHtml(it.id) + '" aria-label="' + escapeHtml(it.label + (it.done ? ', done' : on ? ', running, tap to finish' : ', tap to edit, hold to start now for ' + it.minutes + ' minutes')) + '">' +
-        '<span class="ad-ic" style="color:' + col + ';background:' + col + '22">' + escapeHtml(it.done ? '✓' : adGlyph(it.label)) +
+      return '<button type="button" class="ad-it' + (it.done ? ' done' : '') + (on ? ' on' : '') + (it.day !== 'any' && it.day < t ? ' old' : '') + '" data-ad="' + escapeHtml(it.id) + '" aria-label="' + escapeHtml(it.label + (it.done ? ', done' : on ? ', running, tap to finish' : ', tap to edit, hold to start now for ' + it.minutes + ' minutes')) + '">' +
+        '<span class="ad-ic" style="color:' + col + ';background:' + col + '22">' + escapeHtml(it.done ? '✓' : adGlyph(it.label)) + (it.day === 'any' && !it.done ? '<b class="ad-tag">' + it.minutes + 'm</b>' : '') +
           '<svg class="ring" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round"/></svg></span>' +
-        '<span class="ad-tx">' + escapeHtml(it.label) + '</span></button>';
+        '<span class="ad-tx">' + escapeHtml(adGlyph(it.label) !== it.label.trim().charAt(0).toUpperCase() && !/^[A-Za-z0-9가-힣]/.test(it.label.trim()) ? it.label.trim().replace(/^\S+\s+/, '') : it.label) + '</span></button>';
     }).join('') +
-      '<button type="button" class="ad-it add" data-ad="+" aria-label="Add something for today"><span class="ad-ic">+</span><span class="ad-tx">Today</span></button>';
+      '<button type="button" class="ad-it add" data-ad="+" aria-label="Add something for today"><span class="ad-ic">+</span><span class="ad-tx">Add</span></button>';
   }
   // ---- tap vs hold ----
   var adHold = null;
@@ -6060,12 +6138,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   })();
   // ---- edit sheet ----
   function adRenderChips(){
-    document.getElementById('adMins').innerHTML = [15, 30, 45, 60].map(function(m){
+    document.getElementById('adMins').innerHTML = [10, 15, 30, 45, 60].map(function(m){
       return '<button type="button" class="installment-chip" data-ad-min="' + m + '" data-selected="' + (m === adEditMins) + '">' + m + ' min</button>';
     }).join('');
     var t = adToday(), tm = adKey(Date.now() + 86400000);
-    var other = adEditDay !== t && adEditDay !== tm;
-    document.getElementById('adDays').innerHTML = [[t, 'Today'], [tm, 'Tomorrow'], ['pick', 'Pick a day']].map(function(o){
+    var other = adEditDay !== t && adEditDay !== tm && adEditDay !== 'any';
+    document.getElementById('adDays').innerHTML = [[t, 'Today'], [tm, 'Tomorrow'], ['any', 'Anytime'], ['pick', 'Pick a day']].map(function(o){
       var sel = o[0] === 'pick' ? other : o[0] === adEditDay;
       return '<button type="button" class="installment-chip" data-ad-day="' + o[0] + '" data-selected="' + sel + '">' + o[1] + '</button>';
     }).join('');
@@ -6076,7 +6154,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function adOpen(id){
     var it = id ? allday.filter(function(x){ return x.id === id; })[0] : null;
     adEditId = it ? it.id : null; adEditMins = it ? it.minutes : 30; adEditDay = it ? it.day : adToday(); adDelSure = false;
-    document.getElementById('adTitle').textContent = it ? 'Edit' : 'Add for today';
+    document.getElementById('adTitle').textContent = it ? 'Edit' : 'Add a to-do';
     document.getElementById('adName').value = it ? it.label : '';
     document.getElementById('adErr').textContent = '';
     document.getElementById('adDone').style.display = it ? 'block' : 'none';
@@ -6094,7 +6172,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var el = e.target; while(el && el !== this && !el.getAttribute('data-ad-day')) el = el.parentNode;
     if(!el || el === this) return;
     var v = el.getAttribute('data-ad-day');
+    var was = adEditDay;
     adEditDay = v === 'pick' ? adKey(Date.now() + 2 * 86400000) : v;
+    if(!adEditId && v === 'any' && adEditMins === 30) adEditMins = 10;                 // Anytime to-dos start at 10 min
+    if(!adEditId && was === 'any' && v !== 'any' && adEditMins === 10) adEditMins = 30;  // dated ones at 30
     adRenderChips();
   });
   document.getElementById('adDate').addEventListener('change', function(){ if(this.value) adEditDay = this.value; });
@@ -6130,7 +6211,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // keep done ones for a week, then tidy up
   (function(){
     var cut = adKey(Date.now() - 7 * 86400000), n = allday.length;
-    allday = allday.filter(function(x){ return !(x.done && x.day < cut); });
+    var today0 = adKey(Date.now());
+    allday = allday.filter(function(x){
+      if(x.day === 'any') return !(x.done && x.doneAt && adKey(Date.parse(x.doneAt)) < today0);
+      return !(x.done && x.day < cut);
+    });
     if(allday.length !== n) saveAllday();
   })();
   setInterval(function(){ if(mode === 'time') renderAllday(false); }, 5000);
@@ -6190,7 +6275,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 4, 6:46 PM';
+  var APP_VERSION = 'Dec 8, 10:01 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -6209,6 +6294,37 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     setTimeout(updCheck, 1500);
     setInterval(updCheck, 5 * 60000);
   })();
+
+  // ---------- old To Do pills now live in the To do row as "Anytime" (one time move) ----------
+  (function(){
+    try{
+      if(!chores.length) return;
+      localStorage.setItem('dtk_chores_backup', JSON.stringify(chores));
+      chores.forEach(function(c){
+        if(!allday.some(function(x){ return x.id === c.id; }))
+          allday.push({ id:c.id, label:c.label, minutes:c.minutes || 10, day:'any', done:false });
+      });
+      chores = []; saveChores(); saveAllday();
+      if(typeof renderAllday === 'function') renderAllday(true);
+    }catch(e){}
+  })();
+  // ---------- warm look for the Time page ----------
+  function warmGreeting(){
+    var h = new Date().getHours();
+    return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  }
+  function warmApply(){
+    var on = mode === 'time';
+    document.body.classList.toggle('t-warm', on);
+    var t = document.querySelector('.header-row .title');
+    if(t) t.textContent = on ? warmGreeting() : (T3_TITLES[mode] || 'Time Is Money');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', on ? '#F4F1EA' : '#16181D');
+  }
+  var warmMode = setMode;
+  setMode = function(){ var r = warmMode.apply(this, arguments); warmApply(); return r; };
+  setInterval(function(){ if(mode === 'time') warmApply(); }, 60000);
+  warmApply();
 
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();

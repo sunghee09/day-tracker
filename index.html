@@ -828,7 +828,7 @@
   .t3-fab svg{ width:24px; height:24px; }
   .t3-fab:active{ transform:scale(.95); }
   #moneyButtons .btn{ padding:14px 8px; }
-  .td-tabwrap{ margin:0 -12px !important; padding:0 12px 2px !important; }
+  .td-tabwrap{ margin:12px -12px 0 !important; padding:2px 12px 2px !important; }
   #dialListCard #nudgeCard .nudge-times input{ flex:1; min-width:0; font-size:16px; padding:0 8px; }
   /* bottom nav: same height on every page, whatever is on the page */
   html, body{ overflow-x:hidden; }
@@ -947,6 +947,11 @@
   .t3-nowin .t3-ln::before{ left:-1px !important; }
   .t3-now{ grid-template-columns:38px minmax(0,1fr) !important; }
   .t3-now .t3-ln::before{ left:-1px !important; }
+  /* less empty space at the top */
+  body{ padding-top:calc(env(safe-area-inset-top,20px) + 6px) !important; }
+  /* iOS 26 home-screen apps can leave a phantom strip under the page: move the nav down over it */
+  .mode-tabs{ bottom:calc(-1 * var(--phantom, 0px)) !important; }
+  .t3-fab, .q-undo{ margin-bottom:calc(-1 * var(--phantom, 0px)); }
 </style>
 </head>
 <body>
@@ -1185,7 +1190,7 @@
         </div>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 8, 10:01 AM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 10, 7:58 AM</p>
     </div>
   </div>
 
@@ -6275,7 +6280,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 8, 10:01 AM';
+  var APP_VERSION = 'Dec 10, 7:58 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -6326,6 +6331,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   setInterval(function(){ if(mode === 'time') warmApply(); }, 60000);
   warmApply();
 
+  // ---------- iOS 26 home-screen bug: the page is shorter than the screen ----------
+  (function(){
+    function fit(){
+      var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      var gap = standalone ? Math.round(screen.height - window.innerHeight) : 0;
+      if(window.innerWidth > window.innerHeight || gap < 20 || gap > 120) gap = 0;   // only the portrait phantom strip
+      document.documentElement.style.setProperty('--phantom', gap + 'px');
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+  })();
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();
 

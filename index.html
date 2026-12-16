@@ -1190,7 +1190,21 @@
         </div>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 10, 7:58 AM</p>
+      <div class="st-sec">Data</div>
+      <div class="st-group">
+        <button type="button" class="st-row" id="stExport">
+          <span class="st-ic" style="background:#2A2E38;color:#EDEEF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg></span>
+          <span class="st-tx"><span class="st-t" style="display:block">Export data</span><span class="st-s" style="display:block">Copy everything, to move it to the iPhone app</span></span>
+          <span class="st-val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="st-row" id="stImport">
+          <span class="st-ic" style="background:#2A2E38;color:#EDEEF2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M5 21h14"/></svg></span>
+          <span class="st-tx"><span class="st-t" style="display:block">Import data</span><span class="st-s" style="display:block">Paste data you exported</span></span>
+          <span class="st-val"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 10, 12:55 PM</p>
     </div>
   </div>
 
@@ -1238,6 +1252,18 @@
         <button class="modal-btn-primary" id="adSave" type="button">Save</button>
       </div>
       <button type="button" class="ad-del" id="adDelete">Delete</button>
+    </div>
+  </div>
+  <div class="modal-overlay" id="dxOverlay" style="display:none;z-index:1400;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dxTitle">
+      <div class="modal-title" id="dxTitle">Export data</div>
+      <p class="cl-p" id="dxHelp"></p>
+      <textarea id="dxText" class="modal-input" rows="7" style="width:100%;font-size:13px;font-family:ui-monospace,monospace;resize:vertical;min-height:140px"></textarea>
+      <div id="dxErr" style="color:#FF7A8A;font-size:13px;min-height:18px;margin-top:8px"></div>
+      <div class="modal-actions">
+        <button class="modal-btn-secondary" id="dxClose" type="button">Close</button>
+        <button class="modal-btn-primary" id="dxGo" type="button">Import</button>
+      </div>
     </div>
   </div>
   <div class="modal-overlay" id="chListOverlay" style="display:none;">
@@ -6280,7 +6306,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 10, 7:58 AM';
+  var APP_VERSION = 'Dec 10, 12:55 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -6343,6 +6369,101 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     window.addEventListener('resize', fit);
     window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
   })();
+  // ---------- iPhone app (Flutter) bridge: real notifications + page colors ----------
+  var NATIVE = !!(window.TIMNative && window.TIMNative.postMessage);
+  function nativeSend(obj){ if(NATIVE) try{ window.TIMNative.postMessage(JSON.stringify(obj)); }catch(e){} }
+  function nHash(s){ var h = 0; for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h) % 2000000000; }
+  function nDayKey(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function nTodoNames(d){
+    var k = nDayKey(d), names = [];
+    try{ todoItems.forEach(function(it){ if(!it.done && todoPlanDatesOf(it).indexOf(todoKey(d)) >= 0) names.push(it.title); }); }catch(e){}
+    try{ allday.forEach(function(it){ if(!it.done && (it.day === k || it.day === 'any')) names.push(it.label); }); }catch(e){}
+    return names;
+  }
+  function nItems(){
+    var now = Date.now(), out = [];
+    // morning to-do reminder, next 7 days
+    if(remCfg && remCfg.on){
+      var p = remCfg.time.split(':');
+      for(var i = 0; i < 7; i++){
+        var d = new Date(); d.setDate(d.getDate() + i); d.setHours(+p[0], +p[1], 0, 0);
+        if(d.getTime() <= now + 30000) continue;
+        var names = nTodoNames(d);
+        out.push({ id:nHash('rem' + nDayKey(d)), at:d.getTime(), title:'Today’s to-dos',
+          body: names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ' + ' + (names.length - 3) + ' more' : '') : 'Open the app and plan your day' });
+      }
+    }
+    // planned blocks: tell me when each one starts
+    (plan || []).forEach(function(b){
+      var s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
+      if(s <= now + 30000) return;
+      var mins = Math.round((e - s) / 60000), span = fmtTod(s) + ' – ' + fmtTod(e);
+      if(b.kind === 'break') out.push({ id:nHash('br' + s), at:s, title:'Walk break 🚶', body:mins + ' min. Stand up and move.' });
+      else out.push({ id:nHash('pl' + s + b.type), at:s, title:'Time for ' + (LABELS[b.type] || b.type), body:span });
+    });
+    // a running pill or to-do: tell me when its time is up
+    if(active && active.quest && active.quest.limitMs){
+      var end = new Date(active.start).getTime() + active.quest.limitMs;
+      if(end > now + 30000) out.push({ id:nHash('q' + active.quest.id + active.start), at:end, title:'Time’s up', body:active.quest.label + ' · ' + Math.round(active.quest.limitMs / 60000) + ' min done' });
+    }
+    out.sort(function(a, b){ return a.at - b.at; });
+    return out.slice(0, 60);                       // iPhone keeps 64 at most
+  }
+  var nSig = '';
+  function nativeSync(){
+    if(!NATIVE) return;
+    var items = nItems(), sig = JSON.stringify(items);
+    if(sig === nSig) return;
+    nSig = sig;
+    nativeSend({ type:'schedule', items:items });
+  }
+  function nativeTheme(){ nativeSend({ type:'theme', light: mode === 'time' }); }
+  if(NATIVE){
+    document.documentElement.classList.add('in-app');
+    var nMode = setMode;
+    setMode = function(){ var r = nMode.apply(this, arguments); nativeTheme(); return r; };
+    setInterval(nativeSync, 20000);
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) nativeSync(); });
+    setTimeout(function(){ nativeTheme(); nativeSync(); }, 800);
+  }
+  // ---------- Export / Import (move data from the home-screen app into the iPhone app) ----------
+  function dataExport(){
+    var data = {};
+    for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^dtk_/.test(k)) data[k] = localStorage.getItem(k); }
+    return JSON.stringify({ app:'time-is-money', v:1, at:new Date().toISOString(), data:data });
+  }
+  function dxOpen(kind){
+    var ov = document.getElementById('dxOverlay'), ta = document.getElementById('dxText');
+    document.getElementById('dxErr').textContent = '';
+    if(kind === 'export'){
+      var txt = dataExport();
+      document.getElementById('dxTitle').textContent = 'Export data';
+      document.getElementById('dxHelp').textContent = 'It’s copied. Open the iPhone app → Settings → Import data, and paste. (If it didn’t copy, select all below and copy.)';
+      ta.value = txt; ta.readOnly = true;
+      document.getElementById('dxGo').style.display = 'none';
+      try{ var pr = navigator.clipboard.writeText(txt); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
+    } else {
+      document.getElementById('dxTitle').textContent = 'Import data';
+      document.getElementById('dxHelp').textContent = 'Paste what you copied with Export data. This replaces what’s in this app.';
+      ta.value = ''; ta.readOnly = false;
+      document.getElementById('dxGo').style.display = '';
+    }
+    ov.style.display = 'flex';
+    if(kind === 'export'){ ta.focus(); ta.select(); }
+  }
+  document.getElementById('stExport').addEventListener('click', function(){ dxOpen('export'); });
+  document.getElementById('stImport').addEventListener('click', function(){ dxOpen('import'); });
+  document.getElementById('dxClose').addEventListener('click', function(){ document.getElementById('dxOverlay').style.display = 'none'; });
+  document.getElementById('dxGo').addEventListener('click', function(){
+    var err = document.getElementById('dxErr'), obj;
+    try{ obj = JSON.parse(document.getElementById('dxText').value.trim()); }catch(e){ err.textContent = 'That doesn’t look like exported data.'; return; }
+    if(!obj || obj.app !== 'time-is-money' || !obj.data){ err.textContent = 'That doesn’t look like exported data.'; return; }
+    var n = 0;
+    Object.keys(obj.data).forEach(function(k){ if(/^dtk_/.test(k)){ localStorage.setItem(k, obj.data[k]); n++; } });
+    err.style.color = '#4CC38A'; err.textContent = 'Imported ' + n + ' items. Reloading…';
+    setTimeout(function(){ location.reload(); }, 900);
+  });
+
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();
 

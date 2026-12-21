@@ -952,6 +952,57 @@
   /* iOS 26 home-screen apps can leave a phantom strip under the page: move the nav down over it */
   .mode-tabs{ bottom:calc(-1 * var(--phantom, 0px)) !important; }
   .t3-fab, .q-undo{ margin-bottom:calc(-1 * var(--phantom, 0px)); }
+
+  /* ---------- Timeline v4: soft tiles sized by length, one calm rail ---------- */
+  .dl-rows.t4{ margin:6px 0 0; position:relative; }
+  #dialListCard .t4 .t4b, #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ grid-template-columns:32px 54px minmax(0,1fr) 34px !important; column-gap:8px !important; margin:0 !important; padding:0 !important; background:transparent !important; border-radius:0 !important; align-items:stretch !important; position:relative; }
+  #dialListCard .t4 .t4b{ padding:7px 0 !important; border-radius:0 !important; }
+  #dialListCard .t4 .t4b.now{ background:transparent !important; padding:7px 0 !important; }
+  .t4-t{ font-size:12px; letter-spacing:-.2px; font-weight:600; color:#A49C8E; font-variant-numeric:tabular-nums; text-align:right; padding-top:9px; }
+  .t4b.now .t4-t{ color:#E07A3F; }
+  .t4-rail{ position:relative; display:flex; justify-content:center; }
+  #dialListCard .t4 .t4b .t4-rail::before, #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ content:""; position:absolute; left:50%; top:-7px; bottom:-7px; width:3px; margin-left:-1.5px; background:#E6DDCD; border-radius:2px; z-index:0; }
+  #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ top:0; bottom:0; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
+  #dialListCard .t4 .t3-dots{ display:none; }
+  #dialListCard .t4 .t3-rail{ position:relative; }
+  .t4-tile{ position:relative; z-index:1; width:54px; border-radius:18px; overflow:hidden; display:flex; justify-content:center; align-items:flex-start; flex:none; transition:transform .15s ease; }
+  .t4b.planned .t4-tile{ outline:2px dashed var(--c); outline-offset:-2px; }
+  .t4-ic{ position:relative; z-index:2; width:24px; height:24px; margin-top:15px; }
+  .t4b .t4-tile[style*="height:56px"] .t4-ic{ margin-top:16px; }
+  .t4-fill{ position:absolute; left:0; right:0; top:0; z-index:1; border-radius:0 0 6px 6px; }
+  .t4b:active .t4-tile{ transform:scale(.96); }
+  .t4-info{ padding-left:6px !important; display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding:2px 0; }
+  .t4-when{ font-size:13.5px; font-weight:500; color:#A49C8E; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .t4-name{ font-size:20px; font-weight:700; color:#2E2A24; letter-spacing:-.2px; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .t4b.planned .t4-name{ color:#5C554A; }
+  .t4b.tall .t4-info{ justify-content:flex-start; padding-top:8px; }
+  .t4-sub{ font-size:13px; font-weight:700; color:#E07A3F; }
+  .t4b.logged .t4-sub{ color:#A49C8E; font-weight:500; }
+  .t4-end{ align-self:center; justify-self:end; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .t4-end svg{ width:18px; height:18px; }
+  .t4-done{ opacity:.95; }
+  .t4-ring{ width:28px !important; height:28px !important; }
+  .t4-bell{ background:#ECE5D8; color:#A49C8E; }
+  .t4-bell.on{ background:#FBE7D3; color:#E07A3F; }
+  .t4-nowin{ position:absolute; left:0; right:34px; height:0; z-index:3; pointer-events:none; display:flex; align-items:center; }
+  .t4-np{ width:40px; text-align:right; font-size:12px; font-weight:800; color:#fff; }
+  .t4-np{ background:#E07A3F; border-radius:8px; padding:2px 5px; width:auto; margin-left:-2px; font-variant-numeric:tabular-nums; }
+  .t4-nl{ flex:1; height:2px; background:#E07A3F; margin-left:4px; max-width:48px; border-radius:1px; }
+  #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ min-height:46px !important; }
+  #dialListCard .t4 .t3-gap .t3-t, #dialListCard .t4 .t3-free .t3-t{ display:block; }
+  #dialListCard .t4 .t3-gtx, #dialListCard .t4 .t3-ftx{ padding-left:6px; align-self:center; font-size:14px !important; font-style:normal !important; color:#A49C8E !important; grid-column:3 / span 2; }
+  #dialListCard .t4 .t3-free .t3-ftx{ grid-column:3; }
+  #dialListCard .t4 .t3-plus{ align-self:center; font-size:13px; font-weight:700; color:#E07A3F !important; background:#FBE7D3; padding:6px 10px; border-radius:12px; white-space:nowrap; justify-self:end; }
+  #dialListCard .t4 .t3-free{ grid-template-columns:32px 54px minmax(0,1fr) auto !important; }
+  #dialListCard .t4 .t3-now{ grid-template-columns:32px minmax(0,1fr) !important; column-gap:8px !important; margin:8px 0 !important; }
+  #dialListCard .t4 .t3-now .t3-t{ text-align:right; font-size:12px; font-weight:800; color:#fff !important; background:#E07A3F; border-radius:8px; padding:2px 5px; justify-self:end; }
+  #dialListCard .t4 .t3-ln::before{ left:23px !important; }
+  /* settings: alert chips */
+  .al-row{ flex-direction:column; align-items:stretch !important; gap:10px !important; padding:12px 14px !important; }
+  .al-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .al-chip{ border:1px solid var(--border); background:transparent; color:var(--text); font:inherit; font-size:13.5px; font-weight:600; padding:7px 12px; border-radius:999px; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .al-chip[data-on="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
+  .al-chips.off{ opacity:.4; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -1166,7 +1217,25 @@
           <input class="modal-input st-time" id="stRemTime" type="time" value="09:00">
         </div>
       </div>
-      <p class="st-note">The app shows the reminder when it's open at or after this time. Phone alerts for these come from Structured.</p>
+      <p class="st-note">The app shows the reminder when it's open at or after this time. In the iPhone app it also comes as a phone alert.</p>
+
+      <div class="st-sec">Alerts</div>
+      <div class="st-group">
+        <div class="st-row">
+          <span class="st-ic" style="background:#3A2A22;color:#F2B544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg></span>
+          <span class="st-tx"><label class="st-t" for="stAlOn" style="display:block">Alerts for planned blocks</label><span class="st-s" style="display:block">Phone alerts in the iPhone app</span></span>
+          <span class="st-sw"><input type="checkbox" id="stAlOn" checked><span></span></span>
+        </div>
+        <div class="st-row al-row">
+          <span class="st-tx"><span class="st-t" style="display:block">Alert me</span><span class="st-s" style="display:block">Pick one or more</span></span>
+          <div class="al-chips" id="stAlWhen"></div>
+        </div>
+        <div class="st-row al-row">
+          <span class="st-tx"><span class="st-t" style="display:block">Sound</span><span class="st-s" style="display:block">Tap to hear it</span></span>
+          <div class="al-chips" id="stAlSound"></div>
+        </div>
+      </div>
+      <p class="st-note">This is the default for every block. To change one block, tap it on the timeline.</p>
 
       <div class="st-sec">Money</div>
       <div class="st-group">
@@ -1190,6 +1259,15 @@
         </div>
       </div>
 
+      <div class="st-sec">Fitbit</div>
+      <div class="st-group">
+        <button type="button" class="st-row" id="stFitbit">
+          <span class="st-ic" style="background:#1F3540;color:#58C8D8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+          <span class="st-tx"><span class="st-t" style="display:block">Fitbit sleep</span><span class="st-s" style="display:block" id="stFitbitSub">Log your sleep by itself every morning</span></span>
+          <span class="st-val"><span id="stFitbitVal"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
       <div class="st-sec">Data</div>
       <div class="st-group">
         <button type="button" class="st-row" id="stExport">
@@ -1204,7 +1282,7 @@
         </button>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 10, 12:55 PM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 21, 4:27 PM</p>
     </div>
   </div>
 
@@ -1356,6 +1434,10 @@
           <label class="installment-label" for="deTo" style="display:block">To</label>
           <input class="modal-input" id="deTo" type="time">
         </div>
+      </div>
+      <div id="deAlWrap" style="display:none">
+        <div class="installment-label">Alerts</div>
+        <div class="installment-chips" id="deAlChips"></div>
       </div>
       <div class="de-err" id="deErr" role="alert"></div>
       <div class="modal-actions">
@@ -3335,14 +3417,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         '</div>';
     } else if(nudge.kind === 'done' && nudge.quest.chore){
       html = '<div class="nudge-title">' + (nudge.quest.early ? 'Nice, done early' : 'Time is up') + '</div>' +
-        '<div class="nudge-sub"><b>' + escapeHtml(nudge.quest.label) + '</b> is crossed off your To Do.</div>' +
+        '<div class="nudge-sub"><b>' + escapeHtml(nudge.quest.label) + '</b> is crossed off your To Do.' + (nudge.quest.resumed && LABELS[nudge.quest.resumed] ? ' Back on <b>' + escapeHtml(LABELS[nudge.quest.resumed]) + '</b> now.' : '') + '</div>' +
         '<div class="nudge-actions">' +
           (nudge.quest.resume && LABELS[nudge.quest.resume] ? '<button type="button" class="nudge-btn primary" data-act="questResume">Back to ' + escapeHtml(LABELS[nudge.quest.resume]) + '</button>' : '<button type="button" class="nudge-btn primary" data-act="dismiss">Done</button>') +
           '<button type="button" class="nudge-btn" data-act="choreBack">Not finished</button>' +
         '</div>';
     } else if(nudge.kind === 'done'){
       html = '<div class="nudge-title">Time is up</div>' +
-        '<div class="nudge-sub">Logged ' + nudge.quest.minutes + ' min on <b>' + escapeHtml(nudge.quest.label) + '</b>. Nice. Stop here, or take 15 more?</div>' +
+        '<div class="nudge-sub">Logged ' + nudge.quest.minutes + ' min on <b>' + escapeHtml(nudge.quest.label) + '</b>.' + (nudge.quest.resumed && LABELS[nudge.quest.resumed] ? ' Back on <b>' + escapeHtml(LABELS[nudge.quest.resumed]) + '</b> now.' : ' Nice. Stop here, or take 15 more?') + '</div>' +
         '<div class="nudge-actions">' +
           (nudge.quest.resume && LABELS[nudge.quest.resume] ? '<button type="button" class="nudge-btn primary" data-act="questResume">Back to ' + escapeHtml(LABELS[nudge.quest.resume]) + '</button>' +
             '<button type="button" class="nudge-btn" data-act="dismiss">Done</button>'
@@ -3412,7 +3494,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     active = null;
     saveActive(null);
     historyDirty = true;
-    nudge = { kind:'done', quest:{ id:q.id, label:q.label, minutes:Math.round(q.limitMs/MIN_MS), resume:q.resume || null, chore:!!q.chore }, at:Date.now() };
+    nudge = { kind:'done', quest:{ id:q.id, label:q.label, minutes:Math.round(q.limitMs/MIN_MS), resume:null, chore:!!q.chore }, at:Date.now() };
+    if(q.resume && LABELS[q.resume]){                      // overwrite, not pause: what was running just keeps going
+      active = { type:q.resume, start:new Date(endMs).toISOString() };
+      saveActive(active);
+      nudge.quest.resumed = q.resume;
+    }
     renderTimeButtons();
     render();
     renderNudge();
@@ -3475,7 +3562,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       nudge = null;
       renderNudge();
     } else if(act === 'questMore'){
+      var back = null;
+      if(active && !active.quest && nudge.quest.resumed === active.type){ back = active.type; closeActive(new Date().toISOString()); active = null; saveActive(null); }
       startQuest({ id:nudge.quest.id, label:nudge.quest.label, minutes:15 });
+      if(back && active && active.quest){ active.quest.resume = back; saveActive(active); }
     } else if(act === 'dismiss'){
       nudge = null;
       checkNudges();
@@ -4986,21 +5076,33 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             '<span class="t3-t"></span><span class="t3-rail"><span class="t3-dots"></span></span>' +
             '<span class="t3-gtx">' + escapeHtml(dialDur(dur)) + ' not logged · <u>fill in</u></span></button>';
         } else {
-          var isNow = r.state === 'now', planned = r.state === 'planned', sub = escapeHtml(fmtTod(r.s)) + ' – ' + escapeHtml(fmtTod(r.e)) + ' · ', extra = '';
-          if(isNow){
-            var done = (r.split || now) - r.s;
-            sub += escapeHtml(dialDur(done)) + (r.split ? ' of ' + escapeHtml(dialDur(dur)) : '') + ' so far';
-            if(r.split) extra = '<span class="dl-bar"><i style="width:' + Math.min(100, Math.round(done / dur * 100)) + '%;background:' + col + '"></i></span>';
-          } else sub += escapeHtml(dialDur(dur));
-          if(r.label && r.label !== dialLabel(r.type)) sub += ' · ' + escapeHtml(dialLabel(r.type));
-          var h = Math.round(Math.max(dur < 20 * 60000 ? 52 : 60, Math.min(210, dur / 60000 * 1.6)));   // 1h ≈ 96px, sleep stops at 210px
-          var icon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + (planned ? col : '#14121F') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
-          tl += '<button type="button" class="dl-row t3-blk' + (isNow ? ' now' : '') + (planned ? ' planned' : '') + '" data-dl-row="' + idx + '" aria-label="' + escapeHtml((r.label || dialLabel(r.type)) + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
-            '<span class="t3-t">' + escapeHtml(hm(r.s)) + '</span>' +
-            '<span class="t3-rail"><span class="t3-bar" style="height:' + h + 'px;' + (planned ? 'border-color:' + col : 'background:' + col + ';border-color:' + col) + '">' + icon + '</span></span>' +
-            '<span class="t3-info"><span class="dl-tt">' + escapeHtml(r.label || dialLabel(r.type)) + (isNow ? '<span class="dl-pill">Now</span>' : '') + '</span>' +
-            '<span class="dl-ts">' + sub + '</span>' + (planned ? '<span class="t3-tag">Planned</span>' : '') + extra + '</span>' +
-            (isNow && r.split ? '<span class="t3-now t3-nowin" style="top:' + Math.round(Math.min(1, Math.max(0, (now - r.s) / dur)) * h) + 'px" aria-hidden="true"><span class="t3-t">' + escapeHtml(hm(now)) + '</span><span class="t3-ln"></span></span>' : '') +
+          var isNow = r.state === 'now', planned = r.state === 'planned', name = r.label || dialLabel(r.type);
+          var done = (r.split || now) - r.s, pct = isNow && r.split ? Math.min(1, Math.max(0, done / dur)) : 0;
+          var sub = '';
+          if(isNow) sub = r.split ? dialDur(Math.max(0, r.e - now)) + ' left' : 'Running ' + dialDur(done);
+          if(r.label && r.label !== dialLabel(r.type)) sub = (sub ? sub + ' · ' : '') + dialLabel(r.type);
+          var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
+          var iconCol = planned ? col : '#FFFFFF';
+          var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
+          var end = '';
+          if(planned && String(r.ref).indexOf('plan:') === 0){
+            var al = t4AlertsOf(plan[+String(r.ref).split(':')[1]]);
+            end = '<span class="t4-end t4-bell' + (al.length ? ' on' : '') + '" data-t4-bell="' + idx + '" aria-label="' + escapeHtml(al.length ? 'Alerts: ' + t4AlertText(al) : 'No alerts') + '">' + t4Bell(!!al.length) + '</span>';
+          } else if(isNow){
+            var C = 2 * Math.PI * 10;
+            end = '<span class="t4-end"><svg viewBox="0 0 26 26" class="t4-ring" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="' + t4Tint(col, .22) + '" stroke-width="3"/><circle cx="13" cy="13" r="10" fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (C * (r.split ? pct : 1)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 13 13)"/></svg></span>';
+          } else if(r.ref !== 'active'){
+            end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
+          }
+          var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 150 ? ' tall' : '') + '" data-dl-row="' + idx + '" style="--c:' + col + ';min-height:' + (h + 14) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+            '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
+            '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
+              (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
+            '<span class="t4-info"><span class="t4-when">' + escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur)) + '</span>' +
+            '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + '</span>' +
+            end +
+            (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
             '</button>';
           if(isNow && r.split) nowDone = true;           // the line runs through the block it's in
         }
@@ -5009,7 +5111,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var dayEnd = startOfToday() + 86400000;
       if(!nowDone && now < dayEnd){ tl += nowLine(); nowDone = true; }
       if(prevEnd !== null && Math.max(prevEnd, now) < dayEnd - 15 * 60000) tl += freeRow(Math.max(prevEnd, now), dayEnd, true);
-      list = '<div class="dl-rows t3">' + tl + '</div>';
+      list = '<div class="dl-rows t3 t4">' + tl + '</div>';
     }
     if(plan.length) list += '<div class="t3-foot"><button type="button" class="dl-btn" id="dialEndBtn">End plan</button></div>';
     dialListCard.innerHTML = list;
@@ -5116,7 +5218,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     var S = new Date(s).toISOString(), E = new Date(e).toISOString();
     if(k === 'plan'){
-      plan[dialEdit.idx] = type === 'break' ? { kind:'break', start:S, end:E } : { kind:'work', type:type, start:S, end:E };
+      var oldB = plan[dialEdit.idx] || {}, newB = type === 'break' ? { kind:'break', start:S, end:E } : { kind:'work', type:type, start:S, end:E };
+      var keepAl = dialEdit.alerts === undefined ? oldB.alerts : dialEdit.alerts;
+      if(Array.isArray(keepAl)) newB.alerts = keepAl;
+      plan[dialEdit.idx] = newB;
       plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
       saveJson('dtk_plan', plan);
       syncPlan();
@@ -5327,7 +5432,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(active && active.quest && active.quest.id === id){                     // tap again = stop early
       var ended = active.quest;
       stopActiveAt(Date.now());
-      if(ended.chore){ nudge = { kind:'done', quest:{ id:ended.id, label:ended.label, minutes:Math.round(ended.limitMs / MIN_MS), chore:true, early:true }, at:Date.now() }; renderNudge(); }
+      var backTo = ended.resume && LABELS[ended.resume] && !active ? ended.resume : null;
+      if(backTo){ active = { type:backTo, start:new Date().toISOString() }; saveActive(active); renderTimeButtons(); render(); }
+      if(ended.chore){ nudge = { kind:'done', quest:{ id:ended.id, label:ended.label, minutes:Math.round(ended.limitMs / MIN_MS), chore:true, early:true, resumed:backTo }, at:Date.now() }; renderNudge(); }
       renderQuestStrip(true); return;
     }
     var now = Date.now(), L = q.minutes * MIN_MS, mins = q.minutes, note = '', resume = null;
@@ -5337,37 +5444,25 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(!active.quest) resume = active.type;
       closeActive(new Date(now).toISOString()); active = null; saveActive(null);
     }
-    var cur = null;
-    plan.forEach(function(b){
+    // the side quest overwrites whatever is planned for its time: those minutes go to the quest,
+    // nothing gets pushed later, and the block carries on right after
+    var qEnd = now + L, hit = [];
+    plan.slice().forEach(function(b){
       var bs = new Date(b.start).getTime(), be = new Date(b.end).getTime();
-      if(bs <= now && be > now && (!cur || b.kind === 'work')) cur = b;
+      if(be <= now || bs >= qEnd) return;
+      hit.push(b);
+      if(bs < now && be > qEnd){                                   // quest sits in the middle: split around it
+        plan.push(Object.assign({}, b, { start:new Date(qEnd).toISOString(), end:b.end }));
+        b.end = new Date(now).toISOString();
+      } else if(bs < now){ b.end = new Date(now).toISOString(); }  // keep the part before
+      else if(be > qEnd){ b.start = new Date(qEnd).toISOString(); } // keep the part after
+      else { b.end = b.start; }                                    // fully covered → removed below
     });
-    if(cur){
-      var ce = new Date(cur.end).getTime(), shift, added = [cur];
-      if(cur.kind === 'break'){
-        shift = Math.max(0, L - (ce - now));                 // the quest eats the rest of the break first
-      } else {
-        shift = L;
-        var rest = { kind:'work', type:cur.type, start:new Date(now + L).toISOString(), end:new Date(ce + L).toISOString() };
-        plan.push(rest); added.push(rest);
-      }
-      cur.end = new Date(now).toISOString();
-      qShiftAfter(ce, shift, added);
-      if(cur.kind === 'break') note = shift ? 'Swapped your break for ' + q.label + ' and moved the rest of your plan back ' + dialDur(shift) : 'Swapped your break for ' + q.label;
-      else note = 'Paused ' + qBlockLabel(cur) + '. The rest of your plan moved back ' + dialDur(shift);
-    } else {
-      var nxt = null;
-      plan.forEach(function(b){ var bs = new Date(b.start).getTime(); if(bs > now && (!nxt || bs < new Date(nxt.start).getTime())) nxt = b; });
-      var gap = nxt ? new Date(nxt.start).getTime() - now : Infinity;
-      if(gap < L){
-        if(gap >= 5 * MIN_MS){
-          mins = Math.floor(gap / MIN_MS);
-          note = 'Set to ' + mins + ' min so it ends when ' + qBlockLabel(nxt) + ' starts (' + fmtTod(new Date(nxt.start).getTime()) + ')';
-        } else {
-          qShiftAfter(new Date(nxt.start).getTime(), L - gap, []);
-          note = 'Moved the rest of your plan back ' + dialDur(L - gap);
-        }
-      }
+    if(hit.length){
+      var w = hit.filter(function(b){ return b.kind !== 'break'; })[0] || hit[0];
+      note = q.label + ' takes over ' + (w.kind === 'break' ? 'your break' : qBlockLabel(w)) + ' for ' + dialDur(L) + (resume ? '. ' + (LABELS[resume] || resume) + ' carries on after' : '');
+    } else if(resume){
+      note = (LABELS[resume] || resume) + ' carries on after ' + q.label;
     }
     plan = plan.filter(function(b){ return new Date(b.end).getTime() - new Date(b.start).getTime() >= 60000; });
     plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
@@ -5826,10 +5921,38 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     clearTimeout(clToastTimer);
     clToastTimer = setTimeout(function(){ el.textContent = ''; }, 3500);
   }
+
+  // ---------- Fitbit sleep (sent by the Worker from Google Health) ----------
+  var fbChanged = false;
+  function fbSleepType(){
+    var c = timeCategories.filter(function(x){ return x.id === 'sleep'; })[0] || timeCategories.filter(function(x){ return /sleep/i.test(x.label); })[0];
+    return c ? c.id : 'sleep';
+  }
+  function fbAddSleep(op){
+    var s = new Date(op.start).getTime(), e = new Date(op.end).getTime();
+    if(isNaN(s) || isNaN(e) || e - s < 20 * 60000 || e > Date.now() + 60000) return false;
+    var type = fbSleepType();
+    // same Fitbit sleep again (times adjusted): update it
+    for(var i = 0; i < sessions.length; i++){
+      if(sessions[i].fitbit && sessions[i].fitbit === op.id){ sessions[i].start = new Date(s).toISOString(); sessions[i].end = new Date(e).toISOString(); return true; }
+    }
+    // you already logged sleep for that night yourself: keep yours
+    var mine = sessions.some(function(x){
+      if(x.type !== type) return false;
+      var xs = new Date(x.start).getTime(), xe = new Date(x.end).getTime();
+      return Math.min(xe, e) - Math.max(xs, s) > 30 * 60000;
+    });
+    if(mine) return false;
+    if(active && active.type === type && new Date(active.start).getTime() < e) return false;   // a sleep timer is running for it
+    sessions.push({ type:type, start:new Date(s).toISOString(), end:new Date(e).toISOString(), fitbit:op.id });
+    try{ clToast('Fitbit sleep added: ' + fmtTod(s) + ' \u2013 ' + fmtTod(e)); }catch(err){}
+    return true;
+  }
   function clApply(ops){
     var now = Date.now(), changed = false, added = [];
     ops.sort(function(a, b){ return a.seq - b.seq; }).forEach(function(op){
       if(op && op.seq > clSeq) clSeq = op.seq;
+      if(op && op.kind === 'sleep'){ if(fbAddSleep(op)) fbChanged = true; return; }
       if(!op || op.kind !== 'set') return;
       var from = new Date(op.from).getTime(), to = new Date(op.to).getTime();
       if(isNaN(from) || isNaN(to) || to < now - 24*3600*1000) return;            // too old to matter
@@ -5853,6 +5976,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       changed = true;
     });
     try{ localStorage.setItem(CL_SEQ_KEY, String(clSeq)); }catch(e){}
+    if(fbChanged){ fbChanged = false; sessions.sort(function(a, b){ return new Date(a.start) - new Date(b.start); }); saveSessions(sessions); historyDirty = true; render(); if(typeof renderDial === 'function') renderDial(true); }
     if(!changed) return;
     plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
     saveJson('dtk_plan', plan);
@@ -6306,7 +6430,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 10, 12:55 PM';
+  var APP_VERSION = 'Dec 21, 4:27 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -6389,22 +6513,36 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         var d = new Date(); d.setDate(d.getDate() + i); d.setHours(+p[0], +p[1], 0, 0);
         if(d.getTime() <= now + 30000) continue;
         var names = nTodoNames(d);
-        out.push({ id:nHash('rem' + nDayKey(d)), at:d.getTime(), title:'Today’s to-dos',
+        out.push({ id:nHash('rem' + nDayKey(d)), at:d.getTime(), sound:t4Cfg().sound, title:'Today’s to-dos',
           body: names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ' + ' + (names.length - 3) + ' more' : '') : 'Open the app and plan your day' });
       }
     }
-    // planned blocks: tell me when each one starts
-    (plan || []).forEach(function(b){
+    // planned blocks: alerts before / at start / at end, as set in Settings or on the block
+    var snd = t4Cfg().sound;
+    (plan || []).forEach(function(b, i){
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
-      if(s <= now + 30000) return;
-      var mins = Math.round((e - s) / 60000), span = fmtTod(s) + ' – ' + fmtTod(e);
-      if(b.kind === 'break') out.push({ id:nHash('br' + s), at:s, title:'Walk break 🚶', body:mins + ' min. Stand up and move.' });
-      else out.push({ id:nHash('pl' + s + b.type), at:s, title:'Time for ' + (LABELS[b.type] || b.type), body:span });
+      var isBrk = b.kind === 'break', name = isBrk ? 'Walk break' : (LABELS[b.type] || b.type);
+      var span = t4Range(s, e), mins = Math.round((e - s) / 60000);
+      var nxt = (plan || []).filter(function(x){ return Math.abs(new Date(x.start).getTime() - e) < 60000; })[0];
+      var nxtName = nxt ? (nxt.kind === 'break' ? 'Walk break' : (LABELS[nxt.type] || nxt.type)) : '';
+      t4AlertsOf(b).forEach(function(k){
+        var at, title, body;
+        if(k === 's0'){ at = s; title = isBrk ? 'Walk break 🚶' : 'Time for ' + name; body = isBrk ? mins + ' min. Stand up and move.' : span + ' · ' + dialDur(e - s); }
+        if(k === 's0'){
+          var prv = (plan || []).filter(function(x){ return Math.abs(new Date(x.end).getTime() - s) < 60000; })[0];
+          if(prv && t4AlertsOf(prv).indexOf('e0') >= 0){ title = isBrk ? (LABELS[prv.type] || prv.type) + ' done ✓ · Walk break 🚶' : (prv.kind === 'break' ? 'Break’s over. ' : '') + 'Time for ' + name; }
+        }
+        else if(k === 'e0' && nxt && t4AlertsOf(nxt).indexOf('s0') >= 0) return;   // the next block's start alert says it
+        else if(k === 'e0'){ at = e; title = isBrk ? 'Break’s over' : name + ' is done ✓'; body = nxtName ? 'Next: ' + nxtName : 'Nice work. Nothing else planned.'; }
+        else { var m = +k.slice(1); at = s - m * 60000; title = name + ' in ' + (m >= 60 ? (m / 60) + ' hr' : m + ' min'); body = span; }
+        if(at <= now + 30000) return;
+        out.push({ id:nHash('al' + k + s + (b.type || 'brk')), at:at, title:title, body:body, sound:snd });
+      });
     });
     // a running pill or to-do: tell me when its time is up
     if(active && active.quest && active.quest.limitMs){
       var end = new Date(active.start).getTime() + active.quest.limitMs;
-      if(end > now + 30000) out.push({ id:nHash('q' + active.quest.id + active.start), at:end, title:'Time’s up', body:active.quest.label + ' · ' + Math.round(active.quest.limitMs / 60000) + ' min done' });
+      if(end > now + 30000) out.push({ id:nHash('q' + active.quest.id + active.start), at:end, sound:t4Cfg().sound, title:'Time’s up', body:active.quest.label + ' · ' + Math.round(active.quest.limitMs / 60000) + ' min done' });
     }
     out.sort(function(a, b){ return a.at - b.at; });
     return out.slice(0, 60);                       // iPhone keeps 64 at most
@@ -6463,6 +6601,142 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     err.style.color = '#4CC38A'; err.textContent = 'Imported ' + n + ' items. Reloading…';
     setTimeout(function(){ location.reload(); }, 900);
   });
+
+
+  // ---------- Settings: Fitbit sleep ----------
+  function fbStatus(){
+    var val = document.getElementById('stFitbitVal'), sub = document.getElementById('stFitbitSub');
+    if(!clBase){ val.textContent = ''; sub.textContent = 'Connect Claude first (above), then Fitbit'; return; }
+    if(!window.fetch) return;
+    fetch(clBase + '/google/status', { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+      if(j.connected && !j.error){ val.textContent = 'On'; sub.textContent = j.lastOk ? 'Last checked ' + new Date(j.lastOk).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : 'Connected'; }
+      else if(j.connected){ val.textContent = 'Fix'; sub.textContent = j.error; }
+      else { val.textContent = 'Connect'; sub.textContent = 'Log your sleep by itself every morning'; }
+    }).catch(function(){ val.textContent = ''; });
+  }
+  document.getElementById('stFitbit').addEventListener('click', function(){
+    if(!clBase){ window.alert('Connect Claude first (Settings → Claude), then come back here.'); return; }
+    var link = clBase + '/google/start';
+    try{ var pr = navigator.clipboard.writeText(link); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
+    window.prompt('Link copied. Open Safari, paste it and sign in with the Google account your Fitbit uses. (Google doesn\u2019t allow signing in inside apps.)', link);
+    setTimeout(fbStatus, 1500);
+  });
+  (function(){ var b = document.getElementById('settingsBtn'); if(b) b.addEventListener('click', function(){ setTimeout(fbStatus, 50); }); })();
+
+
+  // ---------- Alerts (like Structured): before / at start / at end, with a sound ----------
+  var T4_AL_KEY = 'dtk_alerts';
+  var T4_WHEN = [['b60','1 hr before'],['b30','30 min before'],['b15','15 min before'],['b5','5 min before'],['s0','At start'],['e0','At end']];
+  var T4_SOUNDS = [['chime','Chime'],['bell','Bell'],['marimba','Marimba'],['bubble','Bubble'],['default','iPhone'],['none','Silent']];
+  var t4CfgCache = null;
+  function t4Cfg(){
+    if(t4CfgCache) return t4CfgCache;
+    var c = null; try{ c = JSON.parse(localStorage.getItem(T4_AL_KEY) || 'null'); }catch(e){}
+    if(!c || !Array.isArray(c.def)) c = { on:true, def:['s0'], sound:'chime' };
+    if(c.on === undefined) c.on = true;
+    if(!c.sound) c.sound = 'chime';
+    return (t4CfgCache = c);
+  }
+  function t4SaveCfg(){ try{ localStorage.setItem(T4_AL_KEY, JSON.stringify(t4CfgCache)); }catch(e){} if(typeof nativeSync === 'function') nativeSync(); renderDial(true); }
+  function t4AlertsOf(b){
+    if(!b) return [];
+    var c = t4Cfg(); if(!c.on) return [];
+    var list = Array.isArray(b.alerts) ? b.alerts : c.def;
+    if(b.kind === 'break' && !Array.isArray(b.alerts)) list = list.filter(function(k){ return k === 's0' || k === 'e0'; });   // no "15 min before" for a walk
+    return T4_WHEN.map(function(w){ return w[0]; }).filter(function(k){ return list.indexOf(k) >= 0; });
+  }
+  function t4AlertText(list){ return list.map(function(k){ var w = T4_WHEN.filter(function(x){ return x[0] === k; })[0]; return w ? w[1] : k; }).join(', '); }
+  function t4Bell(on){ return '<svg viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>' + (on ? '' : '<path d="M4 4l16 16"/>') + '</svg>'; }
+  function t4Tint(hex, a){
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); if(!m) return hex;
+    var r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
+    // mixed onto the cream page so it stays solid (no see-through rail)
+    var bg = [244, 241, 234];
+    return 'rgb(' + Math.round(bg[0] + (r - bg[0]) * a) + ',' + Math.round(bg[1] + (g - bg[1]) * a) + ',' + Math.round(bg[2] + (b - bg[2]) * a) + ')';
+  }
+  function t4Range(s, e){
+    var a = fmtTod(s), b = fmtTod(e), am = / ?([AP]M)$/.exec(a), bm = / ?([AP]M)$/.exec(b);
+    if(am && bm && am[1] === bm[1]) a = a.replace(/ ?[AP]M$/, '');
+    return a + ' – ' + b;
+  }
+  // sounds: the same recipes the iPhone app's sound files were made from
+  var T4_RECIPES = {
+    chime:{ notes:[[0, 1046.5],[0.14, 1568]], parts:[[1,1],[2,.25]], tau:.35, len:1.2 },
+    bell:{ notes:[[0, 784]], parts:[[1,1],[2,.6],[2.76,.4],[5.4,.25]], tau:.7, len:2 },
+    marimba:{ notes:[[0, 523.25],[0.16, 659.25],[0.32, 783.99]], parts:[[1,1],[4,.12]], tau:.18, len:1 },
+    bubble:{ notes:[[0, 620],[0.11, 820],[0.22, 1040]], parts:[[1,1]], tau:.07, len:.6, sweep:1.5 }
+  };
+  var t4Ctx = null;
+  function t4Play(name){
+    var r = T4_RECIPES[name];
+    if(name === 'default') r = T4_RECIPES.chime;
+    if(!r) return;
+    try{
+      t4Ctx = t4Ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if(t4Ctx.state === 'suspended') t4Ctx.resume();
+      var t0 = t4Ctx.currentTime + 0.02;
+      r.notes.forEach(function(n){
+        r.parts.forEach(function(p){
+          var o = t4Ctx.createOscillator(), g = t4Ctx.createGain(), st = t0 + n[0], f = n[1] * p[0];
+          o.type = 'sine'; o.frequency.setValueAtTime(f, st);
+          if(r.sweep) o.frequency.exponentialRampToValueAtTime(f * r.sweep, st + 0.06);
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(0.28 * p[1], st + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + r.tau * 6.5);
+          o.connect(g); g.connect(t4Ctx.destination); o.start(st); o.stop(st + r.tau * 6.5 + 0.05);
+        });
+      });
+    }catch(e){}
+  }
+  function t4RenderSettings(){
+    var c = t4Cfg();
+    document.getElementById('stAlOn').checked = c.on;
+    var when = document.getElementById('stAlWhen'), snd = document.getElementById('stAlSound');
+    when.innerHTML = T4_WHEN.map(function(w){ return '<button type="button" class="al-chip" data-al="' + w[0] + '" data-on="' + (c.def.indexOf(w[0]) >= 0) + '">' + w[1] + '</button>'; }).join('');
+    snd.innerHTML = T4_SOUNDS.map(function(w){ return '<button type="button" class="al-chip" data-snd="' + w[0] + '" data-on="' + (c.sound === w[0]) + '">' + w[1] + '</button>'; }).join('');
+    when.classList.toggle('off', !c.on); snd.classList.toggle('off', !c.on);
+  }
+  document.getElementById('stAlOn').addEventListener('change', function(){ t4Cfg().on = this.checked; t4SaveCfg(); t4RenderSettings(); });
+  document.getElementById('stAlWhen').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-al]'); if(!b) return;
+    var c = t4Cfg(), k = b.getAttribute('data-al'), i = c.def.indexOf(k);
+    if(i >= 0) c.def.splice(i, 1); else c.def.push(k);
+    t4SaveCfg(); t4RenderSettings();
+  });
+  document.getElementById('stAlSound').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-snd]'); if(!b) return;
+    t4Cfg().sound = b.getAttribute('data-snd'); t4SaveCfg(); t4RenderSettings(); t4Play(t4Cfg().sound);
+  });
+  (function(){ var b = document.getElementById('settingsBtn'); if(b) b.addEventListener('click', function(){ setTimeout(t4RenderSettings, 30); }); })();
+  t4RenderSettings();
+  // edit sheet: alerts for this one block
+  function t4RenderDeAlerts(){
+    var wrap = document.getElementById('deAlWrap');
+    if(!dialEdit || dialEdit.kind !== 'plan'){ wrap.style.display = 'none'; return; }
+    wrap.style.display = '';
+    var b = plan[dialEdit.idx] || {}, da = dialEdit.alerts, cur = da === undefined ? (Array.isArray(b.alerts) ? b.alerts : null) : da === 'def' ? null : da;
+    var c = t4Cfg();
+    var html = '<button type="button" class="installment-chip" data-de-al="def" data-selected="' + (cur === null) + '">Default' + (c.on ? '' : ' (off)') + '</button>';
+    html += T4_WHEN.map(function(w){ return '<button type="button" class="installment-chip" data-de-al="' + w[0] + '" data-selected="' + (cur !== null && cur.indexOf(w[0]) >= 0) + '">' + w[1] + '</button>'; }).join('');
+    html += '<button type="button" class="installment-chip" data-de-al="none" data-selected="' + (cur !== null && !cur.length) + '">None</button>';
+    document.getElementById('deAlChips').innerHTML = html;
+  }
+  document.getElementById('deAlChips').addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-de-al]'); if(!t || !dialEdit) return;
+    var k = t.getAttribute('data-de-al'), b = plan[dialEdit.idx] || {};
+    var da = dialEdit.alerts, cur = da === undefined ? (Array.isArray(b.alerts) ? b.alerts.slice() : null) : da === 'def' ? null : da.slice();
+    if(k === 'def') cur = null;
+    else if(k === 'none') cur = [];
+    else {
+      if(cur === null) cur = t4AlertsOf(b).slice();
+      var i = cur.indexOf(k); if(i >= 0) cur.splice(i, 1); else cur.push(k);
+    }
+    dialEdit.alerts = cur;
+    if(cur === null) dialEdit.alerts = 'def';
+    t4RenderDeAlerts();
+  });
+  var t4OrigOpen = dialOpenEdit;
+  dialOpenEdit = function(ref){ var r = t4OrigOpen.apply(this, arguments); t4RenderDeAlerts(); return r; };
 
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();

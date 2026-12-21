@@ -1003,6 +1003,36 @@
   .al-chip{ border:1px solid var(--border); background:transparent; color:var(--text); font:inherit; font-size:13.5px; font-weight:600; padding:7px 12px; border-radius:999px; cursor:pointer; -webkit-appearance:none; appearance:none; }
   .al-chip[data-on="true"]{ background:var(--text); color:var(--bg); border-color:var(--text); }
   .al-chips.off{ opacity:.4; pointer-events:none; }
+
+  /* Today reminder bar on the light Time page */
+  body.t-warm .rm-banner{ background:#FFFFFF; border:1px solid #EADFCC; box-shadow:0 4px 14px rgba(80,60,30,.08); }
+  body.t-warm .rm-banner .st-ic{ background:#FBE7D3; color:#E07A3F; }
+  body.t-warm .rm-t{ color:#E07A3F; }
+  body.t-warm .rm-n{ color:#2E2A24; }
+  body.t-warm .rm-n span{ color:#A49C8E !important; }
+  body.t-warm .rm-b{ color:#2E2A24; border-color:#E6DDCD; background:#F4F1EA; }
+  body.t-warm .rm-b[data-rm="open"]{ background:#2E2A24; color:#FFFFFF; border-color:#2E2A24; }
+
+  /* Dial → Summary sheet */
+  .dl-more{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:14px; padding:12px; border:0; border-radius:14px; background:rgba(127,127,127,.1); color:var(--text); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .dl-more svg{ width:16px; height:16px; }
+  .dl-legend, .dl-key{ cursor:pointer; }
+  .sm-box{ max-width:420px; width:100%; max-height:86vh; overflow-y:auto; }
+  .sm-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .sm-x{ width:36px; height:36px; border-radius:50%; border:0; background:rgba(127,127,127,.14); color:var(--text); font-size:15px; cursor:pointer; }
+  .sm-tabs{ display:flex; background:rgba(127,127,127,.12); border-radius:12px; padding:3px; gap:3px; margin-bottom:14px; }
+  .sm-tabs button{ flex:1; border:0; background:transparent; color:var(--text-dim); font:inherit; font-size:14px; font-weight:700; padding:9px 4px; border-radius:9px; cursor:pointer; }
+  .sm-tabs button[aria-pressed="true"]{ background:var(--bg); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .sm-chart{ display:flex; justify-content:center; margin:4px 0 6px; }
+  .sm-sub{ text-align:center; font-size:13px; color:var(--text-dim); margin-bottom:14px; }
+  .sm-row{ display:grid; grid-template-columns:12px minmax(0,1fr) auto; column-gap:10px; row-gap:6px; align-items:center; padding:10px 2px; border-top:1px solid var(--border); }
+  .sm-row i{ width:12px; height:12px; border-radius:4px; display:block; }
+  .sm-n{ font-size:15px; font-weight:700; color:var(--text); }
+  .sm-v{ font-size:15px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; text-align:right; }
+  .sm-v small{ display:block; font-size:12px; font-weight:500; color:var(--text-dim); }
+  .sm-bar{ grid-column:2 / 4; height:6px; border-radius:3px; background:rgba(127,127,127,.15); overflow:hidden; }
+  .sm-bar span{ display:block; height:100%; border-radius:3px; }
+  .sm-empty{ text-align:center; color:var(--text-dim); padding:30px 10px; font-size:14px; }
 </style>
 </head>
 <body>
@@ -1282,7 +1312,7 @@
         </button>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 21, 4:27 PM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 21, 5:01 PM</p>
     </div>
   </div>
 
@@ -1330,6 +1360,13 @@
         <button class="modal-btn-primary" id="adSave" type="button">Save</button>
       </div>
       <button type="button" class="ad-del" id="adDelete">Delete</button>
+    </div>
+  </div>
+  <div class="modal-overlay" id="smOverlay" style="display:none;z-index:1400;">
+    <div class="modal-box sm-box" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+      <div class="sm-head"><div class="modal-title" id="smTitle" style="margin:0">Summary</div><button type="button" class="sm-x" id="smClose" aria-label="Close">✕</button></div>
+      <div class="sm-tabs" id="smTabs"><button type="button" data-sm="today">Today</button><button type="button" data-sm="week">7 days</button><button type="button" data-sm="month">This month</button></div>
+      <div id="smBody"></div>
     </div>
   </div>
   <div class="modal-overlay" id="dxOverlay" style="display:none;z-index:1400;">
@@ -5044,7 +5081,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       }).join('') + '</div>' +
         '<div class="dl-key"><span><i class="dl-sw" style="background:#A9AEBB"></i>Logged</span>' +
         '<span><i class="dl-sw" style="background:repeating-linear-gradient(45deg,#A9AEBB 0 2px,var(--border) 2px 5px)"></i>Planned</span>' +
-        '<span><i class="dl-sw" style="background:var(--text);width:3px;border-radius:2px"></i>Now</span></div>';
+        '<span><i class="dl-sw" style="background:var(--text);width:3px;border-radius:2px"></i>Now</span></div>' +
+        '<button type="button" class="dl-more" data-sm-open="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>See summary</button>';
     } else {
       html += '<div class="dl-empty">Nothing on today\'s clock yet. Tap a category above to start, or plan your day below.</div>';
     }
@@ -6430,7 +6468,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 21, 4:27 PM';
+  var APP_VERSION = 'Dec 21, 5:01 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -6737,6 +6775,56 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   });
   var t4OrigOpen = dialOpenEdit;
   dialOpenEdit = function(ref){ var r = t4OrigOpen.apply(this, arguments); t4RenderDeAlerts(); return r; };
+
+
+  // ---------- Dial → Summary (today / 7 days / this month, like History) ----------
+  var smTab = 'today';
+  function smOpen(){ smTab = 'today'; smRender(); document.getElementById('smOverlay').style.display = 'flex'; }
+  function smRender(){
+    var cats = timeCategories.map(function(c){ return c.id; });
+    var tot = {}, days = 1, title = 'Today', perDay = false;
+    cats.forEach(function(id){ tot[id] = 0; });
+    var today = computeTodayTotals();
+    if(smTab === 'today'){
+      cats.forEach(function(id){ tot[id] = today[id] || 0; });
+    } else {
+      var rows = computeHistory(), cut, nowD = new Date();
+      if(smTab === 'week'){ cut = dateKeyForTime(Date.now() - 6 * 86400000); rows = rows.filter(function(r){ return r.key >= cut; }); title = 'Last 7 days'; }
+      else { rows = rows.filter(function(r){ return monthKeyOf(r.key) === currentMonthKey(); }); title = formatMonthKey(currentMonthKey()); }
+      rows.forEach(function(r){ cats.forEach(function(id){ tot[id] += r[id] || 0; }); });
+      cats.forEach(function(id){ tot[id] += today[id] || 0; });
+      days = rows.length + 1; perDay = true;
+    }
+    var order = cats.filter(function(id){ return tot[id] > 0; }).sort(function(a, b){ return tot[b] - tot[a]; });
+    var sum = 0; order.forEach(function(id){ sum += tot[id]; });
+    document.querySelectorAll('#smTabs [data-sm]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-sm') === smTab)); });
+    var body = document.getElementById('smBody');
+    if(!sum){ body.innerHTML = '<div class="sm-empty">Nothing logged ' + (smTab === 'today' ? 'today' : 'in this range') + ' yet.</div>'; return; }
+    var big = perDay ? sum / days : sum;
+    var center = buildDonutCenterText([
+      { text:escapeHtml(formatHM(big)), dy:2, size:26, weight:800, color:'currentColor' },
+      { text:perDay ? 'avg per day' : 'logged', dy:24, size:13, weight:500, color:'#8A8378' }
+    ]);
+    var html = '<div class="sm-chart"><svg viewBox="0 0 200 200" width="200" height="200" style="color:var(--text)">' + buildDonut(tot, order) + center + '</svg></div>' +
+      '<div class="sm-sub">' + escapeHtml(title) + (perDay ? (smTab === 'month' ? ' · ' + days + (days === 1 ? ' day' : ' days') : '') + ' · ' + formatHM(sum) + ' total' : '') + '</div>';
+    html += order.map(function(id){
+      var pct = Math.round(tot[id] / sum * 100);
+      return '<div class="sm-row"><i style="background:' + COLORS[id] + '"></i><span class="sm-n">' + escapeHtml(LABELS[id] || id) + '</span>' +
+        '<span class="sm-v">' + formatHM(perDay ? tot[id] / days : tot[id]) + '<small>' + pct + '%' + (perDay ? ' · ' + formatHM(tot[id]) + ' total' : '') + '</small></span>' +
+        '<span class="sm-bar"><span style="width:' + pct + '%;background:' + COLORS[id] + '"></span></span></div>';
+    }).join('');
+    body.innerHTML = html;
+  }
+  document.getElementById('dialCard').addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('[data-sm-open], .dl-legend, .dl-key');
+    if(t) smOpen();
+  });
+  document.getElementById('smTabs').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-sm]'); if(!b) return;
+    smTab = b.getAttribute('data-sm'); smRender();
+  });
+  document.getElementById('smClose').addEventListener('click', function(){ document.getElementById('smOverlay').style.display = 'none'; });
+  document.getElementById('smOverlay').addEventListener('click', function(e){ if(e.target === this) this.style.display = 'none'; });
 
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();

@@ -1312,7 +1312,7 @@
         </button>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 21, 5:01 PM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 23, 7:45 AM</p>
     </div>
   </div>
 
@@ -5102,10 +5102,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!rows.length){
       list = '<div class="dl-empty">Nothing yet today. Tap App, Productivity or Sleep above to start, or tap + to plan.</div>';
     } else {
-      var tl = '', prevEnd = null, nowDone = false;
+      var tl = '', prevEnd = null, nowDone = false, lastEl = null;
+      function nowHere(){
+        // the last thing drawn ends right about now → the line sits on its bottom edge, like a clock hand
+        if(lastEl && now >= lastEl.e - 60000 && now - lastEl.e <= 15 * 60000 && /<\/button>$/.test(tl)){
+          var top = lastEl.kind === 'blk' ? (7 + lastEl.h + Math.min(7, Math.round((now - lastEl.e) / 60000 * 1.9))) + 'px' : 'calc(100% - 1px)';
+          tl = tl.slice(0, -9) + '<span class="t4-nowin" style="top:' + top + '" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span></button>';
+        } else tl += nowLine();
+        nowDone = true;
+      }
       rows.forEach(function(r){
         if(r.type === 'unlogged' && r.e - r.s < 10 * 60000){ prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e); return; }   // tiny slivers stay off the list
-        if(!nowDone && r.s >= now && r.state !== 'now'){ tl += nowLine(); nowDone = true; }
+        if(!nowDone && r.s >= now && r.state !== 'now') nowHere();
         if(prevEnd !== null && r.s - prevEnd >= 15 * 60000 && r.state === 'planned') tl += freeRow(prevEnd, r.s, false);
         dialRowRefs.push(r.ref);
         var dur = r.e - r.s, col = dialColor(r.type), idx = dialRowRefs.length - 1;
@@ -5113,6 +5121,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           tl += '<button type="button" class="t3-gap" data-dl-row="' + idx + '" data-gap-s="' + r.s + '" aria-label="' + escapeHtml(dialDur(dur) + ' not logged, ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', tap to fill in') + '">' +
             '<span class="t3-t"></span><span class="t3-rail"><span class="t3-dots"></span></span>' +
             '<span class="t3-gtx">' + escapeHtml(dialDur(dur)) + ' not logged · <u>fill in</u></span></button>';
+          lastEl = { kind:'gap', e:r.e };
         } else {
           var isNow = r.state === 'now', planned = r.state === 'planned', name = r.label || dialLabel(r.type);
           var done = (r.split || now) - r.s, pct = isNow && r.split ? Math.min(1, Math.max(0, done / dur)) : 0;
@@ -5143,11 +5152,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
             '</button>';
           if(isNow && r.split) nowDone = true;           // the line runs through the block it's in
+          lastEl = { kind:'blk', e:r.e, h:h };
         }
         prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e);
       });
       var dayEnd = startOfToday() + 86400000;
-      if(!nowDone && now < dayEnd){ tl += nowLine(); nowDone = true; }
+      if(!nowDone && now < dayEnd) nowHere();
       if(prevEnd !== null && Math.max(prevEnd, now) < dayEnd - 15 * 60000) tl += freeRow(Math.max(prevEnd, now), dayEnd, true);
       list = '<div class="dl-rows t3 t4">' + tl + '</div>';
     }
@@ -6468,7 +6478,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 21, 5:01 PM';
+  var APP_VERSION = 'Dec 23, 7:45 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

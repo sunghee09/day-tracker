@@ -794,6 +794,9 @@
   .t3-quick .qp{ min-height:40px; font-size:13px; padding:0 12px 0 11px; background:var(--card); }
   .t3-quick .qp.add{ background:transparent; }
   .t3-quick .qp{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .t3-quick .qp.wait, body.t-warm .t3-quick .qp.wait{ border:2px dashed #4CC38A !important; }
+  #qeOverlay{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #qeOverlay input{ -webkit-user-select:text; user-select:text; }
   /* the "What was it?" question sits in the timeline, under the gap it asks about */
   #dialListCard #nudgeCard{ margin:2px 0 10px 56px; border-left-width:1px; border-radius:14px; padding:12px; }
   #dialListCard #nudgeCard .nudge-sub{ display:none; }
@@ -2465,6 +2468,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function toggle(type){
     historyDirty = true;
     var nowIso = new Date().toISOString();
+    if(!(active && active.type === type)) dropPendingQuest();
+    var cut = active && active.quest ? active.quest.carved : null;
+    if(cut) giveBackPlan(cut, Date.now());
     if(active && active.type === type){
       closeActive(nowIso);
       active = null;
@@ -3075,6 +3081,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
 
   var plan = loadJson('dtk_plan', []);
+  // a side quest that was just tapped and doesn't count yet
+  var QUEST_GRACE_MS = 60 * 1000;
+  var pendingQuest = loadJson('dtk_pending_quest', null), pendingReady = false;
   // finished walk breaks from the plan, kept ~2 days so the day dial can draw them
   var breaksLog = (function(){
     var a = loadJson('dtk_breaks', []);
@@ -3313,6 +3322,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     openDays.push(k); openDays = openDays.slice(-21); saveJson('dtk_open_days', openDays);
   }
   function syncPlan(){
+    if(pendingQuest && Date.now() - pendingQuest.at >= QUEST_GRACE_MS){
+      if(!pendingReady) return false;            // still starting up
+      commitPendingQuest();
+    }
     markOpenDay();
     var added = applyRepeats();
     var now = Date.now(), changed = false, keep = [];
@@ -3627,7 +3640,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var from = Math.max(lastEnd, now - GAP_LOOKBACK_MS);
       if(lastEnd > 0 && now - from >= GAP_PROMPT_MS && nudgeState.gapDismissed !== lastEnd){
         next = { kind:'gap', from:from, to:now, anchor:lastEnd, fromStr:toHHMM(from), toStr:toHHMM(now) };
-      } else if(now >= (nudgeState.questSnoozeUntil || 0)){
+      } else if(!pendingQuest && now >= (nudgeState.questSnoozeUntil || 0)){
         var q = pickQuest(now);
         if(q) next = { kind:'quest', quest:{ id:q.id, label:q.label, minutes:q.minutes } };
       }
@@ -3735,15 +3748,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     checkNudges();
   }
 
-  function startQuest(q){
+  function questTypeFor(q){
     var type = questType();
+    if(!type) return type;
+    if(q.chore && timeCategories.some(function(c){ return c.id === 'chore'; })) return 'chore';
+    var own = quests.filter(function(x){ return x.id === q.id; })[0];
+    if(own && own.cat && timeCategories.some(function(c){ return c.id === own.cat; })) return own.cat;
+    return type;
+  }
+  function startQuest(q){
+    var type = questTypeFor(q);
     if(!type || active) return;
-    if(q.chore && timeCategories.some(function(c){ return c.id === 'chore'; })) type = 'chore';
-    else {
-      var own = quests.filter(function(x){ return x.id === q.id; })[0];
-      if(own && own.cat && timeCategories.some(function(c){ return c.id === own.cat; })) type = own.cat;
-    }
-    active = { type:type, start:new Date().toISOString(), quest:{ id:q.id, label:q.label, limitMs:q.minutes*MIN_MS } };
+    active = { type:type, start:new Date(q.at || Date.now()).toISOString(), quest:{ id:q.id, label:q.label, limitMs:q.minutes*MIN_MS } };
     if(q.chore) active.quest.chore = true;
     saveActive(active);
     historyDirty = true;
@@ -3822,6 +3838,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     } else if(act === 'questEdit'){
       openQuestModal();
     } else if(act === 'questStart'){
+      dropPendingQuest();
       startQuest(nudge.quest);
     } else if(act === 'questNext'){
       questSkipped.push(nudge.quest.id);
@@ -5758,27 +5775,55 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     });
   }
   function qBlockLabel(b){ return b.kind === 'break' ? 'your walk break' : (LABELS[b.type] || b.type); }
-  function startQuestPill(id){
+  function startQuestPill(id, atMs){
     var q = null, isChore = false;
     for(var i = 0; i < quests.length; i++) if(quests[i].id === id) q = quests[i];
     for(var j = 0; j < chores.length; j++) if(chores[j].id === id){ q = chores[j]; isChore = true; }
     if(typeof allday !== 'undefined') for(var k = 0; k < allday.length; k++) if(allday[k].id === id){ q = allday[k]; isChore = true; }
     if(!q) return;
     if(active && active.quest && active.quest.id === id){                     // tap again = stop early
-      var ended = active.quest;
-      stopActiveAt(Date.now());
+      var ended = active.quest, stopAt = Date.now();
+      stopActiveAt(stopAt);
+      giveBackPlan(ended.carved, stopAt);              // the rest of the planned time is yours again
       var backTo = ended.resume && LABELS[ended.resume] && !active ? ended.resume : null;
       if(backTo){ active = { type:backTo, start:new Date().toISOString() }; saveActive(active); renderTimeButtons(); render(); }
       if(ended.chore){ nudge = { kind:'done', quest:{ id:ended.id, label:ended.label, minutes:Math.round(ended.limitMs / MIN_MS), chore:true, early:true, resumed:backTo }, at:Date.now() }; renderNudge(); }
+      renderPlan(); render();
       renderQuestStrip(true); return;
     }
-    var now = Date.now(), L = q.minutes * MIN_MS, mins = q.minutes, note = '', resume = null;
+    if(!isChore && atMs === undefined){
+      // a side quest waits a minute before it counts; tapping it again in that minute cancels it
+      if(pendingQuest && pendingQuest.id === id){ dropPendingQuest(); return; }
+      qUndo = null;
+      setPendingQuest({ id:id, at:Date.now() });
+      pendingToast(q.label);
+      return;
+    }
+    dropPendingQuest();
+    var now = Date.now(), L = q.minutes * MIN_MS, mins = q.minutes, note = '', resume = null, carved = [];
+    if(atMs !== undefined){                                      // count it from the tap, without overlapping what ended since
+      now = atMs;
+      sessions.forEach(function(x){ var e = new Date(x.end).getTime(); if(!x.planned && e > now && e <= Date.now()) now = e; });
+      if(active) now = Math.max(now, new Date(active.start).getTime());
+    }
     // remember how things were, so an accidental tap can be undone completely
     qUndo = { id:q.id, plan:JSON.parse(JSON.stringify(plan)), sessions:JSON.parse(JSON.stringify(sessions)), breaks:JSON.parse(JSON.stringify(breaksLog)), active:active ? JSON.parse(JSON.stringify(active)) : null };
     if(active){
       if(!active.quest) resume = active.type;
-      closeActive(new Date(now).toISOString()); active = null; saveActive(null);
+      else { resume = active.quest.resume || null; giveBackPlan(active.quest.carved, now); }
+      if(now - new Date(active.start).getTime() >= 1000) closeActive(new Date(now).toISOString());
+      active = null; saveActive(null);
     }
+    // plan blocks already logged over that stretch make way too
+    var qEndAt = now + L;
+    sessions.slice().forEach(function(x){
+      var xs = new Date(x.start).getTime(), xe = new Date(x.end).getTime();
+      if(!x.planned || xe <= now || xs >= qEndAt) return;
+      if(xe > qEndAt) sessions.push(Object.assign({}, x, { start:new Date(qEndAt).toISOString() }));
+      x.end = new Date(Math.max(xs, now)).toISOString();
+    });
+    sessions = sessions.filter(function(x){ return !x.planned || new Date(x.end).getTime() > new Date(x.start).getTime(); });
+    saveSessions(sessions);
     // the side quest overwrites whatever is planned for its time: those minutes go to the quest,
     // nothing gets pushed later, and the block carries on right after
     var qEnd = now + L, hit = [];
@@ -5786,6 +5831,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var bs = new Date(b.start).getTime(), be = new Date(b.end).getTime();
       if(be <= now || bs >= qEnd) return;
       hit.push(b);
+      carved.push(Object.assign({}, b, { start:new Date(Math.max(bs, now)).toISOString(), end:new Date(Math.min(be, qEnd)).toISOString() }));
       if(bs < now && be > qEnd){                                   // quest sits in the middle: split around it
         plan.push(Object.assign({}, b, { start:new Date(qEnd).toISOString(), end:b.end }));
         b.end = new Date(now).toISOString();
@@ -5802,13 +5848,89 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     plan = plan.filter(function(b){ return new Date(b.end).getTime() - new Date(b.start).getTime() >= 60000; });
     plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
     saveJson('dtk_plan', plan);
+    if(qEnd <= Date.now()){                                      // it ran its course while the app was away
+      sessions.push({ type:questTypeFor(q), start:new Date(now).toISOString(), end:new Date(qEnd).toISOString(), label:q.label });
+      markQuestDone(q.id, qEnd);
+      saveSessions(sessions);
+      if(resume && LABELS[resume]){ active = { type:resume, start:new Date(qEnd).toISOString() }; saveActive(active); }
+      qUndo = null;
+      nudge = { kind:'done', quest:{ id:q.id, label:q.label, minutes:mins, resume:null, chore:false, resumed:active ? active.type : null }, at:Date.now() };
+      historyDirty = true;
+      syncPlan();
+      renderTimeButtons(); render(); renderPlan(); renderNudge();
+      renderQuestStrip(true);
+      return;
+    }
     syncPlan();
-    startQuest({ id:q.id, label:q.label, minutes:mins, chore:isChore });
-    if(active && active.quest && resume){ active.quest.resume = resume; saveActive(active); }
+    startQuest({ id:q.id, label:q.label, minutes:mins, chore:isChore, at:now });
+    if(active && active.quest){
+      if(resume) active.quest.resume = resume;
+      if(carved.length) active.quest.carved = carved;
+      saveActive(active);
+    }
     renderPlan();
     if(typeof renderDial === 'function') renderDial(true);
     renderQuestStrip(true);
     qUndoToast(note);
+  }
+  function pendingText(){
+    return 'starts in ' + Math.max(0, Math.ceil((pendingQuest.at + QUEST_GRACE_MS - Date.now()) / 1000)) + 's';
+  }
+  function setPendingQuest(p){
+    pendingQuest = p;
+    saveJson('dtk_pending_quest', p);
+    renderQuestStrip(true);
+  }
+  function dropPendingQuest(){
+    if(!pendingQuest) return false;
+    setPendingQuest(null);
+    var t = document.getElementById('qUndoToast'); if(t) t.style.display = 'none';
+    return true;
+  }
+  function pendingToast(label){
+    var t = document.getElementById('qUndoToast');
+    if(!t) return;
+    document.getElementById('qUndoMsg').textContent = label + ' counts after 1 minute. Tap it again to cancel.';
+    document.getElementById('qUndoBtn').textContent = 'Cancel';
+    t.style.display = 'flex';
+    clearTimeout(qUndoTimer);
+    qUndoTimer = setTimeout(function(){ t.style.display = 'none'; }, 8000);
+  }
+  function commitPendingQuest(){
+    if(!pendingQuest || !pendingReady || Date.now() - pendingQuest.at < QUEST_GRACE_MS) return;
+    var p = pendingQuest;
+    pendingQuest = null; saveJson('dtk_pending_quest', null);    // first: starting it syncs the plan
+    startQuestPill(p.id, p.at);
+    renderQuestStrip(true);
+  }
+  function tickPendingQuest(){
+    if(!pendingQuest) return;
+    if(Date.now() - pendingQuest.at >= QUEST_GRACE_MS){ commitPendingQuest(); return; }
+    var el = document.querySelector('#qpStrip .qp.wait span');   // only the number changes, so a press isn't interrupted
+    if(el) el.textContent = pendingText();
+  }
+  // a quest stopped early returns the rest of the planned time it took
+  function giveBackPlan(cut, from){
+    if(!cut || !cut.length) return;
+    var added = [];
+    cut.forEach(function(c){
+      var bs = Math.max(new Date(c.start).getTime(), from), be = new Date(c.end).getTime();
+      if(be - bs < 1000) return;
+      if(plan.some(function(b){ return new Date(b.start).getTime() < be && new Date(b.end).getTime() > bs; })) return;   // replanned since
+      var piece = Object.assign({}, c, { start:new Date(bs).toISOString(), end:new Date(be).toISOString() });
+      plan.push(piece); added.push(piece);
+    });
+    if(!added.length) return;
+    plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
+    for(var i = plan.length - 1; i > 0; i--){
+      var a = plan[i - 1], b = plan[i];
+      if((added.indexOf(a) >= 0 || added.indexOf(b) >= 0) && a.kind === b.kind && a.type === b.type && a.label === b.label &&
+         Math.abs(new Date(a.end) - new Date(b.start)) < 1000){
+        a.end = b.end; plan.splice(i, 1);
+        if(added.indexOf(a) < 0) added.push(a);
+      }
+    }
+    saveJson('dtk_plan', plan);
   }
   var qUndo = null;
   // put everything back the way it was before the pill was tapped
@@ -5829,6 +5951,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function qUndoToast(note){
     var t = document.getElementById('qUndoToast');
     if(!t){ if(note) clToast(note); return; }
+    document.getElementById('qUndoBtn').textContent = 'Undo';
     document.getElementById('qUndoMsg').textContent = note || 'Started ' + (active && active.quest ? active.quest.label : 'side quest');
     t.style.display = 'flex';
     clearTimeout(qUndoTimer);
@@ -5836,11 +5959,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   (function(){
     var b = document.getElementById('qUndoBtn');
-    if(b) b.addEventListener('click', qUndoStart);
+    if(b) b.addEventListener('click', function(){ if(!dropPendingQuest()) qUndoStart(); });
   })();
   // "undo last" while a pill is running undoes the whole tap (plan included), not just the timer
   var qUndoLastBase = undoLast;
-  undoLast = function(){ if(qUndoStart()) return; return qUndoLastBase.apply(this, arguments); };
+  undoLast = function(){ if(dropPendingQuest() || qUndoStart()) return; return qUndoLastBase.apply(this, arguments); };
   // ---- always-visible side quest strip on the Day dial page ----
   var qpSig = '';
   var qpReady = true;
@@ -5851,7 +5974,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var free = !active && !planInProgress(now) && !planBreakNow(now);
     var runId = active && active.quest && !active.quest.chore ? active.quest.id : '';
     var left = runId ? Math.max(0, active.quest.limitMs - (now - new Date(active.start).getTime())) : 0;
-    var sig = (free ? 'f' : 'b') + '|' + runId + '|' + Math.ceil(left / 60000) + '|' + JSON.stringify(quests.map(function(q){ return [q.id, q.label, q.minutes, q.cat]; }));
+    var waitId = pendingQuest ? pendingQuest.id : '';
+    var sig = (free ? 'f' : 'b') + '|' + runId + '|' + waitId + '|' + Math.ceil(left / 60000) + '|' + JSON.stringify(quests.map(function(q){ return [q.id, q.label, q.minutes, q.cat]; }));
     if(!force && sig === qpSig) return;
     qpSig = sig;
     var freeFor = nextPlanWorkStart(now) - now;
@@ -5860,10 +5984,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       '<div class="nudge-sub">' + (runId ? 'Tap it again to stop early.' : 'Tap one to start now. The timer stops it for you.') + '</div>' +
       '<div class="qp-scroll" role="list">' +
         quests.map(function(q){
-          var on = q.id === runId;
+          var on = q.id === runId, wait = q.id === waitId;
           var long = !on && free && q.minutes * MIN_MS > freeFor;
-          return '<button type="button" role="listitem" class="qp' + (on ? ' on' : '') + (long ? ' long' : '') + '" data-act="questPill" data-qid="' + escapeHtml(q.id) + '" aria-label="' + (on ? 'Stop ' + escapeHtml(q.label) : 'Start ' + escapeHtml(q.label) + ', ' + q.minutes + ' minutes') + '">' +
-            '<i aria-hidden="true"' + (!on && q.cat && q.cat !== 'sidequest' && COLORS[q.cat] ? ' style="background:' + COLORS[q.cat] + ' !important"' : '') + '></i>' + escapeHtml(q.label) + '<span>' + (on ? Math.ceil(left / 60000) + 'm left' : q.minutes + 'm') + '</span></button>';
+          return '<button type="button" role="listitem" class="qp' + (on ? ' on' : '') + (long ? ' long' : '') + (wait ? ' wait' : '') + '" data-act="questPill" data-qid="' + escapeHtml(q.id) + '" aria-label="' + (wait ? 'Cancel ' + escapeHtml(q.label) : on ? 'Stop ' + escapeHtml(q.label) : 'Start ' + escapeHtml(q.label) + ', ' + q.minutes + ' minutes') + '">' +
+            '<i aria-hidden="true"' + (!on && q.cat && q.cat !== 'sidequest' && COLORS[q.cat] ? ' style="background:' + COLORS[q.cat] + ' !important"' : '') + '></i>' + escapeHtml(q.label) + '<span>' + (wait ? pendingText() : on ? Math.ceil(left / 60000) + 'm left' : q.minutes + 'm') + '</span></button>';
         }).join('') +
         '<button type="button" class="qp add" data-act="' + (quests.length ? 'questEdit' : 'questAdd') + '" aria-label="Edit or add side quests">+ Side quest</button>' +
       '</div>';
@@ -5902,10 +6026,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           openQuestEdit(i);
           return;
         }
-      }, 500);
+      }, 400);
     });
-    strip.addEventListener('pointermove', function(e){ if(timer && Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 10) cancel(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(n){ strip.addEventListener(n, cancel); });
+    strip.addEventListener('pointermove', function(e){ if(timer && Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 14) cancel(); });
+    ['pointerup', 'pointercancel'].forEach(function(n){ window.addEventListener(n, cancel, true); });
+    strip.addEventListener('pointerleave', cancel);
     strip.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   })();
   var chSig = '';
@@ -6788,7 +6913,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 1:06 PM';
+  var APP_VERSION = 'Dec 23, 1:19 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7754,9 +7879,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   renderMoneyButtons();
 
   setInterval(function(){
+    tickPendingQuest();
     tick();
     if(mode === 'time') render();
   }, 1000);
+  pendingReady = true;
   syncPlan();
   checkNudges();
   renderPlan();

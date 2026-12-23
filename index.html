@@ -6977,7 +6977,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 4:41 PM';
+  var APP_VERSION = 'Dec 23, 5:36 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7182,7 +7182,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function t4Cfg(){
     if(t4CfgCache) return t4CfgCache;
     var c = null; try{ c = JSON.parse(localStorage.getItem(T4_AL_KEY) || 'null'); }catch(e){}
-    if(!c || !Array.isArray(c.def)) c = { on:true, def:['s0'], sound:'chime' };
+    if(!c || !Array.isArray(c.def)) c = { on:true, def:['s0','e0'], sound:'chime' };
+    if(!c.startEnd){                                   // start and end are on until you switch one off in Settings
+      ['s0','e0'].forEach(function(k){ if(c.def.indexOf(k) < 0) c.def.push(k); });
+      c.startEnd = true;
+    }
     if(c.on === undefined) c.on = true;
     if(!c.sound) c.sound = 'chime';
     return (t4CfgCache = c);
@@ -7710,9 +7714,22 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var s = r[0], e = r[1];
     if(e - s > 16 * 3600000){ err.textContent = 'That’s longer than 16 hours. Check the times.'; return; }
     if(!add && beGone(d)) return;
-    var sn = undoSnap(), moved = 0, msg = '', logIt = (add && e <= now) || (!add && d.kind !== 'plan' && s < now);
+    // still going after the change: it stays ONE block, just longer or shorter (not a done piece plus a planned piece)
+    var going = !add && s < now && e > now + 60000;
+    var sn = undoSnap(), moved = 0, msg = '', logIt = (add && e <= now) || (!add && d.kind !== 'plan' && s < now && !going);
     function clash(list){ return list.filter(function(x){ return !beIsMine(d, x) && msOf(x.end) - msOf(x.start) >= MIN_MS && msOf(x.start) < e && msOf(x.end) > s; })[0]; }   // under a minute isn't shown, so it mustn't block
     var name = beEl('deName').value.trim() || (type === 'break' ? 'Walk break' : (LABELS[type] || type));
+    var eat = [];                                                       // logged pieces of the same thing it now stretches over
+    if(going && type !== 'break'){
+      var os = msOf(d.src.start), oe = d.end || msOf(d.src.end), hit = null;
+      sessions.forEach(function(x){
+        var a = msOf(x.start), z = msOf(x.end);
+        if(beIsMine(d, x) || z - a < MIN_MS || a >= now || z <= s) return;
+        if(x.type === d.src.type && (x.label || '') === (d.src.label || '') && a >= s - MIN_MS && !x.note && !(x.subs && x.subs.length)) eat.push(x);
+        else if(!(a < oe && z > os)) hit = hit || x;                    // only time it didn't already cover can clash
+      });
+      if(hit){ err.textContent = 'You already logged ' + bName(hit) + ' ' + t4Range(msOf(hit.start), msOf(hit.end)) + '. Pick another time, or edit that one.'; return; }
+    }
     if(logIt){
       var list = type === 'break' ? breaksLog : sessions, c = clash(list);
       if(c){ err.textContent = 'You already logged ' + bName(type === 'break' ? { kind:'break' } : c) + ' ' + t4Range(msOf(c.start), msOf(c.end)) + '. Pick another time, or edit that one.'; return; }
@@ -7724,10 +7741,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       } else {
         if(d.src) sessions.splice(d.idx, 1);
         sessions.push(beExtra(row)); sessions.sort(byStart); saveSessions(sessions);
-      }
-      if(e > now + 60000){                                             // still going: log up to now, plan the rest
-        plan = plan.filter(function(x){ return !(x.kind === 'work' && x.type === type && msOf(x.start) < e && msOf(x.end) > now); });
-        moved = planInsert([type === 'break' ? { kind:'break', start:iso(now), end:iso(e) } : beExtra({ kind:'work', type:type, start:iso(now), end:iso(e) })], null, true);
       }
       msg = add ? 'Logged ' + name : '';
     } else {
@@ -7741,7 +7754,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         beExtra(nb); if(d.src.rep) nb.rep = d.src.rep;
         var al = d.alerts === undefined ? d.src.alerts : d.alerts; if(Array.isArray(al)) nb.alerts = al;
         beDropJoined(d);
-        if(d.kind === 'session'){ sessions.splice(d.idx, 1); saveSessions(sessions); }
+        eat.forEach(function(x){ var i = sessions.indexOf(x); if(i >= 0) sessions.splice(i, 1); });
+        if(eat.length) saveSessions(sessions);
+        if(d.kind === 'session'){ sessions.splice(sessions.indexOf(d.src), 1); saveSessions(sessions); }
         if(d.kind === 'brk'){ breaksLog.splice(d.idx, 1); saveJson('dtk_breaks', breaksLog); }
         blocks = [nb];
       }

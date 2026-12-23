@@ -808,6 +808,8 @@
   /* timeline / dial look */
   #timeSection[data-look="timeline"] #dialCard{ display:none !important; }
   #timeSection[data-look="dial"] #dialListCard{ display:none !important; }
+  /* the Dial tab is just the clock: no all-day items or side quests above it */
+  #timeSection[data-look="dial"] #adRow, #timeSection[data-look="dial"] .t3-quick{ display:none !important; }
   #dialListCard{ background:transparent; border:0; padding:0; margin-top:4px; }
   .dl-rows.t3{ margin-top:4px; }
   .t3-blk, .t3-gap, .t3-free{ display:grid !important; grid-template-columns:44px 40px minmax(0,1fr) auto; column-gap:12px; align-items:start; width:100%; padding:0 !important; margin:0 0 6px !important; border:0 !important; border-radius:0 !important; background:transparent !important; min-height:0 !important; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
@@ -6977,7 +6979,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 5:36 PM';
+  var APP_VERSION = 'Dec 23, 5:45 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

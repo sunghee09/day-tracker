@@ -1130,10 +1130,6 @@
   body.t-calm #settingsBtn, body.t-calm #t3Fab{ display:none !important; }
   body.t-calm .menu-trigger{ background:transparent; box-shadow:none; }
 
-  /* views as quiet text tabs */
-  body.t-calm #timeSection .view-tabs{ display:flex !important; gap:24px; padding:0; margin-bottom:12px; background:transparent; border:0; border-bottom:1px solid #E6DFD2; border-radius:0; }
-  body.t-calm #timeSection .view-tabs .tab{ flex:none; min-height:44px !important; padding:0 !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; color:#6F685D !important; font-weight:500; }
-  body.t-calm #timeSection .view-tabs .tab[data-active="true"]{ color:#2E2A24 !important; font-weight:700; box-shadow:inset 0 -2px 0 #2E2A24 !important; }
   body.t-calm .ds-d b{ border-radius:50%; }
   body.t-calm .ds-d.today.sel b{ background:#2E2A24; }
 
@@ -6721,7 +6717,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 12:35 PM';
+  var APP_VERSION = 'Dec 23, 12:37 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

@@ -797,7 +797,7 @@
   .t3-quick .qp.wait, body.t-warm .t3-quick .qp.wait{ border:2px dashed #4CC38A !important; }
   #qeOverlay{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #qeOverlay input{ -webkit-user-select:text; user-select:text; }
-  #qeOverlay .modal-box{ max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); overflow-y:auto; }
+  #qeOverlay .modal-box, #adOverlay .modal-box{ max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); overflow-y:auto; }
   .t3-quick .qp.pin{ order:-1; }   /* pinned side quests lead the row, ahead of to-dos too */
   .qp .qp-pin{ flex:none; width:12px; height:12px; color:#4CC38A; }
   .qp.on .qp-pin{ color:currentColor; }
@@ -1517,9 +1517,11 @@
   <div class="modal-overlay" id="adOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="adTitle">
       <div class="modal-title" id="adTitle">Today</div>
-      <p class="cl-p">Tip: hold its circle on the Time page to start it right away.</p>
+      <p class="cl-p">Hold its circle to run a timer, or tap Mark as done to count the time below.</p>
       <input type="text" class="modal-input" id="adName" maxlength="40" placeholder="Like: Text mom, Cancel card" autocomplete="off">
-      <div class="ad-lbl">How long when you start it</div>
+      <div class="ad-lbl">Category</div>
+      <div class="ad-chips" id="adCats"></div>
+      <div class="ad-lbl">How long</div>
       <div class="ad-chips" id="adMins"></div>
       <div class="ad-lbl">Day</div>
       <div class="ad-chips" id="adDays"></div>
@@ -3765,6 +3767,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function questTypeFor(q){
     var type = questType();
     if(!type) return type;
+    var task = typeof allday !== 'undefined' && allday ? allday.filter(function(x){ return x.id === q.id; })[0] : null;
+    if(task) return adType(task);
     if(q.chore && timeCategories.some(function(c){ return c.id === 'chore'; })) return 'chore';
     var own = quests.filter(function(x){ return x.id === q.id; })[0];
     if(own && own.cat && timeCategories.some(function(c){ return c.id === own.cat; })) return own.cat;
@@ -6763,7 +6767,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var allday = (function(){ try{ var v = JSON.parse(localStorage.getItem('dtk_allday') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })();
   function saveAllday(){ saveJson('dtk_allday', allday); }
   var AD_COLORS = ['#E8794A', '#58B9E0', '#4CC38A', '#E85A8A', '#9B7BF0', '#E8C547', '#5B8DEF'];
-  var adLastDone = null, adEditId = null, adEditMins = 30, adEditDay = '', adDelSure = false;
+  var adLastDone = null, adEditId = null, adEditMins = 30, adEditDay = '', adEditCat = '', adDelSure = false;
   function adKey(ms){ var d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function adToday(){ return adKey(Date.now()); }
   function adColor(it){ var h = 0; for(var i = 0; i < it.id.length; i++) h = (h * 31 + it.id.charCodeAt(i)) >>> 0; return AD_COLORS[h % AD_COLORS.length]; }
@@ -6836,12 +6840,108 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(id === '+'){ adOpen(null); return; }
       if(active && active.quest && active.quest.id === id){ startQuestPill(id); renderAllday(true); return; }   // tap while running = finished
       var it = allday.filter(function(x){ return x.id === id; })[0];
-      if(it && it.done){ it.done = false; delete it.doneAt; saveAllday(); renderAllday(true); return; }       // tap a done one = not done
+      if(it && it.done){ adUntick(it); return; }                                                                // tap a done one = not done
       adOpen(id);
     });
   })();
+  // ---- category: where a task's time goes on the chart ----
+  function adCats(){ return timeCategories.filter(function(c){ return !c.hidden || c.id === 'sidequest' || c.id === 'chore'; }); }
+  function adType(it){
+    var ids = timeCategories.map(function(c){ return c.id; });
+    if(it && it.cat && ids.indexOf(it.cat) >= 0) return it.cat;
+    return ids.indexOf('chore') >= 0 ? 'chore' : questType();
+  }
+  function adRefresh(){
+    historyDirty = true;
+    renderTimeButtons(); render(); renderPlan(); renderDial(true);
+  }
+  // ticked off without running its timer: count its minutes, ending now. Like a side quest, it takes
+  // those minutes from whatever was there, and what was running carries on
+  function adCount(it){
+    var type = adType(it); if(!type) return 0;
+    syncPlan();
+    var today = startOfToday();
+    if(it.timed === adToday()) return 0;                                          // its timer already counted it
+    var end = active && active.quest ? msOf(active.start) : Math.floor(Date.now() / MIN_MS) * MIN_MS;   // never cuts into a countdown
+    var from = Math.max(today, end - it.minutes * MIN_MS);
+    if(end - from < MIN_MS) return 0;
+    var took = [];
+    delete it.timer;
+    if(active && !active.quest && msOf(active.start) < end){                     // bank the running timer, carry on from here
+      sessions.push({ type:active.type, start:active.start, end:iso(end), bank:it.id });
+      it.timer = { type:active.type, start:active.start, cut:iso(end) };
+      active = { type:active.type, start:iso(end) }; saveActive(active);
+    }
+    var next = [], going = null;
+    plan.forEach(function(b){                                                    // the rest of a planned block stays planned
+      var a = msOf(b.start), z = msOf(b.end);
+      if(z <= from || a >= end){ next.push(b); return; }
+      freeSegments(Math.max(a, from), Math.min(z, end)).forEach(function(g){
+        var row = b.kind === 'break' ? { brk:true } : { type:b.type, planned:true };
+        if(b.kind !== 'break' && b.label) row.label = b.label;
+        if(z > end) row.go = true;
+        row.start = iso(g[0]); row.end = iso(g[1]); took.push(row);
+      });
+      if(a < from) next.push(Object.assign({}, b, { end:iso(from) }));
+      if(z > end){ next.push(Object.assign({}, b, { start:iso(end) })); going = Object.assign({}, b); }
+    });
+    function carve(list, brk){
+      var keep = [];
+      list.forEach(function(x){
+        var a = msOf(x.start), z = msOf(x.end);
+        if(z <= from || a >= end){ keep.push(x); return; }
+        var cut = Object.assign({}, x, { start:iso(Math.max(a, from)), end:iso(Math.min(z, end)) });
+        if(brk) cut.brk = true;
+        if(msOf(cut.end) - msOf(cut.start) >= MIN_MS) took.push(cut);
+        if(from - a >= MIN_MS) keep.push(Object.assign({}, x, { end:iso(from) }));
+        if(z - end >= MIN_MS) keep.push(Object.assign({}, x, { start:iso(end) }));
+      });
+      return keep.sort(byStart);
+    }
+    sessions = carve(sessions); breaksLog = carve(breaksLog, true); plan = next.sort(byStart);
+    sessions.push({ type:type, start:iso(from), end:iso(end), label:it.label, ad:it.id }); sessions.sort(byStart);
+    it.logged = iso(from); it.upto = iso(end); it.took = took; it.going = going;
+    saveSessions(sessions); saveJson('dtk_breaks', breaksLog); saveJson('dtk_plan', plan);
+    syncPlan(); adRefresh();
+    return Math.round((end - from) / MIN_MS);
+  }
+  // un-ticked: take that time off again and put back what was there
+  function adUncount(it){
+    if(!it.logged) return;
+    var n = sessions.length;
+    sessions = sessions.filter(function(x){ return !(x.ad === it.id && x.start === it.logged); });   // one you edited since is left alone
+    if(sessions.length < n){
+      // the timer that was running is still the same one: give it back its real start
+      var back = it.timer && active && !active.quest && active.type === it.timer.type && active.start === it.timer.cut;
+      if(back){
+        active.start = it.timer.start; saveActive(active);
+        sessions = sessions.filter(function(x){ return x.bank !== it.id; });
+      }
+      var g = it.going, tail = g && msOf(g.end) > Date.now() ? plan.filter(function(b){ return b.start === it.upto && b.end === g.end && b.kind === g.kind && b.type === g.type; })[0] : null;
+      if(tail){                                     // that planned block is still going and untouched: one block again
+        plan[plan.indexOf(tail)] = g; plan.sort(byStart); saveJson('dtk_plan', plan);
+        var head = function(x){ return msOf(x.start) >= msOf(g.start) && msOf(x.end) <= msOf(it.upto); };
+        if(g.kind === 'break') breaksLog = breaksLog.filter(function(x){ return !head(x); });
+        else sessions = sessions.filter(function(x){ return !(x.planned && x.type === g.type && head(x)); });
+      }
+      (it.took || []).forEach(function(t){
+        if((back && t.bank === it.id) || (tail && t.go)) return;
+        var row = Object.assign({}, t); delete row.brk; delete row.go;
+        (t.brk ? breaksLog : sessions).push(row);
+      });
+      sessions.forEach(function(x){ if(x.bank === it.id) delete x.bank; });
+      sessions.sort(byStart); breaksLog.sort(byStart);
+      saveSessions(sessions); saveJson('dtk_breaks', breaksLog);
+    }
+    delete it.logged; delete it.upto; delete it.took; delete it.timer; delete it.going;
+    adRefresh();
+  }
+  function adUntick(it){ adUncount(it); it.done = false; delete it.doneAt; saveAllday(); renderAllday(true); }
   // ---- edit sheet ----
   function adRenderChips(){
+    document.getElementById('adCats').innerHTML = adCats().map(function(c){
+      return '<button type="button" class="installment-chip" data-ad-cat="' + escapeHtml(c.id) + '" data-selected="' + (c.id === adEditCat) + '">' + escapeHtml(c.label) + '</button>';
+    }).join('');
     document.getElementById('adMins').innerHTML = [10, 15, 30, 45, 60].map(function(m){
       return '<button type="button" class="installment-chip" data-ad-min="' + m + '" data-selected="' + (m === adEditMins) + '">' + m + ' min</button>';
     }).join('');
@@ -6857,7 +6957,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function adOpen(id){
     var it = id ? allday.filter(function(x){ return x.id === id; })[0] : null;
-    adEditId = it ? it.id : null; adEditMins = it ? it.minutes : 30; adEditDay = it ? it.day : adToday(); adDelSure = false;
+    adEditId = it ? it.id : null; adEditMins = it ? it.minutes : 30; adEditDay = it ? it.day : adToday(); adEditCat = adType(it); adDelSure = false;
     document.getElementById('adTitle').textContent = it ? 'Edit' : 'Add a to-do';
     document.getElementById('adName').value = it ? it.label : '';
     document.getElementById('adErr').textContent = '';
@@ -6871,6 +6971,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('adMins').addEventListener('click', function(e){
     var el = e.target; while(el && el !== this && !el.getAttribute('data-ad-min')) el = el.parentNode;
     if(!el || el === this) return; adEditMins = +el.getAttribute('data-ad-min'); adRenderChips();
+  });
+  document.getElementById('adCats').addEventListener('click', function(e){
+    var el = e.target.closest && e.target.closest('[data-ad-cat]'); if(!el) return;
+    adEditCat = el.getAttribute('data-ad-cat'); adRenderChips();
   });
   document.getElementById('adDays').addEventListener('click', function(e){
     var el = e.target; while(el && el !== this && !el.getAttribute('data-ad-day')) el = el.parentNode;
@@ -6889,15 +6993,21 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var name = document.getElementById('adName').value.trim();
     if(!name){ document.getElementById('adErr').textContent = 'Give it a name.'; return; }
     if(adEditId){
-      allday.forEach(function(x){ if(x.id === adEditId){ x.label = name; x.minutes = adEditMins; x.day = adEditDay; } });
+      allday.forEach(function(x){ if(x.id === adEditId){ x.label = name; x.minutes = adEditMins; x.day = adEditDay; x.cat = adEditCat; } });
     } else {
-      allday.push({ id:'ad_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label:name, minutes:adEditMins, day:adEditDay, done:false });
+      allday.push({ id:'ad_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label:name, minutes:adEditMins, day:adEditDay, cat:adEditCat, done:false });
     }
     saveAllday(); adClose(); renderAllday(true);
   });
   document.getElementById('adDone').addEventListener('click', function(){
-    allday.forEach(function(x){ if(x.id === adEditId){ x.done = true; x.doneAt = new Date().toISOString(); } });
+    var it = allday.filter(function(x){ return x.id === adEditId; })[0]; if(!it){ adClose(); return; }
+    var name = document.getElementById('adName').value.trim();                  // what's on the sheet counts, saved or not
+    if(name) it.label = name;
+    it.minutes = adEditMins; it.day = adEditDay; it.cat = adEditCat; it.done = true; it.doneAt = new Date().toISOString();
+    var mins = adCount(it);
     saveAllday(); adClose(); renderAllday(true);
+    var cat = timeCategories.filter(function(c){ return c.id === adType(it); })[0];
+    if(mins) undoBar('Counted ' + dialDur(mins * MIN_MS) + (cat ? ' as ' + cat.label : ''), null, function(){ adUntick(it); });
   });
   document.getElementById('adDelete').addEventListener('click', function(){
     if(!adDelSure){ adDelSure = true; this.textContent = 'Tap again to delete'; this.className = 'ad-del sure'; return; }
@@ -6909,7 +7019,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var adMarkBase = markQuestDone;
   markQuestDone = function(id, ms){
     var it = allday.filter(function(x){ return x.id === id; })[0];
-    if(it){ it.done = true; it.doneAt = new Date(ms || Date.now()).toISOString(); adLastDone = it; saveAllday(); renderAllday(true); return; }
+    if(it){ it.done = true; it.doneAt = new Date(ms || Date.now()).toISOString(); it.timed = adKey(ms || Date.now()); adLastDone = it; saveAllday(); renderAllday(true); return; }
     return adMarkBase.apply(this, arguments);
   };
   // keep done ones for a week, then tidy up
@@ -6979,7 +7089,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 5:45 PM';
+  var APP_VERSION = 'Dec 23, 5:58 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

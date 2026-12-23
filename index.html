@@ -1146,15 +1146,10 @@
   body.t-calm #adRow .ad-it.add{ display:none; }
   body.t-calm #timeSection #adRow:not(:has(.ad-it:not(.add))){ display:none; }
 
-  /* slim timeline */
-  body.t-calm #dialListCard .t4 .t4b, body.t-calm #dialListCard .t4 .t3-gap{ grid-template-columns:32px 40px minmax(0,1fr) 34px !important; }
-  body.t-calm #dialListCard .t4 .t3-free{ grid-template-columns:32px 40px minmax(0,1fr) auto !important; }
-  body.t-calm .t4-sp{ grid-template-columns:32px 40px minmax(0,1fr) 34px; }
-  body.t-calm #dialListCard .t4 .t4b{ padding:5px 0 !important; }
+  /* timeline colours */
   body.t-calm #dialListCard .t4 .t4b.now{ margin:4px -8px !important; padding:8px !important; background:#fff !important; border-radius:20px !important; box-shadow:0 4px 16px rgba(80,60,20,.08); }
-  body.t-calm .t4-tile{ width:40px; border-radius:20px; align-items:center; box-shadow:none !important; }
+  body.t-calm .t4-tile{ box-shadow:none !important; }
   body.t-calm .t4b.planned .t4-tile{ outline-width:1.5px; outline-offset:-1.5px; }
-  body.t-calm .t4b .t4-tile .t4-ic{ width:19px; height:19px; margin-top:0; }
   body.t-calm .t4b.logged .t4-ic, body.t-calm .t4b.planned .t4-ic{ filter:brightness(.72); }
   body.t-calm .t4b.now .t4-nowin{ visibility:hidden; }   /* still marks "now" for the jump button */
   body.t-calm .t4b.nolab .t4-t{ visibility:visible; }
@@ -1163,8 +1158,6 @@
   body.t-calm .t4-t, body.t-calm .t4-when, body.t-calm .t4b.logged .t4-sub{ color:#6F685D; }
   body.t-calm .t4-when{ font-size:13px; }
   body.t-calm .t4-sub, body.t-calm .t4b.now .t4-t{ color:#A8501F; }
-  body.t-calm .t4-done{ background:transparent !important; }
-  body.t-calm .t4-done svg{ stroke:var(--c); filter:brightness(.75); }
   body.t-calm .t4-bell{ background:transparent; color:#B3AA9B; }
   body.t-calm .t4-bell.on{ background:transparent; color:#6F685D; }
   body.t-calm #dialListCard .t4 .t3-gtx, body.t-calm #dialListCard .t4 .t3-ftx{ color:#6F685D !important; }
@@ -5310,7 +5303,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     function nowLine(){ return '<div class="t3-now" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t3-t">' + escapeHtml(hm(now)) + '</span><span class="t3-ln"></span></div>'; }
     // empty time is drawn to scale, like the blocks: back to back almost touches, 30 min ≈ 57px, 1 hr ≈ 114px,
     // then it grows slower so a long afternoon doesn't fill the whole screen
-    function gapPx(ms){ var m = ms / 60000; return Math.round(m <= 60 ? m * 1.05 : Math.min(150, 63 + (m - 60) * 0.4)); }
+    function gapPx(ms){ var m = ms / 60000; return Math.round(m <= 60 ? m * 1.9 : Math.min(236, 114 + (m - 60) * 0.8)); }
     function spacer(a, b){ return '<div class="t4-sp" data-s="' + a + '" data-e="' + b + '" style="height:' + gapPx(b - a) + 'px" aria-hidden="true"><span></span><span class="t4-spr"></span></div>'; }
     function freeRow(gs, ge, open){
       var from = Math.max(gs, now > gs && now < ge ? now : gs);
@@ -5360,7 +5353,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(srcB && srcB.subs && srcB.subs.length) sub = (sub ? sub + ' · ' : '') + srcB.subs.filter(function(x){ return x.done; }).length + '/' + srcB.subs.length + ' steps';
           if(srcB && srcB.note) sub = (sub ? sub + ' · ' : '') + String(srcB.note).split('\n')[0].slice(0, 40);
           var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
-          var h = Math.round(Math.max(40, Math.min(170, dur / 60000 * 1.05)));   // 1 hr ≈ 63px
+          var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
           var iconCol = isNow ? '#FFFFFF' : col;   // stays readable until the fill reaches it
           var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
@@ -5374,7 +5367,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
           var tileBg = planned ? t4Tint(col, .1) : isNow ? (r.split ? t4Tint(col, .55) : col) : t4Tint(col, .24);
-          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 110 ? ' tall' : h < 50 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
@@ -6720,7 +6713,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 11:00 AM';
+  var APP_VERSION = 'Dec 23, 11:01 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7531,10 +7524,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function t4TimeAt(map, y){
     for(var i = 0; i < map.length; i++){
       var m = map[i];
-      if(y < m[0]) return i ? m[2] : m[2] - (m[0] - y) / 1.05 * MIN_MS;
+      if(y < m[0]) return i ? m[2] : m[2] - (m[0] - y) / 1.9 * MIN_MS;
       if(y <= m[1]) return m[2] + (y - m[0]) / Math.max(1, m[1] - m[0]) * (m[3] - m[2]);
     }
-    var l = map[map.length - 1]; return l[3] + (y - l[1]) / 1.05 * MIN_MS;
+    var l = map[map.length - 1]; return l[3] + (y - l[1]) / 1.9 * MIN_MS;
   }
   function t4DragStart(d){
     var b = plan[+d.el.getAttribute('data-drag')]; if(!b || msOf(b.start) <= Date.now()){ t4Drag = null; return; }

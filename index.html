@@ -3115,6 +3115,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return out;
   }
   var repeats = sanitizeRepeats(loadJson('dtk_plan_repeats', []));
+  // added once: the midday routine, Monday to Saturday (Stop repeating works as usual)
+  if(!loadJson('dtk_seed_midday', false)){
+    var seedCat = timeCategories.filter(function(c){ return c.id === 'productive' || /^product/i.test(c.label); })[0];
+    if(seedCat){
+      [['lunch', seedCat.id, '11:00', '11:45', 'Lunch'], ['walk', 'break', '11:45', '12:00', 'Walk'],
+       ['rest', seedCat.id, '12:00', '12:15', 'Rest'], ['shower', seedCat.id, '12:15', '12:35', 'Cold Shower']].forEach(function(x){
+        repeats.push({ id:'r_seed_' + x[0], type:x[1], from:x[2], to:x[3], breaks:false, days:[1,2,3,4,5,6], done:[], since:'2026-12-24', label:x[4], alerts:null });
+      });
+      saveJson('dtk_plan_repeats', repeats);
+      saveJson('dtk_seed_midday', true);
+    }
+  }
   var planRepeatMode = 'never';                    // never | daily | weekdays | custom
   var planRepeatDays = [];
   var quests = loadJson('dtk_quests', null);
@@ -3242,7 +3254,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     t0 = t0.getTime();
     var touched = false, added = false;
     repeats.forEach(function(r){
-      if(!timeCategories.some(function(c){ return c.id === r.type; })) return;   // category was deleted
+      if(r.type !== 'break' && !timeCategories.some(function(c){ return c.id === r.type; })) return;   // category was deleted
       var offs = [], horizon = Math.max(7, typeof dayView === 'number' ? Math.round((dayView - t0) / DAY_MS) + 1 : 0);
       for(var o = -1; o <= Math.min(horizon, 45); o++) offs.push(o);
       offs.forEach(function(off){
@@ -3259,7 +3271,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           return new Date(b.start).getTime() < en && new Date(b.end).getTime() > st;
         });
         if(clash) return;
-        buildPlanBlocks(r.type, st, en, r.breaks).forEach(function(b){
+        (r.type === 'break' ? [{ kind:'break', start:new Date(st).toISOString(), end:new Date(en).toISOString() }] : buildPlanBlocks(r.type, st, en, r.breaks)).forEach(function(b){
           b.rep = r.id;
           if(b.kind === 'work' && r.label) b.label = r.label;
           if(r.alerts) b.alerts = r.alerts.slice();
@@ -3435,7 +3447,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       repeats.map(function(r){
         var dot = COLORS[r.type] || 'var(--text-dim)';
         return '<div class="repeat-row"><span class="dot" style="background:' + dot + ';"></span>' +
-          '<span class="repeat-info"><b>' + escapeHtml(LABELS[r.type] || r.type) + '</b> ' +
+          '<span class="repeat-info"><b>' + escapeHtml(r.label || LABELS[r.type] || r.type) + '</b> ' +
           fmtTod(timeOnDay(now, r.from)) + '–' + fmtTod(timeOnDay(now, r.to)) +
           '<span class="repeat-sub">' + escapeHtml(repeatPhrase(r.days)) + '</span></span>' +
           '<button type="button" class="undo repeat-stop" data-repeat-stop="' + escapeHtml(r.id) + '">Stop</button></div>';
@@ -6709,7 +6721,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 11:37 AM';
+  var APP_VERSION = 'Dec 23, 12:35 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

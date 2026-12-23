@@ -1138,9 +1138,6 @@
   .calm-stop{ display:none; }
   body.t-calm .status-row.t3-run .calm-stop{ display:block; min-height:40px; padding:0 16px; margin-left:auto; margin-right:8px; border:0; border-radius:20px; background:#fff; color:#2E2A24; font:inherit; font-size:14px; font-weight:700; }
 
-  /* today's items stay; the Add tile lives in the + sheet */
-  body.t-calm #adRow .ad-it.add{ display:none; }
-  body.t-calm #timeSection #adRow:not(:has(.ad-it:not(.add))){ display:none; }
 
   body.t-calm #dialListCard .t4 .t4b.now{ margin:4px -8px !important; padding:8px !important; background:#fff !important; border-radius:20px !important; box-shadow:0 4px 16px rgba(80,60,20,.08); }
   body.t-calm .t4b.now .t4-nowin{ visibility:hidden; }   /* still marks "now" for the jump button */
@@ -6733,7 +6730,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 12:45 PM';
+  var APP_VERSION = 'Dec 23, 12:49 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

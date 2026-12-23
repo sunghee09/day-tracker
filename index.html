@@ -810,6 +810,40 @@
   #timeSection[data-look="dial"] #dialListCard{ display:none !important; }
   /* the Dial tab is just the clock: no all-day items or side quests above it */
   #timeSection[data-look="dial"] #adRow, #timeSection[data-look="dial"] .t3-quick{ display:none !important; }
+  /* ---- focus mode ---- */
+  .t4-focus{ display:inline-flex; align-items:center; gap:8px; align-self:flex-start; margin-top:8px; height:44px; padding:0 20px; border-radius:22px; background:#2E2A24; color:#fff; font-size:15px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .t4-focus svg{ width:18px; height:18px; flex:none; }
+  #fxScreen{ position:fixed; inset:0; z-index:1450; overflow-y:auto; flex-direction:column; align-items:center; box-sizing:border-box; background:#F4F1EA; color:#2E2A24; padding:max(env(safe-area-inset-top,0px),12px) 20px max(env(safe-area-inset-bottom,0px),10px); font-variant-numeric:tabular-nums; text-align:center; }
+  #fxScreen > *{ width:100%; max-width:420px; flex:none; box-sizing:border-box; }
+  #fxScreen button{ font-family:inherit; cursor:pointer; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; }
+  .fx-top{ display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:600; color:#6F685D; }
+  .fx-top button, .fx-top > span:last-child{ width:44px; height:44px; }
+  .fx-top button{ border-radius:22px; border:1px solid #E6DFD2; background:#fff; color:#2E2A24; display:flex; align-items:center; justify-content:center; padding:0; }
+  .fx-top svg{ width:22px; height:22px; }
+  #fxScreen .fx-ic{ width:60px; height:60px; border-radius:20px; display:flex; align-items:center; justify-content:center; margin-top:4px; }
+  .fx-ic svg{ width:30px; height:30px; }
+  .fx-name{ font-size:28px; font-weight:700; line-height:1.2; margin-top:8px; overflow-wrap:anywhere; }
+  .fx-when{ font-size:14px; color:#6F685D; margin-top:4px; }
+  #fxScreen .fx-ring{ position:relative; width:min(260px, 64vw); height:min(260px, 64vw); margin:18px 0; }
+  .fx-ring svg{ width:100%; height:100%; display:block; }
+  .fx-ring div{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+  #fxTime{ font-size:56px; font-weight:700; letter-spacing:-1.5px; line-height:1; }
+  #fxTime.long{ font-size:44px; }
+  #fxUnit{ font-size:15px; color:#6F685D; }
+  .fx-steps{ background:#fff; border-radius:20px; padding:2px 18px; text-align:left; }
+  .fx-steps:empty{ display:none; }
+  .fx-step{ display:flex; align-items:center; gap:14px; width:100%; min-height:48px; border:0; background:transparent; padding:0; text-align:left; font-size:16px; font-weight:600; color:#2E2A24; }
+  .fx-step + .fx-step{ border-top:1px solid #E6DFD2; }
+  .fx-step i{ flex:none; width:26px; height:26px; box-sizing:border-box; border-radius:13px; border:2px solid #CFC6B4; display:flex; align-items:center; justify-content:center; }
+  .fx-step i svg{ width:15px; height:15px; }
+  .fx-step.on span{ color:#A8A194; text-decoration:line-through; }
+  #fxScreen .fx-gap{ flex:1 0 12px; }
+  .fx-next{ font-size:14px; color:#6F685D; padding-bottom:12px; }
+  .fx-btns{ display:flex; gap:10px; }
+  .fx-btns button{ height:56px; border-radius:28px; font-size:17px; font-weight:700; }
+  #fxPlus{ flex:1; border:1px solid #E6DFD2; background:#fff; color:#2E2A24; }
+  #fxDone{ flex:2; border:0; background:#2E2A24; color:#fff; }
+  .fx-stop{ min-height:44px; border:0; background:transparent; color:#6F685D; font-size:14px; font-weight:600; }
   #dialListCard{ background:transparent; border:0; padding:0; margin-top:4px; }
   .dl-rows.t3{ margin-top:4px; }
   .t3-blk, .t3-gap, .t3-free{ display:grid !important; grid-template-columns:44px 40px minmax(0,1fr) auto; column-gap:12px; align-items:start; width:100%; padding:0 !important; margin:0 0 6px !important; border:0 !important; border-radius:0 !important; background:transparent !important; min-height:0 !important; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
@@ -1663,6 +1697,21 @@
       <div class="modal-actions"><button type="button" class="modal-btn-secondary" id="uiCancel">Cancel</button><button type="button" class="modal-btn-primary" id="uiOk">OK</button></div>
       <button type="button" class="ui-extra" id="uiExtra"></button>
     </div>
+  </div>
+  <div id="fxScreen" role="dialog" aria-modal="true" aria-labelledby="fxName" style="display:none;">
+    <div class="fx-top"><button type="button" id="fxClose" aria-label="Close focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span>Focus</span><span aria-hidden="true"></span></div>
+    <span class="fx-ic" id="fxIc"></span>
+    <div class="fx-name" id="fxName"></div>
+    <div class="fx-when" id="fxWhen"></div>
+    <div class="fx-ring">
+      <svg viewBox="0 0 260 260" aria-hidden="true"><circle id="fxTrack" cx="130" cy="130" r="118" fill="none" stroke-width="16"/><circle id="fxArc" cx="130" cy="130" r="118" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="741.4" transform="rotate(-90 130 130)"/></svg>
+      <div><span id="fxTime" role="timer"></span><span id="fxUnit"></span></div>
+    </div>
+    <div class="fx-steps" id="fxSteps"></div>
+    <span class="fx-gap"></span>
+    <div class="fx-next" id="fxNext"></div>
+    <div class="fx-btns"><button type="button" id="fxPlus">+5 min</button><button type="button" id="fxDone">Done</button></div>
+    <button type="button" class="fx-stop" id="fxStopBtn">Stop focus</button>
   </div>
   <div class="q-undo" id="uBar" role="status" style="display:none;"><span id="uBarMsg"></span><button type="button" id="uBarBtn">Undo</button></div>
   <button type="button" class="t4-jump" id="t4Jump" style="display:none">Now</button>
@@ -5447,7 +5496,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
             '<span class="t4-info"><span class="t4-when">' + escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur)) + '</span>' +
-            '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + '</span>' +
+            '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') +
+              (isNow && isToday ? '<span class="t4-focus" role="button" tabindex="0" data-focus="1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>' + (fxGet() ? 'Focusing' : 'Focus') + '</span>' : '') + '</span>' +
             end +
             (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
             '</button>';
@@ -5493,6 +5543,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       }
       var gp = el.getAttribute && el.getAttribute('data-dl-gap');
       if(gp){ openBlock({ day:dayStart(+gp), from:Math.ceil(+gp / 300000) * 300000 }); return; }
+      if(el.getAttribute && el.getAttribute('data-focus')){ fxStart(); return; }
       var ri = el.getAttribute && el.getAttribute('data-dl-row');
       if(ri !== null && ri !== undefined && ri !== ''){ dialOpenEdit(dialRowRefs[+ri]); return; }
       el = el.parentNode;
@@ -7089,7 +7140,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 5:58 PM';
+  var APP_VERSION = 'Dec 24, 7:57 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7225,6 +7276,166 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     document.addEventListener('visibilitychange', function(){ if(document.hidden) nativeSync(); });
     setTimeout(function(){ nativeTheme(); nativeSync(); }, 800);
   }
+  // ---------- Focus mode: what you're on right now, big. The iPhone app also shows it in the Dynamic Island ----------
+  var FX_KEY = 'dtk_focus';
+  function fxGet(){ try{ var f = JSON.parse(localStorage.getItem(FX_KEY) || 'null'); return f && f.id ? f : null; }catch(e){ return null; } }
+  function fxSet(f){ try{ if(f) localStorage.setItem(FX_KEY, JSON.stringify(f)); else localStorage.removeItem(FX_KEY); }catch(e){} }
+  // happening now: a side quest still in its first minute, a running timer, or else the planned block
+  function fxSubject(){
+    var q = pendingQuest && quests.filter(function(x){ return x.id === pendingQuest.id; })[0];
+    if(q) return { id:'act:' + iso(pendingQuest.at), kind:'wait', name:q.label, type:questTypeFor(q), s:pendingQuest.at, e:pendingQuest.at + q.minutes * MIN_MS };
+    if(active){
+      var s = msOf(active.start), a = active.quest;
+      return { id:'act:' + active.start, kind:a ? 'timer' : 'run', name:a ? a.label : dialLabel(active.type), type:active.type, s:s, e:a ? s + a.limitMs : 0 };
+    }
+    var b = currentPlanBlock(); if(!b) return null;
+    var brk = b.kind === 'break';
+    return { id:'plan:' + b.start + '|' + (brk ? 'brk' : b.type), kind:'plan', name:brk ? 'Walk break' : (b.label || dialLabel(b.type)), type:brk ? 'break' : b.type, s:msOf(b.start), e:msOf(b.end), block:b };
+  }
+  function fxNext(x){
+    if(!x.e) return '';
+    if(x.kind === 'timer' && active.quest.resume && LABELS[active.quest.resume]) return 'Then back to ' + LABELS[active.quest.resume];
+    var n = plan.filter(function(b){ return Math.abs(msOf(b.start) - x.e) < MIN_MS; })[0];
+    return n ? 'Next: ' + (n.kind === 'break' ? 'Walk break' : (n.label || dialLabel(n.type))) + ' at ' + fmtTod(msOf(n.start)) : '';
+  }
+  function fxLook(x){
+    var r = { type:x.type, label:x.name }, l = t4Look(r);
+    return { col:t4Color(r), ic:(l && l.ic) || DIAL_ICONS[x.type] || DIAL_ICONS.other };
+  }
+  function fxSymbol(x){                                                     // the iPhone's own icon names
+    if(x.type === 'break') return 'figure.walk';
+    if(/\b(lunch|dinner|breakfast|brunch|meal)\b/i.test(x.name)) return 'fork.knife';
+    if(/\b(rest|nap)\b/i.test(x.name)) return 'zzz';
+    if(/\b(shower|bath)\b/i.test(x.name)) return 'shower.fill';
+    return { work:'desktopcomputer', productive:'bolt.fill', sleep:'moon.fill', sidequest:'flag.fill', chore:'checkmark.circle.fill' }[x.type] || 'timer';
+  }
+  // what the Dynamic Island and Lock Screen show: any running timer, or the planned block you pressed Focus on
+  function liveState(){
+    var x = fxSubject(); if(!x || (x.kind === 'plan' && !fxGet())) return null;
+    return { title:x.name, sub:x.e ? t4Range(x.s, x.e) : 'Since ' + fmtTod(x.s), start:x.s, end:x.e || 0, color:fxLook(x).col, symbol:fxSymbol(x), next:fxNext(x) };
+  }
+  var liveSig = '';
+  function liveSync(){
+    if(!NATIVE) return;
+    var st = liveState(), sig = JSON.stringify(st);
+    if(sig === liveSig) return;
+    liveSig = sig;
+    nativeSend({ type:'live', state:st });
+  }
+  function fxClock(ms, up){
+    var t = Math.max(0, up ? Math.floor(ms / 1000) : Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, c = t % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(c).padStart(2, '0');
+  }
+  var fxSig = '';
+  function fxEl(id){ return document.getElementById(id); }
+  function fxPaint(x){
+    var now = Date.now(), look = fxLook(x), subs = (x.block && x.block.subs) || [], next = fxNext(x);
+    var sig = JSON.stringify([x.id, x.kind, x.name, x.s, x.e, look.col, subs, next]);
+    if(sig !== fxSig){
+      fxSig = sig;
+      fxEl('fxIc').style.background = look.col;
+      fxEl('fxIc').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + look.ic + '</svg>';
+      fxEl('fxName').textContent = x.name;
+      fxEl('fxWhen').textContent = x.e ? t4Range(x.s, x.e) : 'Since ' + fmtTod(x.s);
+      fxEl('fxTrack').style.stroke = t4Tint(look.col, .2);
+      fxEl('fxArc').style.stroke = look.col;
+      fxEl('fxSteps').innerHTML = subs.map(function(st, i){
+        return '<button type="button" class="fx-step' + (st.done ? ' on' : '') + '" data-fx-step="' + i + '" aria-pressed="' + !!st.done + '"><i' + (st.done ? ' style="background:' + look.col + ';border-color:' + look.col + '"' : '') + '>' +
+          (st.done ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>' : '') + '</i><span>' + escapeHtml(st.t) + '</span></button>';
+      }).join('');
+      fxEl('fxNext').textContent = next;
+      fxEl('fxUnit').textContent = x.e ? 'left' : 'so far';
+      fxEl('fxPlus').style.display = x.kind === 'plan' || x.kind === 'timer' ? '' : 'none';
+      fxEl('fxDone').textContent = x.kind === 'wait' ? 'Cancel' : 'Done';
+    }
+    var t = fxClock(x.e ? x.e - now : now - x.s, !x.e), pct = x.e ? Math.max(0, Math.min(1, (now - x.s) / (x.e - x.s))) : 0;
+    fxEl('fxTime').textContent = t;
+    fxEl('fxTime').className = t.length > 5 ? 'long' : '';
+    fxEl('fxArc').style.strokeDashoffset = 741.4 * (1 - pct);
+    fxEl('fxArc').style.opacity = pct < .004 ? 0 : 1;
+  }
+  function fxShow(){
+    var el = fxEl('fxScreen'), x = fxSubject(); if(!x) return;
+    if(el.style.display === 'none'){ el.style.display = 'flex'; fxSig = ''; }
+    fxPaint(x);
+  }
+  function fxHide(){ fxEl('fxScreen').style.display = 'none'; }
+  function fxStart(){
+    var x = fxSubject(); if(!x) return;
+    fxSet({ id:x.id, end:x.e, seen:Date.now(), screen:true });
+    fxShow(); renderDial(true); liveSync();
+  }
+  function fxStop(){ fxSet(null); fxHide(); renderDial(true); liveSync(); }
+  function fxTick(){
+    var f = fxGet();
+    if(!f){ fxHide(); liveSync(); return; }
+    var x = fxSubject(), now = Date.now();
+    // it follows on to whatever comes next, unless what you were focusing on ended a while ago
+    if(!x || (x.id !== f.id && now - (f.end || f.seen || 0) > 15 * MIN_MS)){ fxStop(); return; }
+    if(x.id !== f.id || x.e !== f.end || now - (f.seen || 0) > 30000){ f.id = x.id; f.end = x.e; f.seen = now; fxSet(f); }
+    if(f.screen && !document.hidden) fxShow();
+    liveSync();
+  }
+  function fxDone(){
+    var x = fxSubject(); if(!x){ fxStop(); return; }
+    if(x.kind === 'wait'){ dropPendingQuest(); fxTick(); return; }
+    if(x.kind === 'run'){ stopActiveAt(Date.now()); fxStop(); return; }
+    if(x.kind === 'timer'){                                  // finished early: the rest of the time is yours again, what was running carries on
+      var was = active;
+      startQuestPill(active.quest.id);
+      if(active === was) stopActiveAt(Date.now());
+      renderAllday(true); renderDial(true); fxTick(); return;
+    }
+    // a planned block: log it up to now and take the rest off the plan
+    var b = x.block, now = Date.now(), sn = undoSnap();
+    plan.splice(plan.indexOf(b), 1);
+    if(now - x.s >= MIN_MS){
+      if(b.kind === 'break') breaksLog.push({ start:b.start, end:iso(now) });
+      else freeSegments(x.s, now).forEach(function(g){
+        var row = { type:b.type, start:iso(g[0]), end:iso(g[1]), planned:true };
+        if(b.label) row.label = b.label;
+        if(b.note) row.note = b.note;
+        if(b.subs) row.subs = b.subs;
+        sessions.push(row);
+      });
+    }
+    saveSessions(sessions); saveJson('dtk_breaks', breaksLog); saveJson('dtk_plan', plan);
+    fxStop(); dialAfterEdit(); undoBar('Finished ' + x.name, sn);
+  }
+  function fxPlus(){                                         // five more minutes, taken from whatever is next
+    var x = fxSubject(); if(!x || !x.e) return;
+    var from = x.e, to = from + 5 * MIN_MS, sn = undoSnap(), carved = [];
+    plan.slice().forEach(function(b){
+      var s = msOf(b.start), e = msOf(b.end); if(b === x.block || e <= from || s >= to) return;
+      carved.push(Object.assign({}, b, { start:iso(Math.max(s, from)), end:iso(Math.min(e, to)) }));
+      if(e - to >= MIN_MS) b.start = iso(to); else plan.splice(plan.indexOf(b), 1);
+    });
+    if(x.kind === 'timer'){
+      active.quest.limitMs += 5 * MIN_MS;
+      if(carved.length) active.quest.carved = (active.quest.carved || []).concat(carved);
+      saveActive(active);
+    } else if(x.kind === 'plan') x.block.end = iso(to);
+    else return;
+    saveJson('dtk_plan', plan);
+    var f = fxGet(); if(f){ f.end = to; fxSet(f); }
+    dialAfterEdit();
+    if(x.kind === 'plan') undoBar('Added 5 min', sn);
+    fxTick();
+  }
+  fxEl('fxClose').addEventListener('click', function(){ var f = fxGet(); if(f){ f.screen = false; fxSet(f); } fxHide(); renderDial(true); });
+  fxEl('fxStopBtn').addEventListener('click', fxStop);
+  fxEl('fxDone').addEventListener('click', fxDone);
+  fxEl('fxPlus').addEventListener('click', fxPlus);
+  fxEl('fxSteps').addEventListener('click', function(e){
+    var el = e.target.closest && e.target.closest('[data-fx-step]'), x = fxSubject(); if(!el || !x || !x.block) return;
+    var st = x.block.subs[+el.getAttribute('data-fx-step')]; if(!st) return;
+    st.done = !st.done; saveJson('dtk_plan', plan); renderDial(true); fxPaint(x);
+  });
+  document.getElementById('dialListCard').addEventListener('keydown', function(e){
+    if((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-focus')){ e.preventDefault(); e.stopPropagation(); fxStart(); }
+  });
+  setTimeout(function(){ fxTick(); renderDial(true); setInterval(fxTick, 1000); }, 1200);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) liveSync(); else fxTick(); });
   // ---------- Export / Import (move data from the home-screen app into the iPhone app) ----------
   function dataExport(){
     var data = {};

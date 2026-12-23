@@ -1186,8 +1186,7 @@
   #calmSheet h2{ margin:0; font-family:'Iowan Old Style','Palatino','Georgia',serif; font-weight:400; font-size:24px; }
   #calmSheet .calm-x{ width:44px; height:44px; padding:0; border:0; background:transparent; color:#6F685D; font-size:24px; }
   body.t-warm #calmSheet #timeButtons .btn{ min-height:56px; border-radius:28px; background:#F4F1EA; box-shadow:none; }
-  #calmSheet .t3-quick{ flex-wrap:wrap; overflow:visible; gap:8px; margin:6px 0 14px; padding:0; }
-  body.t-warm #calmSheet .t3-quick .qp:not(.on){ min-height:44px; border-radius:22px; background:#fff !important; border:1px solid #E6DFD2 !important; }
+  #calmStart{ margin-bottom:14px; }
   #calmSheet .calm-list button{ display:block; width:100%; height:52px; padding:0; border:0; border-top:1px solid #E6DFD2; background:transparent; color:inherit; font:inherit; font-size:16px; font-weight:600; text-align:left; }
   #calmSheet .calm-list button[hidden]{ display:none; }
 </style>
@@ -6721,7 +6720,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 10:54 AM';
+  var APP_VERSION = 'Dec 23, 11:00 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7605,7 +7604,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     try{ localStorage.setItem('dtk_look', this.checked ? 'light' : 'dark'); }catch(e){}
     warmApply(); if(NATIVE) nativeTheme(); renderDial(true); if(mode === 'money') renderMoney();
   });
-  // ---------- calmer Time page: the start buttons and quick starts live behind one + ----------
+  // ---------- calmer Time page: the start buttons live behind one + ----------
   (function(){
     var sheet = document.createElement('div');
     sheet.id = 'calmSheet'; sheet.hidden = true;
@@ -7619,11 +7618,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     // move the existing controls in, so their taps, holds and running states keep working
     var slot = sheet.querySelector('#calmStart');
     slot.appendChild(timeButtonsEl);
-    slot.appendChild(document.querySelector('.t3-quick'));
 
     function open(){
       sheet.querySelector('[data-calm="undo"]').hidden = !(active || sessions.length);
-      renderTimeButtons(); renderQuestStrip(true);
+      renderTimeButtons();
       sheet.querySelector('#calmTitle').textContent = editingTime ? 'Edit categories' : 'Start now';
       sheet.hidden = false;
     }

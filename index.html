@@ -2009,6 +2009,19 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     timeCategories.push({ id:'sidequest', label:'Side quest', color:'#4CC38A', hidden:true });
     saveTimeCategories(timeCategories);
   }
+  // Workout: walk breaks add up under it. Added once, so deleting it later keeps it deleted.
+  function walkCat(){
+    return timeCategories.filter(function(c){ return c.id === 'workout' || /^work ?out$/i.test(c.label); })[0] || null;
+  }
+  try{
+    if(!localStorage.getItem('dtk_seed_workout')){
+      if(!walkCat()){
+        timeCategories.push({ id:'workout', label:'Workout', color:'#58B9E0' });   // the sky blue walks already had
+        saveTimeCategories(timeCategories);
+      }
+      localStorage.setItem('dtk_seed_workout', '1');
+    }
+  }catch(e){}
   var moneyBudget = loadMoneyBudget();
   var moneySort = (function(){ try{ var v = localStorage.getItem('dtk_money_sort'); return ['newest','oldest','high','low'].indexOf(v) >= 0 ? v : 'newest'; }catch(e){ return 'newest'; } })();
   var editingMoney = false;
@@ -2074,13 +2087,15 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     // a planned block that is running right now counts live, minus anything
     // already tracked by hand over the same minutes
-    var nowMs = Date.now();
+    var nowMs = Date.now(), walks = walkCat();
+    if(walks) (breaksLog || []).forEach(function(b){ totals[walks.id] += overlapMs(b.start, b.end, boundStart, boundEnd); });
     plan.forEach(function(b){
-      if(b.kind !== 'work' || totals[b.type] === undefined) return;
+      var type = b.kind === 'work' ? b.type : b.kind === 'break' && walks ? walks.id : null;
+      if(totals[type] === undefined) return;
       var ps = new Date(b.start).getTime(), pe = new Date(b.end).getTime();
       if(ps < nowMs && pe > nowMs){
         freeSegments(ps, nowMs).forEach(function(seg){
-          totals[b.type] += Math.max(0, Math.min(seg[1], boundEnd) - Math.max(seg[0], boundStart));
+          totals[type] += Math.max(0, Math.min(seg[1], boundEnd) - Math.max(seg[0], boundStart));
         });
       }
     });
@@ -2131,6 +2146,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     sessions.forEach(function(s){
       addChunk(s.type, new Date(s.start).getTime(), new Date(s.end).getTime());
     });
+    var walks = walkCat();
+    if(walks) (breaksLog || []).forEach(function(b){ addChunk(walks.id, new Date(b.start).getTime(), new Date(b.end).getTime()); });
     var todayKeyStr = dateKeyForTime(Date.now());
     return Object.keys(byDay)
       .filter(function(k){ return k !== todayKeyStr; })
@@ -2380,7 +2397,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var dayCountLabel = '<div class="month-sub">Daily average across ' + dayCount + (dayCount === 1 ? ' day' : ' days') + ' logged</div>';
 
     var tableHeaders = '<th>Date</th>' + timeCategories.map(function(c){
-      return '<th>' + (c.label.length > 5 ? c.label.slice(0,4) : c.label) + '</th>';
+      return '<th>' + (c.label.length > 7 ? c.label.slice(0,4) : c.label) + '</th>';
     }).join('');
     var body = monthRows.map(function(r){
       var cells = timeCategories.map(function(c){ return r[c.id] >= 60000 ? '<td>' + formatHM(r[c.id]) + '</td>' : '<td class="z">–</td>'; }).join('');
@@ -3149,7 +3166,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // a side quest that was just tapped and doesn't count yet
   var QUEST_GRACE_MS = 60 * 1000;
   var pendingQuest = loadJson('dtk_pending_quest', null), pendingReady = false;
-  // finished walk breaks from the plan, kept ~2 days so the day dial can draw them
+  // finished walk breaks from the plan, kept about a year: the dial draws them and History counts them as Workout
   var breaksLog = (function(){
     var a = loadJson('dtk_breaks', []);
     if(!Array.isArray(a)) return [];
@@ -3416,7 +3433,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     });
     if(changed){
       plan = keep;
-      var cutoff = startOfToday() - 30*24*3600*1000;
+      var cutoff = startOfToday() - 400*24*3600*1000;
       breaksLog = breaksLog.filter(function(x){ return new Date(x.end).getTime() > cutoff; });
       saveJson('dtk_breaks', breaksLog);
       saveJson('dtk_plan', plan);
@@ -5214,7 +5231,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
   }
   var DIAL_UNLOGGED_COLOR = '#3A3F4B';
-  function dialColor(type){ return type === 'break' ? DIAL_BREAK_COLOR : type === 'unlogged' ? DIAL_UNLOGGED_COLOR : (COLORS[type] || '#8B909C'); }
+  function dialColor(type){
+    if(type === 'break'){ var w = walkCat(); return w ? w.color : DIAL_BREAK_COLOR; }
+    return type === 'unlogged' ? DIAL_UNLOGGED_COLOR : (COLORS[type] || '#8B909C');
+  }
   function dialLabel(type){ return type === 'break' ? 'Walk break' : type === 'unlogged' ? 'Not logged' : (LABELS[type] || type); }
   // Everything on today's clock, as {type, s, e, state:'logged'|'now'|'planned'}
   function dialItems(now){
@@ -5320,6 +5340,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
     'break': '<circle cx="13" cy="4" r="1.8"/><path d="M11 21l2-6-2-2 1-5M8 11l3-3 3 1 3 3M15 15l2 6"/>',
     sidequest: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+    workout: '<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
     unlogged: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/>',
     other: '<circle cx="12" cy="12" r="6"/>'
   };
@@ -5384,12 +5405,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(next){ what = 'Next: ' + dialLabel(next.type); until = 'at ' + fmtTod(next.s); }
     }
     // legend: logged so far, and the day's total if more is planned
-    var logged = {}, planned = {}, order = [];
+    var logged = {}, planned = {}, order = [], walks = walkCat();
     items.forEach(function(it){
-      if(order.indexOf(it.type) < 0) order.push(it.type);
+      var k = it.type === 'break' && walks ? walks.id : it.type;          // walk breaks add up under Workout
+      if(order.indexOf(k) < 0) order.push(k);
       var ms = it.e - it.s;
-      if(it.state === 'planned') planned[it.type] = (planned[it.type] || 0) + ms;
-      else logged[it.type] = (logged[it.type] || 0) + ms;   // 'gap' (not logged) adds up the same way
+      if(it.state === 'planned') planned[k] = (planned[k] || 0) + ms;
+      else logged[k] = (logged[k] || 0) + ms;   // 'gap' (not logged) adds up the same way
     });
     var cats = timeCategories.map(function(c){ return c.id; }).filter(function(id){ return order.indexOf(id) >= 0; });
     if(order.indexOf('break') >= 0) cats.push('break');
@@ -7140,7 +7162,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 7:57 AM';
+  var APP_VERSION = 'Dec 24, 8:52 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7307,7 +7329,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(/\b(lunch|dinner|breakfast|brunch|meal)\b/i.test(x.name)) return 'fork.knife';
     if(/\b(rest|nap)\b/i.test(x.name)) return 'zzz';
     if(/\b(shower|bath)\b/i.test(x.name)) return 'shower.fill';
-    return { work:'desktopcomputer', productive:'bolt.fill', sleep:'moon.fill', sidequest:'flag.fill', chore:'checkmark.circle.fill' }[x.type] || 'timer';
+    return { work:'desktopcomputer', productive:'bolt.fill', sleep:'moon.fill', sidequest:'flag.fill', chore:'checkmark.circle.fill', workout:'figure.run' }[x.type] || 'timer';
   }
   // what the Dynamic Island and Lock Screen show: any running timer, or the planned block you pressed Focus on
   function liveState(){

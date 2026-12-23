@@ -958,28 +958,29 @@
   .t3-fab, .q-undo{ margin-bottom:calc(-1 * var(--phantom, 0px)); }
 
   /* ---------- Timeline v4: soft tiles sized by length, one calm rail ---------- */
+  /* finished blocks step back, so what's happening now and next stands out (pills and checks stay solid) */
+  #dialListCard .t4 .t4b.logged .t4-name, #dialListCard .t4 .t4b.logged .t4-when, #dialListCard .t4 .t4b.logged .t4-t, #dialListCard .t4 .t4b.logged .t4-sub{ color:#A8A194; }
+  #dialListCard .t4 .t4b.logged .t4-name{ text-decoration:line-through; text-decoration-thickness:1.5px; }
   .dl-rows.t4{ margin:6px 0 0; position:relative; }
   #dialListCard .t4 .t4b, #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ grid-template-columns:32px 54px minmax(0,1fr) 34px !important; column-gap:8px !important; margin:0 !important; padding:0 !important; background:transparent !important; border-radius:0 !important; align-items:stretch !important; position:relative; }
-  #dialListCard .t4 .t4b{ padding:2px 0 !important; border-radius:0 !important; }
+  #dialListCard .t4 .t4b{ padding:7px 0 !important; border-radius:0 !important; }
   #dialListCard .t4 .t4b.now{ background:transparent !important; padding:2px 0 !important; }
   .t4-t{ font-size:12px; letter-spacing:-.2px; font-weight:600; color:#A49C8E; font-variant-numeric:tabular-nums; text-align:right; padding-top:9px; }
   .t4b.now .t4-t{ color:#E07A3F; }
   .t4-rail{ position:relative; display:flex; justify-content:center; }
-  #dialListCard .t4 .t4b .t4-rail::before, #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ content:""; position:absolute; left:50%; top:-2px; bottom:-2px; width:3px; margin-left:-1.5px; background:#E6DDCD; border-radius:2px; z-index:0; }
+  #dialListCard .t4 .t4b .t4-rail::before, #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ content:""; position:absolute; left:50%; top:-7px; bottom:-7px; width:3px; margin-left:-1.5px; background:#D9CFBD; z-index:0; }
   #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ top:0; bottom:0; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
   #dialListCard .t4 .t3-dots{ display:none; }
   #dialListCard .t4 .t3-rail{ position:relative; }
-  .t4-tile{ position:relative; z-index:1; width:54px; border-radius:18px; overflow:hidden; display:flex; justify-content:center; align-items:flex-start; flex:none; transition:transform .15s ease; }
+  .t4-tile{ position:relative; z-index:1; width:54px; border-radius:18px; overflow:hidden; display:flex; justify-content:center; align-items:center; flex:none; transition:transform .15s ease; }
   .t4b.planned .t4-tile{ outline:2px dashed var(--c); outline-offset:-2px; }
-  .t4-ic{ position:relative; z-index:2; width:24px; height:24px; margin-top:15px; }
-  .t4b .t4-tile[style*="height:56px"] .t4-ic{ margin-top:16px; }
+  .t4-ic{ position:relative; z-index:2; width:24px; height:24px; }
   .t4-fill{ position:absolute; left:0; right:0; top:0; z-index:1; border-radius:0 0 6px 6px; }
   .t4b:active .t4-tile{ transform:scale(.96); }
   .t4-info{ padding-left:6px !important; display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding:2px 0; }
   .t4-when{ font-size:13.5px; font-weight:500; color:#A49C8E; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .t4-name{ font-size:20px; font-weight:700; color:#2E2A24; letter-spacing:-.2px; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .t4b.planned .t4-name{ color:#5C554A; }
-  .t4b.tall .t4-info{ justify-content:flex-start; padding-top:8px; }
   .t4-sub{ font-size:13px; font-weight:700; color:#E07A3F; }
   .t4b.logged .t4-sub{ color:#A49C8E; font-weight:500; }
   .t4-end{ align-self:center; justify-self:end; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
@@ -5260,6 +5261,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return '<span class="dl-ic" style="background:' + dialColor(type) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="' + (type === 'unlogged' ? '#A9AEBB' : '#14121F') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       (DIAL_ICONS[type] || DIAL_ICONS.other) + '</svg></span>';
   }
+  // everyday things get their own colour and drawing, whatever category they're saved under
+  var T4_LOOKS = [
+    { re:/\b(lunch|dinner|breakfast|brunch|meal)\b/i, col:'#DC665C', ic:'<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M18 21V3c-2.5 1.5-3.5 4.5-3.5 9H18"/>' },
+    { re:/\b(rest|nap)\b/i, col:'#9B86E0', ic:'<rect x="2.5" y="7" width="16.5" height="10" rx="3"/><path d="M22 10.5v3M6.5 10.5v3"/>' },
+    { re:/\b(shower|bath)\b/i, col:'#3FB3A6', ic:'<path d="M5 21V6.5a3.5 3.5 0 0 1 7 0V8M8 12.5a4 4 0 0 1 8 0zM9 16v.01M12 16v.01M15 16v.01M10.5 19.5v.01M13.5 19.5v.01"/>' }
+  ];
+  function t4Look(r){ return r.type !== 'break' && r.label ? T4_LOOKS.filter(function(l){ return l.re.test(r.label); })[0] || null : null; }
+  function t4Color(r){ var l = t4Look(r); return l ? l.col : dialColor(r.type); }
   // Rows for the list: neighbouring pieces of the same thing are joined
   function dialRows(items, now){
     var rows = [];
@@ -5274,6 +5283,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           last.e = Math.max(last.e, it.e);
           return;
         }
+      }
+      // two logged pieces back to back (unless one has notes or steps of its own): one row, edited as one
+      if(last && last.type === it.type && Math.abs(last.e - it.s) < 60000 && last.state === 'logged' && it.state === 'logged' &&
+         (last.label || '') === (it.label || '') && String(last.ref).indexOf('session:') === 0 && String(it.ref).indexOf('session:') === 0 &&
+         !t4HasExtra(last.ref) && !t4HasExtra(it.ref)){
+        last.e = Math.max(last.e, it.e); last.ref += '+' + it.ref;
+        return;
       }
       rows.push({ type:it.type, s:it.s, e:it.e, state:it.state, ref:it.ref, label:it.label });
     });
@@ -5366,7 +5382,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         if(prevEnd !== null && now - prevEnd >= 60000){ tl += spacer(prevEnd, now); lastEl = { kind:'sp' }; prevEnd = now; }
         var m = lastEl && /<\/(button|div)>$/.exec(tl);
         if(m){
-          var top = lastEl.kind === 'blk' ? (2 + lastEl.h) + 'px' : '100%';
+          var top = lastEl.kind === 'blk' ? (7 + lastEl.h) + 'px' : '100%';
           tl = tl.slice(0, -m[0].length) + '<span class="t4-nowin" style="top:' + top + '" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' + m[0];
         } else tl += nowLine();
         nowDone = true;
@@ -5380,7 +5396,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           else tl += spacer(prevEnd, r.s);
         }
         dialRowRefs.push(r.ref);
-        var dur = r.e - r.s, col = dialColor(r.type), idx = dialRowRefs.length - 1;
+        var dur = r.e - r.s, col = t4Color(r), idx = dialRowRefs.length - 1;
         if(r.type === 'unlogged'){
           tl += '<button type="button" class="t3-gap" style="--gh:' + (prevEnd === null ? 46 : Math.max(24, gapPx(dur))) + 'px" data-dl-row="' + idx + '" data-gap-s="' + r.s + '" data-s="' + r.s + '" data-e="' + r.e + '" aria-label="' + escapeHtml(dialDur(dur) + ' not logged, ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', tap to fill in') + '">' +
             '<span class="t3-t"></span><span class="t3-rail"><span class="t3-dots"></span></span>' +
@@ -5391,14 +5407,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           var done = (r.split || now) - r.s, pct = isNow && r.split ? Math.min(1, Math.max(0, done / dur)) : 0;
           var sub = '';
           if(isNow) sub = r.split ? dialDur(Math.max(0, r.e - now)) + ' left' : 'Running ' + dialDur(done);
-          if(r.label && r.label !== dialLabel(r.type)) sub = (sub ? sub + ' · ' : '') + dialLabel(r.type);
           var srcB = t4Src(r.ref);
           if(srcB && srcB.subs && srcB.subs.length) sub = (sub ? sub + ' · ' : '') + srcB.subs.filter(function(x){ return x.done; }).length + '/' + srcB.subs.length + ' steps';
           if(srcB && srcB.note) sub = (sub ? sub + ' · ' : '') + String(srcB.note).split('\n')[0].slice(0, 40);
           var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
           var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
-          var iconCol = planned || (isNow && r.split && pct * h < 30) ? col : '#FFFFFF';   // stays readable until the fill reaches it
-          var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
+          var iconCol = planned || (isNow && r.split && pct < .5) ? col : '#FFFFFF';   // stays readable until the fill reaches it
+          var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ((t4Look(r) || {}).ic || DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
           if(planned && String(r.ref).indexOf('plan:') === 0){
             var al = t4AlertsOf(plan[+String(r.ref).split(':')[1]]);
@@ -5417,7 +5432,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             '<span class="t4-info"><span class="t4-when">' + escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur)) + '</span>' +
             '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + '</span>' +
             end +
-            (isNow && r.split ? '<span class="t4-nowin" style="top:' + (2 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
+            (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
             '</button>';
           if(isNow && r.split) nowDone = true;           // the line runs through the block it's in
           lastEl = { kind:'blk', e:r.e, h:h };
@@ -6913,7 +6928,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 1:19 PM';
+  var APP_VERSION = 'Dec 23, 3:56 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7394,13 +7409,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     return out.sort(function(a, b){ return a.s - b.s || a.e - b.e; });
   }
-  function t4Src(ref){ var p = String(ref || '').split(':'); return p[0] === 'plan' ? plan[+p[1]] : p[0] === 'session' ? sessions[+p[1]] : null; }
+  function t4Src(ref){ var p = String(ref || '').split('+')[0].split(':'); return p[0] === 'plan' ? plan[+p[1]] : p[0] === 'session' ? sessions[+p[1]] : null; }
+  function t4HasExtra(ref){ var x = t4Src(ref); return !!(x && (x.note || (x.subs && x.subs.length))); }
   // finished blocks from earlier today fold into one line, so "now" is on screen when you open the app
   function t4SetEarlier(v){ t4Earlier = v; try{ localStorage.setItem('dtk_t4_earlier', v ? '1' : '0'); }catch(e){} renderDial(true); }
   function t4Fold(rows, now){
     var last = -1, n = 0, ms = 0, un = 0, cols = [];
     rows.forEach(function(r, i){ if(r.e <= now && r.type !== 'unlogged' && r.state === 'logged') last = i; });
-    for(var i = 0; i < last; i++){ var r = rows[i]; if(r.type === 'unlogged'){ if(r.s > startOfToday()) un += r.e - r.s; } else { n++; ms += r.e - r.s; var c = dialColor(r.type); if(cols.indexOf(c) < 0) cols.push(c); } }
+    for(var i = 0; i < last; i++){ var r = rows[i]; if(r.type === 'unlogged'){ if(r.s > startOfToday()) un += r.e - r.s; } else { n++; ms += r.e - r.s; var c = t4Color(r); if(cols.indexOf(c) < 0) cols.push(c); } }
     if(n < 2) return null;
     if(t4Earlier) return { upTo:0, html:'<button type="button" class="t4-fold" id="t4FoldBtn"><span class="fr"></span><span class="ft">Earlier today</span><span class="fs">Hide</span></button>' };
     return { upTo:last, html:'<button type="button" class="t4-fold" id="t4FoldBtn" aria-label="Show earlier today"><span class="fr">' + cols.slice(0, 3).map(function(c){ return '<u style="background:' + c + '"></u>'; }).join('') + '</span>' +
@@ -7495,13 +7511,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   dialOpenEdit = function(ref){
     if(!ref) return;
     if(ref === 'active'){ clToast('That timer is running. Stop it first to edit it.'); return; }
-    var p = ref.split(':');
+    var joined = ref.split('+'), also = joined.slice(1).map(function(r){ return sessions[+r.split(':')[1]]; }).filter(Boolean);
+    var p = joined[0].split(':');
     if(p[0] === 'unl'){ openBlock({ day:dayStart(+p[1]), from:+p[1], to:+p[2], type:'productive' }); return; }
     var src = p[0] === 'plan' ? plan[+p[1]] : p[0] === 'session' ? sessions[+p[1]] : breaksLog[+p[1]];
     if(!src) return;
-    var s = msOf(src.start);
-    dialEdit = { mode:'edit', kind:p[0], idx:+p[1], src:src, type:p[0] === 'brk' || src.kind === 'break' ? 'break' : src.type, day:dayStart(s), subs:JSON.parse(JSON.stringify(src.subs || [])), breaks:false, rep:'never', repDays:[] };
-    beShow(s, msOf(src.end), src.label || '', src.note || '');
+    var s = msOf(src.start), end = also.reduce(function(m, x){ return Math.max(m, msOf(x.end)); }, msOf(src.end));
+    dialEdit = { mode:'edit', also:also, end:end, kind:p[0], idx:+p[1], src:src, type:p[0] === 'brk' || src.kind === 'break' ? 'break' : src.type, day:dayStart(s), subs:JSON.parse(JSON.stringify(src.subs || [])), breaks:false, rep:'never', repDays:[] };
+    beShow(s, end, src.label || '', src.note || '');
   };
   function beShow(s, e, label, note){
     var d = dialEdit, add = d.mode === 'add';
@@ -7630,6 +7647,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return b;
   }
   function movedMsg(n){ return n ? '. Moved ' + n + (n === 1 ? ' block' : ' blocks') + ' later' : ''; }
+  function beIsMine(d, x){ return x === d.src || !!(d.also && d.also.indexOf(x) >= 0); }
+  function beDropJoined(d){                                             // saving or deleting a joined row: the extra pieces go
+    if(!d.also || !d.also.length) return;
+    d.also.forEach(function(x){ var i = sessions.indexOf(x); if(i >= 0) sessions.splice(i, 1); });
+    d.also = []; d.idx = sessions.indexOf(d.src); saveSessions(sessions);
+  }
   dialSaveEdit = function(){
     beAddSub();
     var d = dialEdit, err = beEl('deErr'), r = beRange(), now = Date.now(), add = d.mode === 'add', type = d.type;
@@ -7639,12 +7662,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(e - s > 16 * 3600000){ err.textContent = 'That’s longer than 16 hours. Check the times.'; return; }
     if(!add && beGone(d)) return;
     var sn = undoSnap(), moved = 0, msg = '', logIt = (add && e <= now) || (!add && d.kind !== 'plan' && s < now);
-    function clash(list){ return list.filter(function(x){ return x !== d.src && msOf(x.start) < e && msOf(x.end) > s; })[0]; }
+    function clash(list){ return list.filter(function(x){ return !beIsMine(d, x) && msOf(x.end) - msOf(x.start) >= MIN_MS && msOf(x.start) < e && msOf(x.end) > s; })[0]; }   // under a minute isn't shown, so it mustn't block
     var name = beEl('deName').value.trim() || (type === 'break' ? 'Walk break' : (LABELS[type] || type));
     if(logIt){
       var list = type === 'break' ? breaksLog : sessions, c = clash(list);
       if(c){ err.textContent = 'You already logged ' + bName(type === 'break' ? { kind:'break' } : c) + ' ' + t4Range(msOf(c.start), msOf(c.end)) + '. Pick another time, or edit that one.'; return; }
       var endL = Math.min(e, now), row = Object.assign({}, d.src || {}, { type:type, start:iso(s), end:iso(endL) });
+      beDropJoined(d);
       if(type === 'break'){
         if(d.src) breaksLog.splice(d.idx, 1);
         breaksLog.push({ start:iso(s), end:iso(endL) }); saveJson('dtk_breaks', breaksLog);
@@ -7667,6 +7691,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         var nb = type === 'break' ? { kind:'break', start:iso(s), end:iso(e) } : { kind:'work', type:type, start:iso(s), end:iso(e) };
         beExtra(nb); if(d.src.rep) nb.rep = d.src.rep;
         var al = d.alerts === undefined ? d.src.alerts : d.alerts; if(Array.isArray(al)) nb.alerts = al;
+        beDropJoined(d);
         if(d.kind === 'session'){ sessions.splice(d.idx, 1); saveSessions(sessions); }
         if(d.kind === 'brk'){ breaksLog.splice(d.idx, 1); saveJson('dtk_breaks', breaksLog); }
         blocks = [nb];
@@ -7691,6 +7716,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   dialDeleteEdit = function(){
     var d = dialEdit; if(beGone(d)) return;
     var sn = undoSnap(), n = d.kind === 'brk' ? 'Walk break' : bName(d.src);
+    beDropJoined(d);
     if(d.kind === 'plan'){ plan.splice(d.idx, 1); saveJson('dtk_plan', plan); }
     else if(d.kind === 'session'){ sessions.splice(d.idx, 1); saveSessions(sessions); }
     else { breaksLog.splice(d.idx, 1); saveJson('dtk_breaks', breaksLog); }
@@ -7703,7 +7729,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   });
   beEl('deTmrw').addEventListener('click', function(){                    // didn't get to it: do it the next day at the same time
     var d = dialEdit; if(beGone(d)) return;
-    var sn = undoSnap(), src = d.src, base = Math.max(dayStart(msOf(src.start)), startOfToday()), s0 = msOf(src.start), len = msOf(src.end) - s0;
+    var sn = undoSnap(), src = d.src, base = Math.max(dayStart(msOf(src.start)), startOfToday()), s0 = msOf(src.start), len = (d.end || msOf(src.end)) - s0;
+    beDropJoined(d);
     var s = dialFromHM(addDays(base, 1), dialHM(s0));
     var nb = Object.assign({}, src, { kind:src.kind === 'break' ? 'break' : 'work', start:iso(s), end:iso(s + len) }); delete nb.planned; delete nb.rep;
     if(d.kind === 'session'){ sessions.splice(d.idx, 1); saveSessions(sessions); } else { plan.splice(d.idx, 1); }

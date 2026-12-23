@@ -797,6 +797,10 @@
   .t3-quick .qp.wait, body.t-warm .t3-quick .qp.wait{ border:2px dashed #4CC38A !important; }
   #qeOverlay{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #qeOverlay input{ -webkit-user-select:text; user-select:text; }
+  #qeOverlay .modal-box{ max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); overflow-y:auto; }
+  .t3-quick .qp.pin{ order:-1; }   /* pinned side quests lead the row, ahead of to-dos too */
+  .qp .qp-pin{ flex:none; width:12px; height:12px; color:#4CC38A; }
+  .qp.on .qp-pin{ color:currentColor; }
   /* the "What was it?" question sits in the timeline, under the gap it asks about */
   #dialListCard #nudgeCard{ margin:2px 0 10px 56px; border-left-width:1px; border-radius:14px; padding:12px; }
   #dialListCard #nudgeCard .nudge-sub{ display:none; }
@@ -1482,6 +1486,13 @@
       <div id="qeCatWrap">
         <div class="installment-label">Category</div>
         <div class="installment-chips" id="qeCats"></div>
+      </div>
+      <div id="qePinWrap">
+        <div class="installment-label">Place in the row</div>
+        <div class="installment-chips" id="qePins">
+          <button type="button" class="installment-chip" data-qe-pin="0">Shuffle</button>
+          <button type="button" class="installment-chip" data-qe-pin="1">Pin to front</button>
+        </div>
       </div>
       <div class="de-err" id="qeErr" role="alert"></div>
       <div class="modal-actions">
@@ -3864,7 +3875,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // ---- side quest list ----
   function renderQuestList(){
     questList.innerHTML = quests.length ? quests.map(function(q, i){
-      return '<button type="button" class="q-row" data-act="editQuest" data-qi="' + i + '"><b>' + escapeHtml(q.label) + '</b><span>' + q.minutes + ' min' + (q.cat && q.cat !== 'sidequest' && LABELS[q.cat] ? ' · ' + escapeHtml(LABELS[q.cat]) : '') + '</span>' +
+      return '<button type="button" class="q-row" data-act="editQuest" data-qi="' + i + '"><b>' + escapeHtml(q.label) + '</b><span>' + q.minutes + ' min' + (q.cat && q.cat !== 'sidequest' && LABELS[q.cat] ? ' · ' + escapeHtml(LABELS[q.cat]) : '') + (q.pin ? ' · Pinned' : '') + '</span>' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
     }).join('') : '<div class="history-empty" style="padding:12px 4px;">No side quests yet.</div>';
   }
@@ -5707,6 +5718,15 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     qeRenderCats();
   });
   function qeSave(){ if(qeKind === 'chore') saveChores(); else saveJson('dtk_quests', quests); }
+  var qePin = false;
+  function qeRenderPins(){
+    document.querySelectorAll('#qePins [data-qe-pin]').forEach(function(b){ b.setAttribute('data-selected', String((b.getAttribute('data-qe-pin') === '1') === qePin)); });
+  }
+  document.getElementById('qePins').addEventListener('click', function(e){
+    var el = e.target.closest && e.target.closest('[data-qe-pin]'); if(!el) return;
+    qePin = el.getAttribute('data-qe-pin') === '1';
+    qeRenderPins();
+  });
   function qeRenderMins(){
     var opts = qeKind === 'chore' ? [5, 10, 15, 30] : [15, 30, 45, 60];
     document.getElementById('qeMins').innerHTML = opts.map(function(m){
@@ -5728,6 +5748,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     qeCat = q && q.cat && timeCategories.some(function(c){ return c.id === q.cat; }) ? q.cat : 'sidequest';
     qeRenderMins();
     qeRenderCats();
+    qePin = !!(q && q.pin);
+    document.getElementById('qePinWrap').style.display = qeKind === 'chore' ? 'none' : '';
+    qeRenderPins();
     document.getElementById('qeOverlay').style.display = 'flex';
   }
   function closeQuestEdit(){
@@ -5754,10 +5777,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(qeKind !== 'chore'){
       var saved = list[qeIdx === null ? list.length - 1 : qeIdx];
       saved.cat = qeCat;
+      var newlyPinned = qePin && !saved.pin;
+      if(!qePin) delete saved.pin; else if(!saved.pin) saved.pin = Date.now();
       if(active && active.quest && !active.quest.chore && active.quest.id === saved.id){ active.type = qeCat; saveActive(active); renderTimeButtons(); render(); }
     }
     qeSave();
     closeQuestEdit();
+    if(newlyPinned) qRowToStart();
   }
   document.getElementById('qeMins').addEventListener('click', function(e){
     var el = e.target; while(el && el !== this && !el.getAttribute('data-qe-min')) el = el.parentNode;
@@ -5982,6 +6008,26 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // ---- always-visible side quest strip on the Day dial page ----
   var qpSig = '';
   var qpReady = true;
+  // side quests: pinned ones lead (in the order you pinned them), the rest are dealt fresh each time the app is opened
+  var qMix;
+  function qInOrder(){
+    qMix = qMix || {};
+    quests.forEach(function(q){ if(qMix[q.id] === undefined) qMix[q.id] = Math.random(); });
+    return quests.slice().sort(function(a, b){ return (a.pin || 9e15) - (b.pin || 9e15) || qMix[a.id] - qMix[b.id]; });
+  }
+  function qDeal(){
+    function ids(){ return qInOrder().map(function(q){ return q.id; }).join(); }
+    var before = ids(), busy = active && active.quest && !active.quest.chore ? active.quest.id : pendingQuest ? pendingQuest.id : '';
+    for(var n = 0; n < 8; n++){                         // try again if it came out the same
+      qMix = {}; if(busy) qMix[busy] = -1;              // one that's running or about to stays in sight
+      if(ids() !== before) break;
+    }
+  }
+  function qRowToStart(){ var row = document.querySelector('.t3-quick'); if(row) row.scrollLeft = 0; }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) return;
+    qDeal(); renderQuestStrip(true); qRowToStart();
+  });
   function renderQuestStrip(force){
     var el = document.getElementById('qpStrip');
     if(!el) return;
@@ -5990,7 +6036,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var runId = active && active.quest && !active.quest.chore ? active.quest.id : '';
     var left = runId ? Math.max(0, active.quest.limitMs - (now - new Date(active.start).getTime())) : 0;
     var waitId = pendingQuest ? pendingQuest.id : '';
-    var sig = (free ? 'f' : 'b') + '|' + runId + '|' + waitId + '|' + Math.ceil(left / 60000) + '|' + JSON.stringify(quests.map(function(q){ return [q.id, q.label, q.minutes, q.cat]; }));
+    var sig = (free ? 'f' : 'b') + '|' + runId + '|' + waitId + '|' + Math.ceil(left / 60000) + '|' + JSON.stringify(quests.map(function(q){ return [q.id, q.label, q.minutes, q.cat, q.pin]; }));
     if(!force && sig === qpSig) return;
     qpSig = sig;
     var freeFor = nextPlanWorkStart(now) - now;
@@ -5998,11 +6044,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         '<button type="button" class="nudge-link" data-act="questEdit">Edit</button></div>' +
       '<div class="nudge-sub">' + (runId ? 'Tap it again to stop early.' : 'Tap one to start now. The timer stops it for you.') + '</div>' +
       '<div class="qp-scroll" role="list">' +
-        quests.map(function(q){
+        qInOrder().map(function(q){
           var on = q.id === runId, wait = q.id === waitId;
           var long = !on && free && q.minutes * MIN_MS > freeFor;
-          return '<button type="button" role="listitem" class="qp' + (on ? ' on' : '') + (long ? ' long' : '') + (wait ? ' wait' : '') + '" data-act="questPill" data-qid="' + escapeHtml(q.id) + '" aria-label="' + (wait ? 'Cancel ' + escapeHtml(q.label) : on ? 'Stop ' + escapeHtml(q.label) : 'Start ' + escapeHtml(q.label) + ', ' + q.minutes + ' minutes') + '">' +
-            '<i aria-hidden="true"' + (!on && q.cat && q.cat !== 'sidequest' && COLORS[q.cat] ? ' style="background:' + COLORS[q.cat] + ' !important"' : '') + '></i>' + escapeHtml(q.label) + '<span>' + (wait ? pendingText() : on ? Math.ceil(left / 60000) + 'm left' : q.minutes + 'm') + '</span></button>';
+          return '<button type="button" role="listitem" class="qp' + (on ? ' on' : '') + (long ? ' long' : '') + (wait ? ' wait' : '') + (q.pin ? ' pin' : '') + '" data-act="questPill" data-qid="' + escapeHtml(q.id) + '" aria-label="' + (wait ? 'Cancel ' + escapeHtml(q.label) : on ? 'Stop ' + escapeHtml(q.label) : 'Start ' + escapeHtml(q.label) + ', ' + q.minutes + ' minutes') + '">' +
+            (q.pin
+              ? '<svg class="qp-pin" viewBox="0 0 24 24" fill="currentColor" aria-label="Pinned"' + (!on && q.cat && q.cat !== 'sidequest' && COLORS[q.cat] ? ' style="color:' + COLORS[q.cat] + '"' : '') + '><path d="M8 2h8v2l-1.5 1v6l3.5 3v2h-5v5l-1 2-1-2v-5H6v-2l3.5-3V5L8 4z"/></svg>'
+              : '<i aria-hidden="true"' + (!on && q.cat && q.cat !== 'sidequest' && COLORS[q.cat] ? ' style="background:' + COLORS[q.cat] + ' !important"' : '') + '></i>') + escapeHtml(q.label) + '<span>' + (wait ? pendingText() : on ? Math.ceil(left / 60000) + 'm left' : q.minutes + 'm') + '</span></button>';
         }).join('') +
         '<button type="button" class="qp add" data-act="' + (quests.length ? 'questEdit' : 'questAdd') + '" aria-label="Edit or add side quests">+ Side quest</button>' +
       '</div>';
@@ -6099,6 +6147,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('chDoneBtn').addEventListener('click', function(){ document.getElementById('chListOverlay').style.display = 'none'; });
   setInterval(function(){ renderQuestStrip(false); renderChoreStrip(false); }, 5000);
   renderChoreStrip(true);
+  qDeal();
   renderQuestStrip(true);
 
   // ---- per-category monthly spending plan ----
@@ -6928,7 +6977,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 3:56 PM';
+  var APP_VERSION = 'Dec 23, 4:41 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

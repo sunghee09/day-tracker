@@ -956,12 +956,12 @@
   /* ---------- Timeline v4: soft tiles sized by length, one calm rail ---------- */
   .dl-rows.t4{ margin:6px 0 0; position:relative; }
   #dialListCard .t4 .t4b, #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ grid-template-columns:32px 54px minmax(0,1fr) 34px !important; column-gap:8px !important; margin:0 !important; padding:0 !important; background:transparent !important; border-radius:0 !important; align-items:stretch !important; position:relative; }
-  #dialListCard .t4 .t4b{ padding:7px 0 !important; border-radius:0 !important; }
-  #dialListCard .t4 .t4b.now{ background:transparent !important; padding:7px 0 !important; }
+  #dialListCard .t4 .t4b{ padding:2px 0 !important; border-radius:0 !important; }
+  #dialListCard .t4 .t4b.now{ background:transparent !important; padding:2px 0 !important; }
   .t4-t{ font-size:12px; letter-spacing:-.2px; font-weight:600; color:#A49C8E; font-variant-numeric:tabular-nums; text-align:right; padding-top:9px; }
   .t4b.now .t4-t{ color:#E07A3F; }
   .t4-rail{ position:relative; display:flex; justify-content:center; }
-  #dialListCard .t4 .t4b .t4-rail::before, #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ content:""; position:absolute; left:50%; top:-7px; bottom:-7px; width:3px; margin-left:-1.5px; background:#E6DDCD; border-radius:2px; z-index:0; }
+  #dialListCard .t4 .t4b .t4-rail::before, #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ content:""; position:absolute; left:50%; top:-2px; bottom:-2px; width:3px; margin-left:-1.5px; background:#E6DDCD; border-radius:2px; z-index:0; }
   #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ top:0; bottom:0; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
   #dialListCard .t4 .t3-dots{ display:none; }
   #dialListCard .t4 .t3-rail{ position:relative; }
@@ -988,7 +988,14 @@
   .t4-np{ width:40px; text-align:right; font-size:12px; font-weight:800; color:#fff; }
   .t4-np{ background:#E07A3F; border-radius:8px; padding:2px 5px; width:auto; margin-left:-2px; font-variant-numeric:tabular-nums; }
   .t4-nl{ flex:1; height:2px; background:#E07A3F; margin-left:4px; max-width:48px; border-radius:1px; }
-  #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ min-height:46px !important; }
+  #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ min-height:var(--gh,46px) !important; height:var(--gh,46px); }
+  .t4-sp{ position:relative; display:grid; grid-template-columns:32px 54px minmax(0,1fr) 34px; column-gap:8px; }
+  .t4-spr{ width:3px; justify-self:center; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
+  .t4b.nolab .t4-t{ visibility:hidden; }
+  .t4b.sm .t4-info{ gap:1px; padding-top:0; padding-bottom:0; }
+  .t4b.sm .t4-when{ font-size:12.5px; line-height:15px; }
+  .t4b.sm .t4-name{ font-size:18px; line-height:21px; }
+  .t4b.sm .t4-sub{ font-size:12px; line-height:14px; }
   #dialListCard .t4 .t3-gap .t3-t, #dialListCard .t4 .t3-free .t3-t{ display:block; }
   #dialListCard .t4 .t3-gtx, #dialListCard .t4 .t3-ftx{ padding-left:6px; align-self:center; font-size:14px !important; font-style:normal !important; color:#A49C8E !important; grid-column:3 / span 2; }
   #dialListCard .t4 .t3-free .t3-ftx{ grid-column:3; }
@@ -1312,7 +1319,7 @@
         </button>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 23, 7:45 AM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 23, 9:00 AM</p>
     </div>
   </div>
 
@@ -5093,9 +5100,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     dialRowRefs = [];
     function hm(ms){ return fmtTod(ms).replace(/ ?[AP]M$/, ''); }
     function nowLine(){ return '<div class="t3-now" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t3-t">' + escapeHtml(hm(now)) + '</span><span class="t3-ln"></span></div>'; }
+    // empty time is drawn to scale, like the blocks: back to back almost touches, 30 min ≈ 57px, 1 hr ≈ 114px,
+    // then it grows slower so a long afternoon doesn't fill the whole screen
+    function gapPx(ms){ var m = ms / 60000; return Math.round(m <= 60 ? m * 1.9 : Math.min(236, 114 + (m - 60) * 0.8)); }
+    function spacer(ms){ return '<div class="t4-sp" style="height:' + gapPx(ms) + 'px" aria-hidden="true"><span></span><span class="t4-spr"></span></div>'; }
     function freeRow(gs, ge, open){
       var from = Math.max(gs, now > gs && now < ge ? now : gs);
-      return '<button type="button" class="t3-free" data-dl-gap="' + from + '" aria-label="Free ' + escapeHtml(fmtTod(from)) + (open ? '' : ' to ' + escapeHtml(fmtTod(ge))) + ', tap to plan it">' +
+      return '<button type="button" class="t3-free" style="--gh:' + (open ? 46 : gapPx(ge - from)) + 'px" data-dl-gap="' + from + '" aria-label="Free ' + escapeHtml(fmtTod(from)) + (open ? '' : ' to ' + escapeHtml(fmtTod(ge))) + ', tap to plan it">' +
         '<span class="t3-t"></span><span class="t3-rail"><span class="t3-dots"></span></span>' +
         '<span class="t3-ftx">' + (open ? 'Free from ' + escapeHtml(fmtTod(from)) : 'Free · ' + escapeHtml(dialDur(ge - from))) + '</span><span class="t3-plus">+ Plan</span></button>';
     }
@@ -5104,21 +5115,26 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     } else {
       var tl = '', prevEnd = null, nowDone = false, lastEl = null;
       function nowHere(){
-        // the last thing drawn ends right about now → the line sits on its bottom edge, like a clock hand
-        if(lastEl && now >= lastEl.e - 60000 && now - lastEl.e <= 15 * 60000 && /<\/button>$/.test(tl)){
-          var top = lastEl.kind === 'blk' ? (7 + lastEl.h + Math.min(7, Math.round((now - lastEl.e) / 60000 * 1.9))) + 'px' : 'calc(100% - 1px)';
-          tl = tl.slice(0, -9) + '<span class="t4-nowin" style="top:' + top + '" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span></button>';
+        // draw the minutes since the last block to scale, then put the line right on that edge, like a clock hand
+        if(prevEnd !== null && now - prevEnd >= 60000){ tl += spacer(now - prevEnd); lastEl = { kind:'sp' }; prevEnd = now; }
+        var m = lastEl && /<\/(button|div)>$/.exec(tl);
+        if(m){
+          var top = lastEl.kind === 'blk' ? (2 + lastEl.h) + 'px' : '100%';
+          tl = tl.slice(0, -m[0].length) + '<span class="t4-nowin" style="top:' + top + '" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' + m[0];
         } else tl += nowLine();
         nowDone = true;
       }
       rows.forEach(function(r){
-        if(r.type === 'unlogged' && r.e - r.s < 10 * 60000){ prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e); return; }   // tiny slivers stay off the list
+        if(r.type === 'unlogged' && r.e - r.s < 10 * 60000) return;   // a few minutes: no label, just drawn as a small space
         if(!nowDone && r.s >= now && r.state !== 'now') nowHere();
-        if(prevEnd !== null && r.s - prevEnd >= 15 * 60000 && r.state === 'planned') tl += freeRow(prevEnd, r.s, false);
+        if(prevEnd !== null && r.s - prevEnd >= 60000){
+          if(r.s - prevEnd >= 15 * 60000 && r.state === 'planned') tl += freeRow(prevEnd, r.s, false);
+          else tl += spacer(r.s - prevEnd);
+        }
         dialRowRefs.push(r.ref);
         var dur = r.e - r.s, col = dialColor(r.type), idx = dialRowRefs.length - 1;
         if(r.type === 'unlogged'){
-          tl += '<button type="button" class="t3-gap" data-dl-row="' + idx + '" data-gap-s="' + r.s + '" aria-label="' + escapeHtml(dialDur(dur) + ' not logged, ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', tap to fill in') + '">' +
+          tl += '<button type="button" class="t3-gap" style="--gh:' + (prevEnd === null ? 46 : Math.max(24, gapPx(dur))) + 'px" data-dl-row="' + idx + '" data-gap-s="' + r.s + '" aria-label="' + escapeHtml(dialDur(dur) + ' not logged, ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', tap to fill in') + '">' +
             '<span class="t3-t"></span><span class="t3-rail"><span class="t3-dots"></span></span>' +
             '<span class="t3-gtx">' + escapeHtml(dialDur(dur)) + ' not logged · <u>fill in</u></span></button>';
           lastEl = { kind:'gap', e:r.e };
@@ -5129,7 +5145,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(isNow) sub = r.split ? dialDur(Math.max(0, r.e - now)) + ' left' : 'Running ' + dialDur(done);
           if(r.label && r.label !== dialLabel(r.type)) sub = (sub ? sub + ' · ' : '') + dialLabel(r.type);
           var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
-          var iconCol = planned ? col : '#FFFFFF';
+          var iconCol = planned || (isNow && r.split && pct * h < 30) ? col : '#FFFFFF';   // stays readable until the fill reaches it
           var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
           if(planned && String(r.ref).indexOf('plan:') === 0){
@@ -5142,14 +5158,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
           var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
-          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 150 ? ' tall' : '') + '" data-dl-row="' + idx + '" style="--c:' + col + ';min-height:' + (h + 14) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
             '<span class="t4-info"><span class="t4-when">' + escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur)) + '</span>' +
             '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + '</span>' +
             end +
-            (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
+            (isNow && r.split ? '<span class="t4-nowin" style="top:' + (2 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
             '</button>';
           if(isNow && r.split) nowDone = true;           // the line runs through the block it's in
           lastEl = { kind:'blk', e:r.e, h:h };
@@ -6478,7 +6494,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 7:45 AM';
+  var APP_VERSION = 'Dec 23, 9:00 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

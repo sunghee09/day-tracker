@@ -1146,11 +1146,7 @@
   body.t-calm #adRow .ad-it.add{ display:none; }
   body.t-calm #timeSection #adRow:not(:has(.ad-it:not(.add))){ display:none; }
 
-  /* timeline colours */
   body.t-calm #dialListCard .t4 .t4b.now{ margin:4px -8px !important; padding:8px !important; background:#fff !important; border-radius:20px !important; box-shadow:0 4px 16px rgba(80,60,20,.08); }
-  body.t-calm .t4-tile{ box-shadow:none !important; }
-  body.t-calm .t4b.planned .t4-tile{ outline-width:1.5px; outline-offset:-1.5px; }
-  body.t-calm .t4b.logged .t4-ic, body.t-calm .t4b.planned .t4-ic{ filter:brightness(.72); }
   body.t-calm .t4b.now .t4-nowin{ visibility:hidden; }   /* still marks "now" for the jump button */
   body.t-calm .t4b.nolab .t4-t{ visibility:visible; }
   body.t-calm .t4-name{ font-size:17px; font-weight:600; line-height:21px; }
@@ -5354,7 +5350,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(srcB && srcB.note) sub = (sub ? sub + ' · ' : '') + String(srcB.note).split('\n')[0].slice(0, 40);
           var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
           var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
-          var iconCol = isNow ? '#FFFFFF' : col;   // stays readable until the fill reaches it
+          var iconCol = planned || (isNow && r.split && pct * h < 30) ? col : '#FFFFFF';   // stays readable until the fill reaches it
           var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
           if(planned && String(r.ref).indexOf('plan:') === 0){
@@ -5366,7 +5362,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           } else if(r.ref !== 'active'){
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
-          var tileBg = planned ? t4Tint(col, .1) : isNow ? (r.split ? t4Tint(col, .55) : col) : t4Tint(col, .24);
+          var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
           tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
@@ -6713,7 +6709,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 11:01 AM';
+  var APP_VERSION = 'Dec 23, 11:37 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

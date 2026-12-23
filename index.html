@@ -1021,26 +1021,13 @@
   body.t-warm .rm-b[data-rm="open"]{ background:#2E2A24; color:#FFFFFF; border-color:#2E2A24; }
 
   /* Dial → Summary sheet */
-  .dl-more{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:14px; padding:12px; border:0; border-radius:14px; background:rgba(127,127,127,.1); color:var(--text); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .dl-more{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:8px; padding:12px; border:0; border-radius:14px; background:rgba(127,127,127,.1); color:var(--text); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
   .dl-more svg{ width:16px; height:16px; }
-  .dl-legend, .dl-key{ cursor:pointer; }
-  .sm-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .dl-legend{ cursor:pointer; }
   .sm-x{ width:36px; height:36px; border-radius:50%; border:0; background:rgba(127,127,127,.14); color:var(--text); font-size:15px; cursor:pointer; }
-  .sm-tabs{ display:flex; background:rgba(127,127,127,.12); border-radius:12px; padding:3px; gap:3px; margin-bottom:14px; }
-  .sm-tabs button{ flex:1; border:0; background:transparent; color:var(--text-dim); font:inherit; font-size:14px; font-weight:700; padding:9px 4px; border-radius:9px; cursor:pointer; }
-  .sm-tabs button[aria-pressed="true"]{ background:var(--bg); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.12); }
-  .dl-wrap.sm-in svg{ animation:smIn .35s ease both; } @keyframes smIn{ from{ transform:rotate(-50deg) scale(.94); opacity:.2; } }
-  @media (prefers-reduced-motion:reduce){ .dl-wrap.sm-in svg{ animation:none; } }
-  #dialCard .sm-tabs{ margin:14px 0 12px; }
-  .sm-sub{ text-align:center; font-size:13px; color:var(--text-dim); margin-bottom:14px; }
-  .sm-row{ display:grid; grid-template-columns:12px minmax(0,1fr) auto; column-gap:10px; row-gap:6px; align-items:center; padding:10px 2px; border-top:1px solid var(--border); }
-  .sm-row i{ width:12px; height:12px; border-radius:4px; display:block; }
-  .sm-n{ font-size:15px; font-weight:700; color:var(--text); }
-  .sm-v{ font-size:15px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; text-align:right; }
-  .sm-v small{ display:block; font-size:12px; font-weight:500; color:var(--text-dim); }
-  .sm-bar{ grid-column:2 / 4; height:6px; border-radius:3px; background:rgba(127,127,127,.15); overflow:hidden; }
-  .sm-bar span{ display:block; height:100%; border-radius:3px; }
-  .sm-empty{ text-align:center; color:var(--text-dim); padding:30px 10px; font-size:14px; }
+  .dl-key{ min-height:40px; align-items:center; flex-wrap:nowrap; margin-top:10px; }
+  .dl-key button{ border:0; background:transparent; color:var(--text-dim); font:inherit; font-size:13px; font-weight:600; min-height:40px; padding:0 14px; border-radius:12px; cursor:pointer; }
+  .dl-key button[aria-pressed="true"]{ background:rgba(127,127,127,.12); color:var(--text); }
 
   /* ---------- Day strip: jump to any day ---------- */
   .ds{ display:none; }
@@ -1424,7 +1411,7 @@
         </button>
       </div>
 
-      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 23, 9:23 AM</p>
+      <p class="st-note" style="margin-top:18px;text-align:center">Everything is saved on this phone.<br>Version: Dec 23, 9:34 AM</p>
     </div>
   </div>
 
@@ -5153,7 +5140,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     pm: '<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>'
   };
   function dialHalfBtn(h){
-    var on = dialHalf === h;
+    var on = dialHalf === h && !dialSum;
     return '<button type="button" class="dl-half dl-half-' + h + (on ? ' on' : '') + '" data-dl-half="' + h + '" aria-pressed="' + on + '" aria-label="' + (h === 'am' ? 'Show 12 AM to 12 PM' : 'Show 12 PM to 12 AM') + '">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DIAL_HALF_ICONS[h] + '</svg></button>';
   }
@@ -5210,10 +5197,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var next = items.filter(function(it){ return it.state === 'planned' && it.s > now; })[0];
       if(next){ what = 'Next: ' + dialLabel(next.type); until = 'at ' + fmtTod(next.s); }
     }
-    var html = '<div class="dl-wrap">' + dialHalfBtn('am') + dialHalfBtn('pm') + dialSvg(items, now) +
-      '<div class="dl-center"><span class="dl-now">' + escapeHtml(fmtTod(now)) + '</span>' +
-      '<span class="dl-what" style="color:' + whatColor + '">' + escapeHtml(what) + '</span>' +
-      (until ? '<span class="dl-until">' + escapeHtml(until) + '</span>' : '') + '</div></div>';
     // legend: logged so far, and the day's total if more is planned
     var logged = {}, planned = {}, order = [];
     items.forEach(function(it){
@@ -5226,21 +5209,28 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(order.indexOf('break') >= 0) cats.push('break');
     if(order.indexOf('unlogged') >= 0) cats.push('unlogged');
     order.forEach(function(id){ if(cats.indexOf(id) < 0) cats.push(id); });
+    var sm = dialSum ? smData(logged, cats) : null;
+    if(sm){ cats = sm.cats; what = sm.what; until = sm.until; whatColor = 'var(--text-dim)'; }
+    var html = '<div class="dl-wrap">' + dialHalfBtn('am') + dialHalfBtn('pm') + (sm ? smSvg(sm) : dialSvg(items, now)) +
+      '<div class="dl-center"><span class="dl-now">' + escapeHtml(sm ? dialDur(sm.sum) : fmtTod(now)) + '</span>' +
+      '<span class="dl-what" style="color:' + whatColor + '">' + escapeHtml(what) + '</span>' +
+      (until ? '<span class="dl-until">' + escapeHtml(until) + '</span>' : '') + '</div></div>' +
+      '<button type="button" class="dl-more" data-sm-toggle="1" aria-pressed="' + !!sm + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (sm ? '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' : '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>') + '</svg>' + (sm ? 'Back to clock' : 'See summary') + '</button>';
     if(cats.length){
       html += '<div class="dl-legend">' + cats.map(function(id){
-        var l = logged[id] || 0, p = planned[id] || 0;
+        var l = sm ? sm.val[id] : logged[id] || 0, p = planned[id] || 0;
         return '<div class="dl-lg"><span class="ln"><i class="dl-d" style="background:' + dialColor(id) + '"></i>' + escapeHtml(dialLabel(id)) + '</span>' +
-          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (id === 'unlogged' ? 'today' : p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
-      }).join('') + '</div>' +
-        '<div class="dl-key"><span><i class="dl-sw" style="background:#A9AEBB"></i>Logged</span>' +
-        '<span><i class="dl-sw" style="background:repeating-linear-gradient(45deg,#A9AEBB 0 2px,var(--border) 2px 5px)"></i>Planned</span>' +
-        '<span><i class="dl-sw" style="background:var(--text);width:3px;border-radius:2px"></i>Now</span></div>' +
-        '<button type="button" class="dl-more" data-sm-open="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>See summary</button>';
+          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (sm ? sm.note(id) : id === 'unlogged' ? 'today' : p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
+      }).join('') + '</div>';
     } else {
-      html += '<div class="dl-empty">Nothing on today\'s clock yet. Tap a category above to start, or plan your day below.</div>';
+      html += '<div class="dl-empty">Nothing on today\'s clock yet. Tap a category above to start, or plan your day.</div>';
     }
-    if(dialSum) html = smHtml();
-    else if(dialSumAnim) html = html.replace('class="dl-wrap"', 'class="dl-wrap sm-in"');
+    html += '<div class="dl-key">' + (sm ?
+      [['today', 'Today'], ['week', '7 days'], ['month', 'This month']].map(function(t){ return '<button type="button" data-sm="' + t[0] + '" aria-pressed="' + (t[0] === dialSum) + '">' + t[1] + '</button>'; }).join('') :
+      '<span><i class="dl-sw" style="background:#A9AEBB"></i>Logged</span>' +
+      '<span><i class="dl-sw" style="background:repeating-linear-gradient(45deg,#A9AEBB 0 2px,var(--border) 2px 5px)"></i>Planned</span>' +
+      '<span><i class="dl-sw" style="background:var(--text);width:3px;border-radius:2px"></i>Now</span>') + '</div>';
     dialCard.innerHTML = html;
     // today's timeline: one tall bar per block (taller = longer), thin lines for time nobody logged
     var vd = t4Day(), isToday = vd === startOfToday(), realNow = now, vdEnd = addDays(vd, 1);
@@ -5344,7 +5334,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     while(el && el !== dialCard){
       var h = el.getAttribute && el.getAttribute('data-dl-half');
       if(h){
-        dialHalf = dialHalf === h ? 'day' : h;
+        dialHalf = dialHalf === h && !dialSum ? 'day' : h;
+        dialSum = null;                                            // sun / moon always shows the clock
         try{ localStorage.setItem('dtk_dial_half', dialHalf); }catch(err){}
         renderDial(true);
         return;
@@ -6661,7 +6652,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 9:23 AM';
+  var APP_VERSION = 'Dec 23, 9:34 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -6973,58 +6964,47 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   dialOpenEdit = function(ref){ var r = t4OrigOpen.apply(this, arguments); t4RenderDeAlerts(); return r; };
 
 
-  // ---------- Dial → Summary: the same pie turns from the clock into totals ----------
-  var dialSum = null, dialSumAnim = false;                    // null = clock, or 'today' | 'week' | 'month'
-  function smData(){
-    var cats = timeCategories.map(function(c){ return c.id; }), tot = {}, days = 1, title = 'Today', perDay = dialSum !== 'today';
-    cats.forEach(function(id){ tot[id] = 0; });
-    var today = computeTodayTotals();
-    if(perDay){
-      var rows = computeHistory();
-      if(dialSum === 'week'){ var cut = dateKeyForTime(Date.now() - 6 * 86400000); rows = rows.filter(function(r){ return r.key >= cut; }); title = 'Last 7 days'; }
-      else { rows = rows.filter(function(r){ return monthKeyOf(r.key) === currentMonthKey(); }); title = formatMonthKey(currentMonthKey()); }
-      rows.forEach(function(r){ cats.forEach(function(id){ tot[id] += r[id] || 0; }); });
-      days = rows.length + 1;
+  // ---------- Dial → Summary: same pie, same layout; the day's blocks are just added up per category ----------
+  var dialSum = null;                                          // null = clock, or 'today' | 'week' | 'month'
+  function smData(logged, cats){
+    var val = {}, tot = {}, days = 1, sum = 0, DAY = 86400000;
+    if(dialSum === 'today'){
+      cats = cats.filter(function(id){ return logged[id] >= 60000; });
+      cats.forEach(function(id){ val[id] = logged[id]; if(id !== 'unlogged') sum += logged[id]; });
+      return { cats:cats, val:val, sum:sum, what:'Logged today', until:'', note:function(id){ return id === 'unlogged' ? 'today' : Math.round(val[id] / sum * 100) + '%'; } };
     }
-    cats.forEach(function(id){ tot[id] += today[id] || 0; });
-    var order = cats.filter(function(id){ return tot[id] > 0; }).sort(function(a, b){ return tot[b] - tot[a]; }), sum = 0;
-    order.forEach(function(id){ sum += tot[id]; });
-    return { tot:tot, order:order, sum:sum, days:days, title:title, perDay:perDay };
+    var ids = timeCategories.map(function(c){ return c.id; }), rows = computeHistory(), today = computeTodayTotals(), cut = dateKeyForTime(Date.now() - 6 * DAY);
+    rows = rows.filter(function(r){ return dialSum === 'week' ? r.key >= cut : monthKeyOf(r.key) === currentMonthKey(); });
+    days = rows.length + 1;
+    ids.forEach(function(id){ tot[id] = today[id] || 0; rows.forEach(function(r){ tot[id] += r[id] || 0; }); val[id] = tot[id] / days; sum += val[id]; });
+    tot.unlogged = logged.unlogged || 0; rows.forEach(function(r){ tot.unlogged += r.other || 0; }); val.unlogged = tot.unlogged / days;
+    return { cats:ids.concat('unlogged').filter(function(id){ return val[id] >= 60000; }), val:val, sum:sum, what:'Average per day', until:dialSum === 'week' ? 'last 7 days' : days + (days === 1 ? ' day' : ' days'),
+      note:function(id){ return dialDur(tot[id]) + ' total'; } };
   }
-  function smHtml(){
-    var d = smData(), a = 0, gap = d.order.length > 1 ? 0.02 : 0, arcs = '';
-    d.order.forEach(function(id){                                 // same ring, same size and place as the clock
-      var w = d.tot[id] / d.sum * 2 * Math.PI;
-      if(w > gap) arcs += '<path d="' + dialArc(a + gap / 2, a + w - gap / 2, 98) + '" stroke="' + COLORS[id] + '"/>';
+  function smSvg(d){
+    var a = 0, arcs = '', ticks = '', i;
+    d.cats.forEach(function(id){                                 // one full turn = 24 hours, like the clock
+      var w = Math.min(d.val[id] / 86400000 * 2 * Math.PI, 2 * Math.PI - a);
+      if(w > 0) arcs += '<path d="' + dialArc(a, a + w, 98) + '" stroke="' + dialColor(id) + '"/>';
       a += w;
     });
-    var html = '<div class="dl-wrap' + (dialSumAnim ? ' sm-in' : '') + '"><svg viewBox="0 0 300 300" role="img" aria-label="' + escapeHtml(d.title + ': ' + (d.order.map(function(id){ return (LABELS[id] || id) + ' ' + formatHM(d.tot[id]); }).join(', ') || 'nothing logged')) + '">' +
-      '<circle cx="150" cy="150" r="98" fill="none" stroke="#23262E" stroke-width="32"/><g fill="none" stroke-width="32">' + arcs + '</g></svg>' +
-      '<div class="dl-center"><span class="dl-now">' + formatHM(d.perDay ? d.sum / d.days : d.sum) + '</span><span class="dl-until">' + (d.perDay ? 'average per day' : 'logged today') + '</span></div></div>' +
-      '<div class="sm-tabs" role="group" aria-label="Summary range">' + [['today', 'Today'], ['week', '7 days'], ['month', 'This month']].map(function(t){ return '<button type="button" data-sm="' + t[0] + '" aria-pressed="' + (t[0] === dialSum) + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    if(d.perDay && d.sum) html += '<div class="sm-sub">' + escapeHtml(d.title) + (dialSum === 'month' ? ' · ' + d.days + (d.days === 1 ? ' day' : ' days') : '') + ' · ' + formatHM(d.sum) + ' total</div>';
-    if(!d.sum) html += '<div class="sm-empty">Nothing logged yet.</div>';
-    html += d.order.map(function(id){
-      var pct = Math.round(d.tot[id] / d.sum * 100);
-      return '<div class="sm-row"><i style="background:' + COLORS[id] + '"></i><span class="sm-n">' + escapeHtml(LABELS[id] || id) + '</span>' +
-        '<span class="sm-v">' + formatHM(d.perDay ? d.tot[id] / d.days : d.tot[id]) + '<small>' + pct + '%' + (d.perDay ? ' · ' + formatHM(d.tot[id]) + ' total' : '') + '</small></span>' +
-        '<span class="sm-bar"><span style="width:' + pct + '%;background:' + COLORS[id] + '"></span></span></div>';
-    }).join('');
-    return html + '<button type="button" class="dl-more" data-sm-back="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Back to clock</button>';
-  }
-  function smSet(v){
-    var flip = !v !== !dialSum;                                   // clock <-> summary: a small turn; between ranges: no motion
-    dialSum = v; dialSumAnim = flip; renderDial(true); dialSumAnim = false;
-    if(!flip) return;
-    haptic();
-    var top = dialCard.getBoundingClientRect().top;               // the button is below the pie: bring the pie back in view
-    if(top < 50){ var c = scEl(); c.scrollTo({ top:c.scrollTop + top - 60, behavior:'smooth' }); }
+    for(i = 0; i < 24; i++){
+      if(i % 6 === 0 && i !== 0 && i !== 12) continue;
+      var t = i / 24 * 2 * Math.PI, p = dialPt(t, 116), q = dialPt(t, i % 6 ? 120 : 124);
+      ticks += 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'L' + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
+    }
+    return '<svg viewBox="0 0 300 300" role="img" aria-label="' + escapeHtml(d.what + ': ' + d.cats.map(function(id){ return dialLabel(id) + ' ' + dialDur(d.val[id]); }).join(', ')) + '">' +
+      '<circle cx="150" cy="150" r="98" fill="none" stroke="#23262E" stroke-width="32"/><g fill="none" stroke-width="32">' + arcs + '</g>' +
+      '<path d="' + ticks + '" stroke="#7A7F8C" stroke-width="1.5" fill="none"/>' +
+      '<g font-size="10.5" fill="#A9AEBB" text-anchor="middle" font-family="inherit" aria-hidden="true"><text x="150" y="16">24h</text><text x="279" y="154">6h</text><text x="150" y="294">12h</text><text x="21" y="154">18h</text></g></svg>';
   }
   dialCard.addEventListener('click', function(e){
     var q = function(x){ return e.target.closest && e.target.closest(x); }, b = q('[data-sm]');
-    if(b){ if(b.getAttribute('data-sm') !== dialSum) smSet(b.getAttribute('data-sm')); return; }
-    if(q('[data-sm-back]')){ smSet(null); return; }
-    if(q('[data-sm-open], .dl-legend, .dl-key')) smSet('today');
+    if(b) dialSum = b.getAttribute('data-sm');
+    else if(q('[data-sm-toggle]')) dialSum = dialSum ? null : 'today';
+    else if(q('.dl-legend') && !dialSum) dialSum = 'today';
+    else return;
+    renderDial(true);
   });
   var smLook0 = t3SetLook;
   t3SetLook = function(){ dialSum = null; return smLook0.apply(this, arguments); };   // opening the Dial tab starts on the clock

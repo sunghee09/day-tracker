@@ -3123,6 +3123,22 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       saveJson('dtk_seed_midday', true);
     }
   }
+  // once, only on 23 Dec 2026: that day's midday routine, already done, so it gets logged too
+  if(!loadJson('dtk_seed_midday_today', false) && dayKey(Date.now()) === '2026-12-23'){
+    var todayCat = timeCategories.filter(function(c){ return c.id === 'productive' || /^product/i.test(c.label); })[0];
+    if(todayCat){
+      [['Lunch', 11, 0, 11, 45], ['', 11, 45, 12, 0], ['Rest', 12, 0, 12, 15], ['Cold Shower', 12, 15, 12, 35]].forEach(function(x){
+        var st = new Date(2026, 11, 23, x[1], x[2]).getTime(), en = new Date(2026, 11, 23, x[3], x[4]).getTime();
+        if(plan.some(function(b){ return new Date(b.start).getTime() < en && new Date(b.end).getTime() > st; })) return;
+        var b = x[0] ? { kind:'work', type:todayCat.id, label:x[0] } : { kind:'break' };
+        b.start = new Date(st).toISOString(); b.end = new Date(en).toISOString();
+        plan.push(b);
+      });
+      plan.sort(function(a, b){ return new Date(a.start).getTime() - new Date(b.start).getTime(); });
+      saveJson('dtk_plan', plan);
+      saveJson('dtk_seed_midday_today', true);
+    }
+  }
   var planRepeatMode = 'never';                    // never | daily | weekdays | custom
   var planRepeatDays = [];
   var quests = loadJson('dtk_quests', null);
@@ -6717,7 +6733,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 12:37 PM';
+  var APP_VERSION = 'Dec 23, 12:45 PM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7594,6 +7610,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   window.addEventListener('mousemove', function(e){ if(t4Drag && Date.now() - t4Touch > 1000) t4Move(e.clientX, e.clientY); });
   window.addEventListener('mouseup', function(){ if(t4Drag && Date.now() - t4Touch > 1000) t4Up(!t4Drag.on); });
   dialListCard.addEventListener('contextmenu', function(e){ if(e.target.closest('.t4b')) e.preventDefault(); });
+  viewMonth = currentMonthKey();   // History needs a month before this first draw
   if(mode === 'time') render(); renderDial(true); renderAllday(true); dsRender(true);
 
   document.getElementById('stLook').checked = lookAll();

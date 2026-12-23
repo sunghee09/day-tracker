@@ -1121,6 +1121,75 @@
   body.t-warm i[style*="#3A3F4B"], body.t-warm .dot[style*="#3A3F4B"], body.t-warm .t2-grab{ background:#DDD4C4 !important; }
   body.t-warm .td-tab[aria-selected="true"] .n{ color:rgba(255,255,255,.7); } body.t-warm .t2-cb i{ border-color:#C9BFAE; } body.t-warm .t2-pk{ border-color:#D9D1C2; }
   body.t-warm .t2-quote .k{ color:#E07A3F; } body.t-warm .t2-qbtn{ border-color:#E6DFD2; }
+
+  /* ---------- calmer Time page: timeline first, one + for starting things ---------- */
+  body.t-calm{ --text-dim:#6F685D; }
+  body.t-calm .header-row{ margin-bottom:12px; }
+  body.t-calm .header-row .title{ font-size:32px; }
+  body.t-calm .eyebrow{ color:#6F685D; }
+  body.t-calm #settingsBtn, body.t-calm #t3Fab{ display:none !important; }
+  body.t-calm .menu-trigger{ background:transparent; box-shadow:none; }
+
+  /* views as quiet text tabs */
+  body.t-calm #timeSection .view-tabs{ display:flex !important; gap:24px; padding:0; margin-bottom:12px; background:transparent; border:0; border-bottom:1px solid #E6DFD2; border-radius:0; }
+  body.t-calm #timeSection .view-tabs .tab{ flex:none; min-height:44px !important; padding:0 !important; background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; color:#6F685D !important; font-weight:500; }
+  body.t-calm #timeSection .view-tabs .tab[data-active="true"]{ color:#2E2A24 !important; font-weight:700; box-shadow:inset 0 -2px 0 #2E2A24 !important; }
+  body.t-calm .ds-d b{ border-radius:50%; }
+  body.t-calm .ds-d.today.sel b{ background:#2E2A24; }
+
+  /* running timer bar keeps a Stop button; nothing running = no bar */
+  body.t-calm #timeSection .status-row:not(.t3-run){ display:none; }
+  .calm-stop{ display:none; }
+  body.t-calm .status-row.t3-run .calm-stop{ display:block; min-height:40px; padding:0 16px; margin-left:auto; margin-right:8px; border:0; border-radius:20px; background:#fff; color:#2E2A24; font:inherit; font-size:14px; font-weight:700; }
+
+  /* today's items stay; the Add tile lives in the + sheet */
+  body.t-calm #adRow .ad-it.add{ display:none; }
+  body.t-calm #timeSection #adRow:not(:has(.ad-it:not(.add))){ display:none; }
+
+  /* slim timeline */
+  body.t-calm #dialListCard .t4 .t4b, body.t-calm #dialListCard .t4 .t3-gap{ grid-template-columns:32px 40px minmax(0,1fr) 34px !important; }
+  body.t-calm #dialListCard .t4 .t3-free{ grid-template-columns:32px 40px minmax(0,1fr) auto !important; }
+  body.t-calm .t4-sp{ grid-template-columns:32px 40px minmax(0,1fr) 34px; }
+  body.t-calm #dialListCard .t4 .t4b{ padding:5px 0 !important; }
+  body.t-calm #dialListCard .t4 .t4b.now{ margin:4px -8px !important; padding:8px !important; background:#fff !important; border-radius:20px !important; box-shadow:0 4px 16px rgba(80,60,20,.08); }
+  body.t-calm .t4-tile{ width:40px; border-radius:20px; align-items:center; box-shadow:none !important; }
+  body.t-calm .t4b.planned .t4-tile{ outline-width:1.5px; outline-offset:-1.5px; }
+  body.t-calm .t4b .t4-tile .t4-ic{ width:19px; height:19px; margin-top:0; }
+  body.t-calm .t4b.logged .t4-ic, body.t-calm .t4b.planned .t4-ic{ filter:brightness(.72); }
+  body.t-calm .t4b.now .t4-nowin{ visibility:hidden; }   /* still marks "now" for the jump button */
+  body.t-calm .t4b.nolab .t4-t{ visibility:visible; }
+  body.t-calm .t4-name{ font-size:17px; font-weight:600; line-height:21px; }
+  body.t-calm .t4b.now .t4-name{ font-size:19px; font-weight:700; }
+  body.t-calm .t4-t, body.t-calm .t4-when, body.t-calm .t4b.logged .t4-sub{ color:#6F685D; }
+  body.t-calm .t4-when{ font-size:13px; }
+  body.t-calm .t4-sub, body.t-calm .t4b.now .t4-t{ color:#A8501F; }
+  body.t-calm .t4-done{ background:transparent !important; }
+  body.t-calm .t4-done svg{ stroke:var(--c); filter:brightness(.75); }
+  body.t-calm .t4-bell{ background:transparent; color:#B3AA9B; }
+  body.t-calm .t4-bell.on{ background:transparent; color:#6F685D; }
+  body.t-calm #dialListCard .t4 .t3-gtx, body.t-calm #dialListCard .t4 .t3-ftx{ color:#6F685D !important; }
+  body.t-calm #dialListCard .t4 .t3-plus{ background:transparent; color:#6F685D !important; }
+  body.t-calm #dialEndBtn{ background:transparent; border:0; box-shadow:none; color:#6F685D; }
+
+  /* bottom bar with the + */
+  body.t-calm .mode-tab{ color:#6F685D; }
+  body.t-calm .mode-tab[data-active="true"]{ color:#A8501F; }
+  #calmPlus{ display:none; }
+  body.t-calm #calmPlus{ display:flex; flex:none; align-items:center; justify-content:center; width:52px; height:52px; margin:0 12px 0 8px; padding:0; border:0; border-radius:50%; background:#B85A2A; color:#fff; cursor:pointer; }
+  #calmPlus svg{ width:24px; height:24px; }
+
+  /* the + sheet */
+  #calmSheet{ position:fixed; inset:0; z-index:900; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(46,42,36,.38); }
+  #calmSheet[hidden]{ display:none; }
+  #calmSheet .calm-panel{ box-sizing:border-box; width:100%; max-width:440px; max-height:85vh; overflow-y:auto; margin:0 auto; padding:14px 20px calc(min(env(safe-area-inset-bottom,0px), 22px) + 16px); background:#fff; color:#2E2A24; border-radius:28px 28px 0 0; }
+  #calmSheet .calm-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  #calmSheet h2{ margin:0; font-family:'Iowan Old Style','Palatino','Georgia',serif; font-weight:400; font-size:24px; }
+  #calmSheet .calm-x{ width:44px; height:44px; padding:0; border:0; background:transparent; color:#6F685D; font-size:24px; }
+  body.t-warm #calmSheet #timeButtons .btn{ min-height:56px; border-radius:28px; background:#F4F1EA; box-shadow:none; }
+  #calmSheet .t3-quick{ flex-wrap:wrap; overflow:visible; gap:8px; margin:6px 0 14px; padding:0; }
+  body.t-warm #calmSheet .t3-quick .qp:not(.on){ min-height:44px; border-radius:22px; background:#fff !important; border:1px solid #E6DFD2 !important; }
+  #calmSheet .calm-list button{ display:block; width:100%; height:52px; padding:0; border:0; border-top:1px solid #E6DFD2; background:transparent; color:inherit; font:inherit; font-size:16px; font-weight:600; text-align:left; }
+  #calmSheet .calm-list button[hidden]{ display:none; }
 </style>
 </head>
 <body>
@@ -5242,7 +5311,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     function nowLine(){ return '<div class="t3-now" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t3-t">' + escapeHtml(hm(now)) + '</span><span class="t3-ln"></span></div>'; }
     // empty time is drawn to scale, like the blocks: back to back almost touches, 30 min ≈ 57px, 1 hr ≈ 114px,
     // then it grows slower so a long afternoon doesn't fill the whole screen
-    function gapPx(ms){ var m = ms / 60000; return Math.round(m <= 60 ? m * 1.9 : Math.min(236, 114 + (m - 60) * 0.8)); }
+    function gapPx(ms){ var m = ms / 60000; return Math.round(m <= 60 ? m * 1.05 : Math.min(150, 63 + (m - 60) * 0.4)); }
     function spacer(a, b){ return '<div class="t4-sp" data-s="' + a + '" data-e="' + b + '" style="height:' + gapPx(b - a) + 'px" aria-hidden="true"><span></span><span class="t4-spr"></span></div>'; }
     function freeRow(gs, ge, open){
       var from = Math.max(gs, now > gs && now < ge ? now : gs);
@@ -5252,7 +5321,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     if(!rows.length){
       list = '<div class="t4-empty"><b>' + (isToday ? 'Nothing yet today' : vd > realNow ? 'Nothing planned yet' : 'Nothing logged') + '</b><span>' +
-        (isToday ? 'Start a timer above, or plan your day.' : vd > realNow ? 'Plan it now and you’ll get alerts on the day.' : 'Forgot to log something? Add it here.') + '</span>' +
+        (isToday ? 'Tap + to start a timer or plan your day.' : vd > realNow ? 'Plan it now and you’ll get alerts on the day.' : 'Forgot to log something? Add it here.') + '</span>' +
         '<button type="button" class="dl-btn" id="t4AddHere">' + (vd > realNow || isToday ? '+ Plan a block' : '+ Add what you did') + '</button></div>';
     } else {
       var tl = '', prevEnd = null, nowDone = !isToday, lastEl = null, fold = isToday ? t4Fold(rows, now) : null;
@@ -5292,8 +5361,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(srcB && srcB.subs && srcB.subs.length) sub = (sub ? sub + ' · ' : '') + srcB.subs.filter(function(x){ return x.done; }).length + '/' + srcB.subs.length + ' steps';
           if(srcB && srcB.note) sub = (sub ? sub + ' · ' : '') + String(srcB.note).split('\n')[0].slice(0, 40);
           var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
-          var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
-          var iconCol = planned || (isNow && r.split && pct * h < 30) ? col : '#FFFFFF';   // stays readable until the fill reaches it
+          var h = Math.round(Math.max(40, Math.min(170, dur / 60000 * 1.05)));   // 1 hr ≈ 63px
+          var iconCol = isNow ? '#FFFFFF' : col;   // stays readable until the fill reaches it
           var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
           if(planned && String(r.ref).indexOf('plan:') === 0){
@@ -5305,8 +5374,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           } else if(r.ref !== 'active'){
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
-          var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
-          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+          var tileBg = planned ? t4Tint(col, .1) : isNow ? (r.split ? t4Tint(col, .55) : col) : t4Tint(col, .24);
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 110 ? ' tall' : h < 50 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
@@ -6652,7 +6721,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 23, 9:34 AM';
+  var APP_VERSION = 'Dec 23, 10:54 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7463,10 +7532,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function t4TimeAt(map, y){
     for(var i = 0; i < map.length; i++){
       var m = map[i];
-      if(y < m[0]) return i ? m[2] : m[2] - (m[0] - y) / 1.9 * MIN_MS;
+      if(y < m[0]) return i ? m[2] : m[2] - (m[0] - y) / 1.05 * MIN_MS;
       if(y <= m[1]) return m[2] + (y - m[0]) / Math.max(1, m[1] - m[0]) * (m[3] - m[2]);
     }
-    var l = map[map.length - 1]; return l[3] + (y - l[1]) / 1.9 * MIN_MS;
+    var l = map[map.length - 1]; return l[3] + (y - l[1]) / 1.05 * MIN_MS;
   }
   function t4DragStart(d){
     var b = plan[+d.el.getAttribute('data-drag')]; if(!b || msOf(b.start) <= Date.now()){ t4Drag = null; return; }
@@ -7536,6 +7605,81 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     try{ localStorage.setItem('dtk_look', this.checked ? 'light' : 'dark'); }catch(e){}
     warmApply(); if(NATIVE) nativeTheme(); renderDial(true); if(mode === 'money') renderMoney();
   });
+  // ---------- calmer Time page: the start buttons and quick starts live behind one + ----------
+  (function(){
+    var sheet = document.createElement('div');
+    sheet.id = 'calmSheet'; sheet.hidden = true;
+    sheet.innerHTML = '<div class="calm-panel" role="dialog" aria-modal="true" aria-labelledby="calmTitle">' +
+      '<div class="calm-head"><h2 id="calmTitle">Start now</h2><button type="button" class="calm-x" data-calm="close" aria-label="Close">\u00D7</button></div>' +
+      '<div id="calmStart"></div>' +
+      '<div class="calm-list"><button type="button" data-calm="plan">Plan a block</button>' +
+      '<button type="button" data-calm="add">Add something for today</button>' +
+      '<button type="button" data-calm="undo">Undo last entry</button></div></div>';
+    document.body.appendChild(sheet);
+    // move the existing controls in, so their taps, holds and running states keep working
+    var slot = sheet.querySelector('#calmStart');
+    slot.appendChild(timeButtonsEl);
+    slot.appendChild(document.querySelector('.t3-quick'));
+
+    function open(){
+      sheet.querySelector('[data-calm="undo"]').hidden = !(active || sessions.length);
+      renderTimeButtons(); renderQuestStrip(true);
+      sheet.querySelector('#calmTitle').textContent = editingTime ? 'Edit categories' : 'Start now';
+      sheet.hidden = false;
+    }
+    function close(){
+      if(sheet.hidden) return;
+      sheet.hidden = true;
+      if(editingTime){ editingTime = false; renderTimeButtons(); }
+    }
+    sheet.addEventListener('click', function(e){
+      if(e.target === sheet) return close();
+      var b = e.target.closest('button'); if(!b) return;
+      var act = b.getAttribute('data-calm');
+      if(!act){ if(!editingTime) close(); return; }
+      close();
+      if(act === 'plan') openBlock({ day:t4Day() });
+      else if(act === 'add') adOpen(null);
+      else if(act === 'undo') undoBtn.click();
+    });
+
+    var plus = document.createElement('button');
+    plus.type = 'button'; plus.id = 'calmPlus';
+    plus.setAttribute('aria-label', 'Start or add something');
+    plus.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    // on another day, + plans a block on that day (as the old + did)
+    plus.addEventListener('click', function(e){ e.stopPropagation(); closeMenu(); if(t4Day() !== startOfToday()) openBlock({ day:t4Day() }); else open(); });
+    document.querySelector('.mode-tabs').appendChild(plus);
+
+    var stop = document.createElement('button');
+    stop.type = 'button'; stop.className = 'calm-stop'; stop.textContent = 'Stop';
+    stop.addEventListener('click', function(){ if(!active) return; if(active.quest) startQuestPill(active.quest.id); else toggle(active.type); });
+    statusLine.parentNode.insertBefore(stop, undoBtn);
+
+    // Settings joins the ••• menu; "Edit categories" opens the sheet where the buttons now are
+    var menu = renderMenuDropdown;
+    renderMenuDropdown = function(){
+      menu.apply(this, arguments);
+      if(mode !== 'time') return;
+      Array.prototype.forEach.call(menuDropdown.querySelectorAll('.menu-item'), function(item){
+        if(/editing categories|Edit categories/.test(item.textContent)) item.addEventListener('click', function(){ if(editingTime) open(); });
+      });
+      var gear = document.getElementById('settingsBtn');
+      var item = document.createElement('button');
+      item.type = 'button'; item.className = 'menu-item';
+      item.innerHTML = gear.innerHTML + '<span>Settings</span>';
+      item.addEventListener('click', function(){ closeMenu(); gear.click(); });
+      menuDropdown.appendChild(item);
+    };
+
+    var page = setMode;
+    setMode = function(m){
+      var r = page.apply(this, arguments);
+      document.body.classList.toggle('t-calm', mode === 'time');
+      close();
+      return r;
+    };
+  })();
   viewMonth = currentMonthKey();
   viewMonthMoney = currentMonthKey();
 

@@ -1382,12 +1382,11 @@
       <div class="td-detail" id="tdDetail"></div>
     </section>
 
-    <section class="t2-wk" aria-labelledby="tdWkH">
+    <div class="t2-seg" id="tdGroups" role="tablist" aria-label="Lists"></div>
+    <section class="t2-wk" id="tdWkSec" aria-labelledby="tdWkH">
       <div class="t2-sec"><h2 class="td-h2" id="tdWkH">This week</h2><span class="td-wkn" id="tdWkCount">0 of 5</span></div>
       <div id="tdSlots"></div>
     </section>
-
-    <div class="t2-seg" id="tdGroups" role="tablist" aria-label="Lists"></div>
     <div class="td-tabwrap" id="tdSubsWrap"><div class="td-tabs" id="tdTabs" role="tablist" aria-label="Type"></div></div>
     <div class="td-tabwrap" id="tdAreasWrap" style="display:none;"><div class="td-tabs td-areas" id="tdAreas" role="tablist" aria-label="Area"></div></div>
     <div id="tdOnCal"></div>
@@ -4454,7 +4453,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return m;
   }
   var TL_CAL = '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>';
-  function todoWeekItems(){ var on = tlMap(); return todoItems.filter(function(i){ return i.slot === 'weekend' && !i.done && !on[i.id]; }); }
+  function todoWeekItems(){ var on = tlMap(); return todoItems.filter(function(i){ return i.slot === 'weekend' && !i.done && !on[i.id] && t2GroupOf(i.cat).id !== 'todo'; }); }   // to-dos go on the calendar instead
   function todoSortKey(it){ return typeof it.order === 'number' ? it.order : -(it.createdAt || 0); }
   function todoSort(arr){
     return arr.sort(function(a, b){ return ((a.done ? 1 : 0) - (b.done ? 1 : 0)) || (todoSortKey(a) - todoSortKey(b)); });
@@ -4527,7 +4526,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     tdEl('tdCalMode').textContent = plan ? 'Done so far' : 'To-do';
     tdEl('tdCalMonth').textContent = TODO_MONTHS[todoCalM] + ' ' + todoCalY;
     tdEl('tdLegend').innerHTML = plan
-      ? '<span><i class="td-d" style="background:#2563c9"></i>Planned</span><span>Drag a This week card onto a day, or use Plan date on a card.</span>'
+      ? '<span><i class="td-d" style="background:#2563c9"></i>Planned</span><span>' + (t2Group === 'todo' ? 'Tap a to-do, then “Put on calendar”.' : 'Drag a This week card onto a day, or use Plan a date.') + '</span>'
       : '<span><i class="td-d" style="background:#F06595"></i>Practiced (Mindset)</span><span><i class="td-d" style="background:#4CC38A"></i>Completed (places, fashion, etc.)</span>';
     var today = todoKey(new Date());
     var html = ['S','M','T','W','T','F','S'].map(function(w){ return '<div class="td-dow">' + w + '</div>'; }).join('');
@@ -5055,7 +5054,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var bits = [];
     var on = !it.done && !!tlMap()[it.id];
     if(on) bits.push(tlWaiting(it.id) ? 'Did you finish it?' : 'On your calendar · ' + tlWhen(it.id));
-    else if(it.slot === 'weekend' && !it.done) bits.push('This week');
+    else if(it.slot === 'weekend' && !it.done && t2GroupOf(it.cat).id !== 'todo') bits.push('This week');
     var pl = todoPlanDatesOf(it); if(pl.length && !it.done && !on) bits.push('Planned ' + pl.map(todoPlanLabel).join(', '));
     var g = t2GroupOf(it.cat);
     if(g.id === 'places'){ var w = [T2_SHORT[it.cat] || it.cat, todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean); bits.unshift(w.join(' · ')); }
@@ -5101,6 +5100,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
 
   renderTodoSlots = function(){
+    tdEl('tdWkSec').style.display = t2Group === 'todo' ? 'none' : '';
     var w = todoWeekItems().slice(0, TODO_MAX_WEEK);
     tdEl('tdWkCount').textContent = w.length + ' of ' + TODO_MAX_WEEK;
     var html = w.map(function(it){
@@ -5111,7 +5111,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         '<svg class="t2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
     }).join('');
     var open = TODO_MAX_WEEK - w.length;
-    html += '<div class="t2-open">' + (open ? open + (open === 1 ? ' slot' : ' slots') + ' open · tap a to-do, then "Do this week"' : 'This week is full') + '</div>';
+    html += '<div class="t2-open">' + (open ? open + (open === 1 ? ' slot' : ' slots') + ' open · tap one below, then "Do this week"' : 'This week is full') + '</div>';
     tdEl('tdSlots').innerHTML = html;
   };
   renderTodoTabs = function(){
@@ -5201,7 +5201,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var p = planBy[todoSelDay] || [], dn = doneBy[todoSelDay] || [], parts = todoSelDay.split('-');
       var title = TODO_MONTHS[+parts[1] - 1] + ' ' + (+parts[2]);
       dl = '<div style="font-weight:700;color:var(--text);margin-bottom:4px">' + title + '</div>';
-      if(!p.length && !dn.length) dl += 'Nothing planned or done. Drag a This week card here to plan it.';
+      if(!p.length && !dn.length) dl += 'Nothing planned or done.' + (t2Group === 'todo' ? ' Tap a to-do, then “Put on calendar”.' : ' Drag a This week card here to plan it.');
       p.forEach(function(it){ dl += '<button type="button" data-t2="open" data-id="' + escapeHtml(it.id) + '"><i style="background:#4E8BE8"></i>' + escapeHtml(it.title) + '</button>'; });
       dn.forEach(function(e){ dl += '<div style="display:flex;gap:8px;align-items:center;min-height:32px"><i style="display:block;width:8px;height:8px;border-radius:50%;background:' + (e.kind === 'practice' ? '#F06595' : '#4CC38A') + '"></i>' + escapeHtml(e.title) + (e.kind === 'practice' ? ' (practiced)' : ' (done)') + '</div>'; });
     }
@@ -5220,7 +5220,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       '<h3 id="tdSheetTitle">' + escapeHtml(it.title) + '</h3>';
     var where = [todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean).join(' · ');
     var onCal = !it.done && !!tlMap()[it.id];
-    var st = it.done ? 'Done' : onCal ? (tlWaiting(it.id) ? 'Was on your calendar, ' : 'On your calendar, ') + tlWhen(it.id) : it.slot === 'weekend' ? 'In This week' : '';
+    var st = it.done ? 'Done' : onCal ? (tlWaiting(it.id) ? 'Was on your calendar, ' : 'On your calendar, ') + tlWhen(it.id) : it.slot === 'weekend' && t2GroupOf(it.cat).id !== 'todo' ? 'In This week' : '';
     if(where || st) h += '<div class="t2-meta">' + escapeHtml([where, st].filter(Boolean).join(' · ')) + '</div>';
     if(todoStr(it.note)) h += '<div class="t2-note">' + escapeHtml(it.note) + '</div>';
     var rows = [['Address', it.address], ['Hours', it.hours], ['Phone', it.phone]].filter(function(r){ return todoStr(r[1]); });
@@ -5248,8 +5248,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           '<button type="button" class="td-btn full" data-td="check" data-id="' + id + '">Mark as done</button>';
     } else if(!it.done && t2GroupOf(it.cat).id === 'todo'){
       h += '<button type="button" class="td-btn tl-dark full" data-t2="put" data-id="' + id + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + TL_CAL + '</svg>Put on calendar</button>' +
-        (it.slot === 'weekend' ? '<button type="button" class="td-btn" data-td="later" data-id="' + id + '">Back to later</button>' : '<button type="button" class="td-btn" data-td="week" data-id="' + id + '">Do this week</button>') +
-        '<button type="button" class="td-btn" data-td="check" data-id="' + id + '">Mark as done</button>';
+        '<button type="button" class="td-btn full" data-td="check" data-id="' + id + '">Mark as done</button>';
     } else if(!it.done){
       h += it.slot === 'weekend'
         ? '<button type="button" class="td-btn" data-td="later" data-id="' + id + '">Back to later</button>'
@@ -7286,7 +7285,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 10:11 AM';
+  var APP_VERSION = 'Dec 24, 10:16 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

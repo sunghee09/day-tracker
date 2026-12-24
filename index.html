@@ -1230,6 +1230,37 @@
   #calmStart{ margin-bottom:14px; }
   #calmSheet .calm-list button{ display:block; width:100%; height:52px; padding:0; border:0; border-top:1px solid #E6DFD2; background:transparent; color:inherit; font:inherit; font-size:16px; font-weight:600; text-align:left; }
   #calmSheet .calm-list button[hidden]{ display:none; }
+
+  /* a to-do on the timeline */
+  .td-btn.tl-dark, .td-btn.tl-main{ background:var(--text); border-color:var(--text); color:var(--bg); gap:9px; }
+  .td-btn.tl-dark svg, .td-btn.tl-main svg{ width:19px; height:19px; flex:none; }
+  .td-btn.tl-main{ width:100%; min-height:52px; margin-top:14px; border-radius:14px; font-size:16px; font-weight:700; }
+  #tlSheet{ z-index:1300; }
+  .tl-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .tl-head h3{ margin:0 !important; min-width:0; overflow-wrap:anywhere; }
+  #tlSheet .installment-chip{ min-height:42px; padding:0 14px; font-size:14px; font-weight:600; color:var(--text); display:inline-flex; align-items:center; }
+  #tlSheet .installment-chip[data-selected="true"]{ color:var(--bg); }
+  #tlSheet .installment-label{ display:block; margin:0 0 8px; font-size:13px; line-height:18px; font-weight:600; letter-spacing:0; text-transform:none; color:#6F685D; }
+  #tlSheet .be-times{ margin-top:0; } #tlSheet .tl-gap{ margin-top:14px; }
+  body:not(.t-warm) #tlSheet .installment-label, body:not(.t-warm) .tl-note, body:not(.t-warm) .tl-opt small{ color:var(--text-dim); }
+  .tl-date{ position:relative; overflow:hidden; } .tl-date input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .tl-date input::-webkit-calendar-picker-indicator{ position:absolute; inset:0; width:100%; height:100%; }
+  .tl-note{ min-height:18px; margin-top:12px; text-align:center; font-size:13px; line-height:1.4; color:#6F685D; }
+  .tl-opt{ width:100%; min-height:66px; padding:0 2px; display:flex; align-items:center; gap:14px; border:0; border-bottom:1px solid var(--border); background:transparent; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+  .tl-main + .tl-opt{ margin-top:8px; }
+  .tl-opt .ic{ width:42px; height:42px; border-radius:14px; background:var(--bg); display:flex; align-items:center; justify-content:center; flex:none; } .tl-opt .ic svg{ width:20px; height:20px; }
+  .tl-opt b, .tl-opt small{ display:block; } .tl-opt b{ font-size:16px; } .tl-opt small{ font-size:13px; color:#6F685D; margin-top:2px; }
+  .tl-cal{ margin:12px 0 4px; border:1px solid var(--border); border-radius:18px; background:var(--card); overflow:hidden; }
+  .tl-cal button{ width:100%; min-height:62px; padding:9px 14px; display:flex; align-items:center; gap:13px; border:0; background:transparent; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
+  .tl-cal button + button{ border-top:1px solid var(--border); min-height:54px; }
+  .tl-cal .ic{ width:40px; height:40px; border-radius:13px; background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; flex:none; } .tl-cal .ic svg{ width:21px; height:21px; }
+  .tl-cal .tx{ flex:1; min-width:0; } .tl-cal b, .tl-cal small{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tl-cal b{ font-size:15px; } .tl-cal small{ font-size:13px; margin-top:2px; color:var(--text-dim); } body.t-warm .tl-cal small{ color:#6F685D; } .tl-cal .t2-chev{ flex:none; }
+  .t4-from{ align-self:flex-start; margin-top:2px; height:22px; padding:0 9px 0 6px; border-radius:11px; background:#ECE5D8; color:#5C554A; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .t4-from svg{ width:13px; height:13px; flex:none; }
+  .t4-from.ask{ height:32px; padding:0 13px; border-radius:16px; background:#2E2A24; color:#fff; }
+  #dialListCard .t4 .t4b.wait .t4-name{ text-decoration:none; color:#2E2A24; } .t4-wait{ width:26px; height:26px; box-sizing:border-box; border:3px solid var(--c); margin-right:2px; }
+  .t4b.sm .t4-from{ height:18px; font-size:11.5px; margin-top:1px; } .t4b.sm .t4-from.ask{ height:28px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -1359,6 +1390,7 @@
     <div class="t2-seg" id="tdGroups" role="tablist" aria-label="Lists"></div>
     <div class="td-tabwrap" id="tdSubsWrap"><div class="td-tabs" id="tdTabs" role="tablist" aria-label="Type"></div></div>
     <div class="td-tabwrap" id="tdAreasWrap" style="display:none;"><div class="td-tabs td-areas" id="tdAreas" role="tablist" aria-label="Area"></div></div>
+    <div id="tdOnCal"></div>
     <div id="tdQuote"></div>
     <div class="t2-list" id="tdList"></div>
     <button type="button" class="t2-donebtn" id="tdDoneToggle"></button>
@@ -3452,6 +3484,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(b.label) row.label = b.label;
           if(b.note) row.note = b.note;
           if(b.subs) row.subs = b.subs;
+          if(b.todo) row.todo = b.todo;
+          if(b.todoOk) row.todoOk = true;
           sessions.push(row);
         });
       }
@@ -4401,7 +4435,15 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var k = todoKey(new Date());
     return (it.practices || []).some(function(t){ return todoKey(new Date(t)) === k; });
   }
-  function todoWeekItems(){ return todoItems.filter(function(i){ return i.slot === 'weekend' && !i.done; }); }
+  // to-dos that are on the timeline right now: id -> its planned blocks, all-day tasks and unanswered logged time
+  function tlMap(){
+    var m = {};
+    function add(k){ return function(b){ if(!b || !b.todo || b.todoOk || (k === 'ad' && b.done)) return; (m[b.todo] = m[b.todo] || { plan:[], ad:[], ses:[] })[k].push(b); }; }
+    plan.forEach(add('plan')); (allday || []).forEach(add('ad')); sessions.forEach(add('ses'));
+    return m;
+  }
+  var TL_CAL = '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>';
+  function todoWeekItems(){ var on = tlMap(); return todoItems.filter(function(i){ return i.slot === 'weekend' && !i.done && !on[i.id]; }); }
   function todoSortKey(it){ return typeof it.order === 'number' ? it.order : -(it.createdAt || 0); }
   function todoSort(arr){
     return arr.sort(function(a, b){ return ((a.done ? 1 : 0) - (b.done ? 1 : 0)) || (todoSortKey(a) - todoSortKey(b)); });
@@ -4411,6 +4453,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function todoUpdate(id, patch){
     var it = todoItem(id);
     if(!it) return;
+    if(patch.done === true && tlMap()[id]){ tlDone(id); return; }          // also comes off the calendar
     Object.keys(patch).forEach(function(k){ it[k] = patch[k]; });
     todoPersist();
     renderTodo();
@@ -4437,16 +4480,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     todoUpdate(it.id, { planDates: cur.concat([key]).sort(), planDate: '' });
   }
   function todoRemovePlan(it, key){
+    if(tlMap()[it.id]){ tlBack(it.id); return; }
     todoUpdate(it.id, { planDates: todoPlanDatesOf(it).filter(function(k){ return k !== key; }), planDate: '' });
   }
   function todoDelete(it){
+    var onTl = !!tlMap()[it.id];
     todoItems = todoItems.filter(function(x){ return x.id !== it.id; });
     todoPersist();
-    renderTodo();
+    if(onTl) tlForget(it.id); else renderTodo();
   }
   function todoAskDelete(it){
     tdEl('tdConfirmTitle').textContent = 'Delete this?';
-    tdEl('tdConfirmText').textContent = it.title.length > 90 ? it.title.slice(0, 90) + '...' : it.title;
+    tdEl('tdConfirmText').textContent = (it.title.length > 90 ? it.title.slice(0, 90) + '...' : it.title) + (tlMap()[it.id] ? ' (it comes off your calendar too)' : '');
     todoConfirmFn = function(){ todoDelete(it); };
     tdEl('tdConfirmOverlay').style.display = 'flex';
   }
@@ -4479,7 +4524,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var days = new Date(todoCalY, todoCalM + 1, 0).getDate();
     var by = {}, count = 0, i;
     if(plan){
-      todoItems.forEach(function(it){ if(!it.done) todoPlanDatesOf(it).forEach(function(k){ (by[k] = by[k] || []).push(it); }); });
+      var on = tlMap();
+      todoItems.forEach(function(it){ if(!it.done) (on[it.id] ? tlDays(it.id) : todoPlanDatesOf(it)).forEach(function(k){ (by[k] = by[k] || []).push(it); }); });
     } else {
       by = todoDoneByDay();
     }
@@ -4772,7 +4818,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(todoEdit.id){
       var it = todoItem(todoEdit.id);
       if(!it){ closeTodoEdit(); return; }
+      var was = it.title;
       Object.keys(fields).forEach(function(k){ it[k] = fields[k]; });
+      tlRename(it.id, was, it.title);
     } else {
       var n = { id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot:'later', done:false, doneAt:0, createdAt:Date.now(), practices:[], planDates:[] };
       Object.keys(fields).forEach(function(k){ n[k] = fields[k]; });
@@ -4945,6 +4993,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var it = todoItem(d.id);
     if(!day || !it){ if(e && e.type === 'pointerup') todoToast('Drop it on a day in the calendar to plan it.'); return; }
     var key = day.getAttribute('data-v');
+    if(t2GroupOf(it.cat).id === 'todo'){ if(key < todoKey(new Date())) todoToast('That day has passed. Pick a later one.'); else tlOpen(it.id, tlDayMs(key)); return; }
     if(todoPlanDatesOf(it).indexOf(key) >= 0){ todoToast('Already planned for ' + todoPlanLabel(key) + '.'); return; }
     todoSelDay = key;
     todoSetPlan(it, key);
@@ -4993,8 +5042,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function t2Monday(off){ var d = new Date(); d.setHours(12, 0, 0, 0); var dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow + off * 7); return d; }
   function t2Meta(it){
     var bits = [];
-    if(it.slot === 'weekend' && !it.done) bits.push('This week');
-    var pl = todoPlanDatesOf(it); if(pl.length && !it.done) bits.push('Planned ' + pl.map(todoPlanLabel).join(', '));
+    var on = !it.done && !!tlMap()[it.id];
+    if(on) bits.push(tlWaiting(it.id) ? 'Did you finish it?' : 'On your calendar · ' + tlWhen(it.id));
+    else if(it.slot === 'weekend' && !it.done) bits.push('This week');
+    var pl = todoPlanDatesOf(it); if(pl.length && !it.done && !on) bits.push('Planned ' + pl.map(todoPlanLabel).join(', '));
     var g = t2GroupOf(it.cat);
     if(g.id === 'places'){ var w = [T2_SHORT[it.cat] || it.cat, todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean); bits.unshift(w.join(' · ')); }
     else if(t2Query || t2Group === 'todo' && todoTab === 'all' && it.cat !== 'todo') bits.unshift(t2CatName(it.cat));
@@ -5020,9 +5071,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   // what the list shows
   function t2Visible(includeDone){
-    var g = t2Group_();
+    var g = t2Group_(), on = tlMap();
     return todoItems.filter(function(i){
-      if(!!i.done !== !!includeDone) return false;
+      if(!!i.done !== !!includeDone || (!includeDone && on[i.id])) return false;
       if(g.cats.indexOf(i.cat) < 0) return false;
       if(todoTab !== 'all' && i.cat !== todoTab) return false;
       if(todoArea !== 'all' && TODO_AREA_CATS.indexOf(i.cat) >= 0 && todoAreaKey(i) !== todoArea) return false;
@@ -5053,19 +5104,20 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     tdEl('tdSlots').innerHTML = html;
   };
   renderTodoTabs = function(){
+    var on = tlMap();
     tdEl('tdGroups').innerHTML = T2_GROUPS.map(function(g){
-      var n = todoItems.filter(function(i){ return !i.done && g.cats.indexOf(i.cat) >= 0; }).length;
+      var n = todoItems.filter(function(i){ return !i.done && !on[i.id] && g.cats.indexOf(i.cat) >= 0; }).length;
       return '<button type="button" role="tab" data-t2="group" data-v="' + g.id + '" aria-selected="' + (g.id === t2Group) + '">' + g.name + '<span>' + n + '</span></button>';
     }).join('');
     var g = t2Group_();
-    var cats = g.cats.filter(function(c){ return todoItems.some(function(i){ return !i.done && i.cat === c; }); });
+    var cats = g.cats.filter(function(c){ return todoItems.some(function(i){ return !i.done && !on[i.id] && i.cat === c; }); });
     if(todoTab !== 'all' && cats.indexOf(todoTab) < 0) todoTab = 'all';
     var wrap = tdEl('tdSubsWrap');
     if(cats.length < 2 || t2Query){ wrap.className = 'td-tabwrap hide'; tdEl('tdTabs').innerHTML = ''; return; }
     wrap.className = 'td-tabwrap';
-    var total = todoItems.filter(function(i){ return !i.done && g.cats.indexOf(i.cat) >= 0; }).length;
+    var total = todoItems.filter(function(i){ return !i.done && !on[i.id] && g.cats.indexOf(i.cat) >= 0; }).length;
     tdEl('tdTabs').innerHTML = [{ id:'all', name:'All', n:total }].concat(cats.map(function(c){
-      return { id:c, name:t2CatName(c), n:todoItems.filter(function(i){ return !i.done && i.cat === c; }).length };
+      return { id:c, name:t2CatName(c), n:todoItems.filter(function(i){ return !i.done && !on[i.id] && i.cat === c; }).length };
     })).map(function(c){
       return '<button type="button" class="td-tab" role="tab" data-td="tab" data-v="' + c.id + '" aria-selected="' + (c.id === todoTab) + '">' + escapeHtml(c.name) + '<span class="n">' + c.n + '</span></button>';
     }).join('');
@@ -5089,7 +5141,21 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       '<button type="button" class="t2-qbtn" data-t2="qnext" aria-label="Next quote">&#8250;</button></div></div></div>' +
       (todoItems.some(function(i){ return i.cat === 'mindset' && !i.done; }) ? '<div class="t2-sec" style="margin-top:20px"><h2 class="td-h2" style="font-size:15px">Mindset</h2><span class="td-wkn">Tap Practice each day</span></div>' : '');
   }
+  // what moved to the timeline, in one line above the list
+  function tlRenderCard(){
+    var el = tdEl('tdOnCal'), m = tlMap(), ids = todoItems.filter(function(i){ return !i.done && m[i.id]; }).map(function(i){ return i.id; });
+    if(t2Query || t2Group !== 'todo' || !ids.length){ el.innerHTML = ''; return; }
+    function at(id){ var p = tlSpan(id); return p.any ? (p.day === 'any' ? 9e15 : tlDayMs(p.day)) : p.s; }
+    ids.sort(function(a, b){ return at(a) - at(b); });
+    var chev = '<svg class="t2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"' + (tlListOpen && ids.length > 1 ? ' style="transform:rotate(90deg)"' : '') + '><path d="M9 6l6 6-6 6"/></svg>';
+    function line(id){ return todoItem(id).title + ' · ' + (tlWaiting(id) ? 'did you finish it?' : tlWhen(id)); }
+    var one = ids.length === 1;
+    el.innerHTML = '<div class="tl-cal"><button type="button" ' + (one ? 'data-t2="open" data-id="' + escapeHtml(ids[0]) + '"' : 'data-t2="callist" aria-expanded="' + tlListOpen + '"') + '><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + TL_CAL + '</svg></span>' +
+      '<span class="tx"><b>On your calendar' + (one ? '' : ' · ' + ids.length) + '</b><small>' + escapeHtml((one || tlWaiting(ids[0]) ? '' : 'Next: ') + line(ids[0])) + '</small></span>' + chev + '</button>' +
+      (one || !tlListOpen ? '' : ids.map(function(id){ return '<button type="button" data-t2="open" data-id="' + escapeHtml(id) + '"><span class="tx"><b>' + escapeHtml(todoItem(id).title) + '</b><small>' + escapeHtml(tlWaiting(id) ? 'Did you finish it?' : tlWhen(id)) + '</small></span></button>'; }).join('')) + '</div>';
+  }
   renderTodoList = function(){
+    tlRenderCard();
     var list = tdEl('tdList');
     var shown = t2Query ? t2Search() : t2Visible(false);
     shown = todoSort(shown);
@@ -5106,7 +5172,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var mn = function(d){ return TODO_MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate(); };
     tdEl('tdWkLabel').textContent = t2WeekOff === 0 ? 'This week · ' + mn(mon) + ' – ' + mn(sun) : mn(mon) + ' – ' + mn(sun);
     var today = todoKey(new Date()), doneBy = todoDoneByDay(), planBy = {};
-    todoItems.forEach(function(it){ if(!it.done) todoPlanDatesOf(it).forEach(function(k){ (planBy[k] = planBy[k] || []).push(it); }); });
+    var on = tlMap();
+    todoItems.forEach(function(it){ if(!it.done) (on[it.id] ? tlDays(it.id) : todoPlanDatesOf(it)).forEach(function(k){ (planBy[k] = planBy[k] || []).push(it); }); });
     var html = '';
     for(var i = 0; i < 7; i++){
       var d = new Date(mon); d.setDate(mon.getDate() + i);
@@ -5141,7 +5208,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var h = '<span class="t2-cat" style="background:' + (T2_COLORS[it.cat] || '#5A5F6B') + '">' + escapeHtml(t2CatName(it.cat)) + '</span>' +
       '<h3 id="tdSheetTitle">' + escapeHtml(it.title) + '</h3>';
     var where = [todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean).join(' · ');
-    var st = it.done ? 'Done' : it.slot === 'weekend' ? 'In This week' : '';
+    var onCal = !it.done && !!tlMap()[it.id];
+    var st = it.done ? 'Done' : onCal ? (tlWaiting(it.id) ? 'Was on your calendar, ' : 'On your calendar, ') + tlWhen(it.id) : it.slot === 'weekend' ? 'In This week' : '';
     if(where || st) h += '<div class="t2-meta">' + escapeHtml([where, st].filter(Boolean).join(' · ')) + '</div>';
     if(todoStr(it.note)) h += '<div class="t2-note">' + escapeHtml(it.note) + '</div>';
     var rows = [['Address', it.address], ['Hours', it.hours], ['Phone', it.phone]].filter(function(r){ return todoStr(r[1]); });
@@ -5160,9 +5228,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var ph = todoPhotoUrls(it);
     if(ph.length) h += '<div class="td-thumbs">' + ph.map(function(src, pi){ return '<button type="button" class="td-thumb" data-td="photo" data-id="' + id + '" data-v="' + pi + '" aria-label="Open photo ' + (pi + 1) + ' of ' + ph.length + '"><img src="' + src + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div>';
     var pl = todoPlanDatesOf(it);
-    if(pl.length && !it.done) h += '<div class="t2-plans">' + pl.map(function(k){ return '<span>' + escapeHtml(todoPlanLabel(k)) + '<button type="button" data-td="rmplan" data-id="' + id + '" data-v="' + k + '" aria-label="Remove ' + escapeHtml(todoPlanLabel(k)) + '">×</button></span>'; }).join('') + '</div>';
+    if(pl.length && !it.done && !onCal) h += '<div class="t2-plans">' + pl.map(function(k){ return '<span>' + escapeHtml(todoPlanLabel(k)) + '<button type="button" data-td="rmplan" data-id="' + id + '" data-v="' + k + '" aria-label="Remove ' + escapeHtml(todoPlanLabel(k)) + '">×</button></span>'; }).join('') + '</div>';
     h += '<div class="t2-acts">';
-    if(!it.done){
+    if(onCal){
+      h += tlWaiting(it.id) ? '<button type="button" class="td-btn tl-dark full" data-t2="ask" data-id="' + id + '">Did you finish it?</button>'
+        : '<button type="button" class="td-btn tl-dark full" data-t2="see" data-id="' + id + '">See it on your timeline</button>' +
+          '<button type="button" class="td-btn" data-t2="put" data-id="' + id + '">Change the time</button><button type="button" class="td-btn" data-t2="back" data-id="' + id + '">Back to To Do</button>' +
+          '<button type="button" class="td-btn full" data-td="check" data-id="' + id + '">Mark as done</button>';
+    } else if(!it.done && t2GroupOf(it.cat).id === 'todo'){
+      h += '<button type="button" class="td-btn tl-dark full" data-t2="put" data-id="' + id + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + TL_CAL + '</svg>Put on calendar</button>' +
+        (it.slot === 'weekend' ? '<button type="button" class="td-btn" data-td="later" data-id="' + id + '">Back to later</button>' : '<button type="button" class="td-btn" data-td="week" data-id="' + id + '">Do this week</button>') +
+        '<button type="button" class="td-btn" data-td="check" data-id="' + id + '">Mark as done</button>';
+    } else if(!it.done){
       h += it.slot === 'weekend'
         ? '<button type="button" class="td-btn" data-td="later" data-id="' + id + '">Back to later</button>'
         : '<button type="button" class="td-btn primary" data-td="week" data-id="' + id + '">Do this week</button>';
@@ -5195,6 +5272,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(act === 'group'){ t2Group = v; todoTab = 'all'; todoArea = 'all'; t2ShowDone = false; try{ localStorage.setItem('dtk_todo_group', v); }catch(e){} renderTodo(); }
     else if(act === 'open' || act === 'qopen'){ t2Sheet = id; t2RenderSheet(); }
     else if(act === 'close'){ t2Sheet = null; t2RenderSheet(); }
+    else if(act === 'callist'){ tlListOpen = !tlListOpen; tlRenderCard(); }
+    else if(act === 'put') tlOpen(id);
+    else if(act === 'see') tlGo(id);
+    else if(act === 'ask'){ t2Sheet = null; t2RenderSheet(); tlAsk(id); }
+    else if(act === 'back'){ t2Sheet = null; t2RenderSheet(); tlBack(id); }
     else if(act === 'qprev'){ t2Quote--; t2RenderQuote(); }
     else if(act === 'qnext'){ t2Quote++; t2RenderQuote(); }
   }
@@ -5398,7 +5480,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       }
       // two logged pieces back to back (unless one has notes or steps of its own): one row, edited as one
       if(last && last.type === it.type && Math.abs(last.e - it.s) < 60000 && last.state === 'logged' && it.state === 'logged' &&
-         (last.label || '') === (it.label || '') && String(last.ref).indexOf('session:') === 0 && String(it.ref).indexOf('session:') === 0 &&
+         (last.label || '') === (it.label || '') && (t4Src(last.ref) || {}).todo === (t4Src(it.ref) || {}).todo && String(last.ref).indexOf('session:') === 0 && String(it.ref).indexOf('session:') === 0 &&
          !t4HasExtra(last.ref) && !t4HasExtra(it.ref)){
         last.e = Math.max(last.e, it.e); last.ref += '+' + it.ref;
         return;
@@ -5523,6 +5605,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           var srcB = t4Src(r.ref);
           if(srcB && srcB.subs && srcB.subs.length) sub = (sub ? sub + ' · ' : '') + srcB.subs.filter(function(x){ return x.done; }).length + '/' + srcB.subs.length + ' steps';
           if(srcB && srcB.note) sub = (sub ? sub + ' · ' : '') + String(srcB.note).split('\n')[0].slice(0, 40);
+          var from = '', fromIt = srcB && srcB.todo ? todoItem(srcB.todo) : null;
+          if(fromIt) from = !planned && !isNow && tlWaiting(srcB.todo) ? '<span class="t4-from ask" data-tl-ask="' + escapeHtml(srcB.todo) + '">Did you finish?</span>'
+            : '<span class="t4-from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7h8M12 16h8"/></svg>From To Do</span>';
           var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
           var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
           var iconCol = planned || (isNow && r.split && pct < .5) ? col : '#FFFFFF';   // stays readable until the fill reaches it
@@ -5534,16 +5619,17 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           } else if(isNow){
             var C = 2 * Math.PI * 10;
             end = '<span class="t4-end"><svg viewBox="0 0 26 26" class="t4-ring" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="' + t4Tint(col, .22) + '" stroke-width="3"/><circle cx="13" cy="13" r="10" fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (C * (r.split ? pct : 1)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 13 13)"/></svg></span>';
-          } else if(r.ref !== 'active'){
+          } else if(from.indexOf('data-tl-ask') > 0) end = '<span class="t4-end t4-wait" aria-hidden="true"></span>';
+          else if(r.ref !== 'active'){
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
           var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
-          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (from.indexOf('data-tl-ask') > 0 ? ' wait' : '') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
             '<span class="t4-info"><span class="t4-when">' + escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur)) + '</span>' +
-            '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') +
+            '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + from +
               (isNow && isToday ? '<span class="t4-focus" role="button" tabindex="0" data-focus="1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>' + (fxGet() ? 'Focusing' : 'Focus') + '</span>' : '') + '</span>' +
             end +
             (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
@@ -6977,6 +7063,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       freeSegments(Math.max(a, from), Math.min(z, end)).forEach(function(g){
         var row = b.kind === 'break' ? { brk:true } : { type:b.type, planned:true };
         if(b.kind !== 'break' && b.label) row.label = b.label;
+        if(b.todo) row.todo = b.todo;
+        if(b.todoOk) row.todoOk = true;
         if(z > end) row.go = true;
         row.start = iso(g[0]); row.end = iso(g[1]); took.push(row);
       });
@@ -7187,7 +7275,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 9:52 AM';
+  var APP_VERSION = 'Dec 24, 10:07 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7443,6 +7531,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         if(b.label) row.label = b.label;
         if(b.note) row.note = b.note;
         if(b.subs) row.subs = b.subs;
+        if(b.todo) row.todo = b.todo;
+        if(b.todoOk) row.todoOk = true;
         sessions.push(row);
       });
     }
@@ -8155,6 +8245,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       } else {
         var nb = type === 'break' ? { kind:'break', start:iso(s), end:iso(e) } : { kind:'work', type:type, start:iso(s), end:iso(e) };
         beExtra(nb); if(d.src.rep) nb.rep = d.src.rep;
+        if(d.src.todo && type !== 'break'){ nb.todo = d.src.todo; if(d.src.todoOk) nb.todoOk = true; }
         var al = d.alerts === undefined ? d.src.alerts : d.alerts; if(Array.isArray(al)) nb.alerts = al;
         beDropJoined(d);
         eat.forEach(function(x){ var i = sessions.indexOf(x); if(i >= 0) sessions.splice(i, 1); });
@@ -8284,6 +8375,282 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   window.addEventListener('mousemove', function(e){ if(t4Drag && Date.now() - t4Touch > 1000) t4Move(e.clientX, e.clientY); });
   window.addEventListener('mouseup', function(){ if(t4Drag && Date.now() - t4Touch > 1000) t4Up(!t4Drag.on); });
   dialListCard.addEventListener('contextmenu', function(e){ if(e.target.closest('.t4b')) e.preventDefault(); });
+  // ---------- a to-do that gets a time moves onto the timeline ----------
+  // The block (or all-day task) carries the to-do's id. Nothing is kept on the to-do itself, so
+  // deleting, moving or undoing the block always leaves the task in exactly one place.
+  var tlPickS = null, tlAsked = {}, tlAskId = null, tlHiddenAt = 0, tlListOpen = false;
+  function tlSpan(id){                                                  // when it is (or was) planned
+    var m = tlMap()[id]; if(!m) return null;
+    var src = m.plan.length ? m.plan : m.ad.length ? [] : m.ses;
+    if(!src.length) return { day:m.ad[0].day, any:true };
+    return { s:Math.min.apply(null, src.map(function(b){ return msOf(b.start); })), e:Math.max.apply(null, src.map(function(b){ return msOf(b.end); })) };
+  }
+  function tlDays(id){                                                  // the days it's on, as YYYY-MM-DD
+    var p = tlSpan(id); if(!p) return [];
+    return p.any ? (p.day === 'any' ? [] : [p.day]) : [dayKey(p.s)];
+  }
+  function tlDayMs(key){ var p = key.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }
+  function tlWhen(id){
+    var p = tlSpan(id); if(!p) return '';
+    if(p.any) return p.day === 'any' ? 'Anytime' : dayName(tlDayMs(p.day));
+    return dayName(p.s) + ', ' + fmtTod(p.s);
+  }
+  // its time is over and you haven't said yet whether you did it
+  function tlWaiting(id){
+    var m = tlMap()[id]; if(!m || m.plan.length || m.ad.length || !m.ses.length) return false;
+    var it = todoItem(id); return !!it && !it.done;
+  }
+  function tlSnap(id){ var it = todoItem(id); return { base:undoSnap(), allday:JSON.stringify(allday), id:id, item:it ? JSON.stringify(it) : '' }; }
+  function tlRestore(sn){
+    allday = JSON.parse(sn.allday); tlSaveAllday0();
+    if(sn.item){
+      var o = JSON.parse(sn.item), at = -1;
+      todoItems.forEach(function(x, i){ if(x.id === sn.id) at = i; });
+      if(at >= 0) todoItems[at] = o; else todoItems.push(o);
+      todoPersist();
+    }
+    undoRestore(sn.base); renderAllday(true); renderTodo();
+  }
+  // take every trace of it off the calendar. Time it logged by itself goes too: you said you didn't do it
+  function tlDetach(id){
+    var mine = function(b){ return b.todo === id && !b.todoOk; };
+    plan = plan.filter(function(b){ return !mine(b); });
+    allday = allday.filter(function(a){ return !(a.todo === id && !a.done); });
+    sessions = sessions.filter(function(x){ return !mine(x); });
+  }
+  function tlSaveAll(){ saveJson('dtk_plan', plan); saveAllday(); saveSessions(sessions); }
+  function tlRefresh(){ dialAfterEdit(); renderAllday(true); renderTodo(); }
+  function tlDone(id, at){                                              // finished: tick it off, and drop what was still ahead
+    var it = todoItem(id); if(!it) return;
+    var now = Date.now(), sn = tlSnap(id), off = 0;
+    plan = plan.filter(function(b){ if(b.todo === id && !b.todoOk && msOf(b.start) > now){ off++; return false; } return true; });
+    allday = allday.filter(function(a){ if(a.todo === id && !a.done){ off++; return false; } return true; });
+    plan.concat(sessions).forEach(function(b){ if(b.todo === id) b.todoOk = true; });
+    it.done = true; it.doneAt = at || now;
+    todoPersist(); tlSaveAll(); tlRefresh();
+    undoBar(it.title + ' is done' + (off ? ' and off your calendar' : ''), null, function(){ tlRestore(sn); });
+  }
+  function tlBack(id){
+    var it = todoItem(id); if(!it) return;
+    var sn = tlSnap(id);
+    tlDetach(id); tlSaveAll(); tlRefresh();
+    undoBar(it.title + ' is back on To Do', null, function(){ tlRestore(sn); });
+  }
+  // the to-do was deleted: take what's ahead off the calendar, leave logged time alone
+  function tlForget(id){
+    var now = Date.now();
+    plan = plan.filter(function(b){ return !(b.todo === id && msOf(b.start) > now); });
+    allday = allday.filter(function(a){ return !(a.todo === id && !a.done); });
+    plan.concat(sessions).concat(allday).forEach(function(b){ if(b.todo === id) delete b.todo; });
+    tlSaveAll(); tlRefresh();
+  }
+  function tlRename(id, was, now){
+    if(was === now) return;
+    var a = was.slice(0, 60), b = now.slice(0, 60), hit = false;
+    plan.concat(allday).forEach(function(x){ if(x.todo === id && x.label === a){ x.label = b; hit = true; } });
+    if(hit){ saveJson('dtk_plan', plan); saveAllday(); tlRefresh(); }
+  }
+  // an all-day task that came from To Do: ticking it here ticks it there, and the other way round
+  var tlSaveAllday0 = saveAllday;
+  saveAllday = function(){
+    var ch = false;
+    allday.forEach(function(a){
+      var it = a.todo ? todoItem(a.todo) : null; if(!it) return;
+      if(a.done && !a.todoDone){ a.todoDone = true; if(!it.done){ it.done = true; it.doneAt = Date.parse(a.doneAt) || Date.now(); ch = true; } }
+      else if(!a.done && a.todoDone){ delete a.todoDone; if(it.done){ it.done = false; it.doneAt = 0; ch = true; } }
+    });
+    if(ch) todoPersist();
+    tlSaveAllday0();
+  };
+
+  // ---- the sheet: choose when, or say how it went ----
+  var tlOv = document.createElement('div');
+  tlOv.id = 'tlSheet'; tlOv.className = 'modal-overlay t2-sheetwrap'; tlOv.style.display = 'none';
+  tlOv.innerHTML = '<div class="t2-sheet" role="dialog" aria-modal="true" aria-labelledby="tlTitle"><div class="t2-grab" aria-hidden="true"></div><div id="tlBody"></div></div>';
+  document.body.appendChild(tlOv);
+  function tlClose(){ tlOv.style.display = 'none'; tlPickS = null; tlAskId = null; }
+  function tlFree(day, len){                                            // first gap that day that fits, so nothing has to move
+    var t0 = startOfToday(), start = day === t0 ? Math.ceil(Date.now() / 300000) * 300000 : day + 9 * 3600000, from = start;
+    var id = tlPickS && tlPickS.id;
+    plan.slice().sort(byStart).forEach(function(b){ if(b.todo === id) return; if(msOf(b.start) < from + len && msOf(b.end) > from) from = Math.ceil(msOf(b.end) / 300000) * 300000; });
+    return from + len <= addDays(day, 1) ? from : start;
+  }
+  function tlOpen(id, day){
+    var it = todoItem(id); if(!it) return;
+    var cats = timeCategories.filter(function(c){ return !c.hidden; });
+    if(!cats.length){ uiAlert('Add a category on the Time page first.'); return; }
+    var p = tlSpan(id), m = tlMap()[id], t0 = startOfToday(), old = m ? m.plan[0] || m.ses[0] || null : null;
+    var len = p && !p.any ? Math.max(5 * MIN_MS, p.e - p.s) : 3600000;
+    var ahead = todoPlanDatesOf(it).map(tlDayMs).filter(function(x){ return x >= t0; })[0];
+    if(day === undefined || day < t0) day = p && !p.any && p.s > Date.now() ? dayStart(p.s) : p && p.any && p.day !== 'any' && tlDayMs(p.day) >= t0 ? tlDayMs(p.day) : ahead || t0;
+    var type = old ? old.type : m && m.ad[0] ? adType(m.ad[0]) : 'productive';
+    if(!timeCategories.some(function(c){ return c.id === type; })) type = cats[0].id;
+    tlPickS = { id:id, any:!!(p && p.any), day:day, len:len, type:type, mins:m && m.ad[0] ? m.ad[0].minutes : 30, touched:false, err:'', moving:!!p };
+    if(p && !p.any && p.s > Date.now() && dayStart(p.s) === day){ tlPickS.from = p.s; tlPickS.touched = true; }
+    else tlPickS.from = tlFree(day, len);
+    if(!tlPickS.touched && day === t0 && tlPickS.from + len > addDays(t0, 1)){ tlPickS.day = addDays(t0, 1); tlPickS.from = tlFree(tlPickS.day, len); }   // too late today
+    t2Sheet = null; tdEl('tdSheet').style.display = 'none';
+    tlPickRender(); tlHideBar(); tlOv.style.display = 'flex';
+  }
+  function tlChip(attr, v, label, on, dot){
+    return '<button type="button" class="installment-chip" ' + attr + '="' + escapeHtml(String(v)) + '" data-selected="' + !!on + '" aria-pressed="' + !!on + '">' + (dot ? '<i style="background:' + dot + '"></i>' : '') + escapeHtml(label) + '</button>';
+  }
+  function tlPickRender(){
+    var d = tlPickS, it = d && todoItem(d.id); if(!it){ tlClose(); return; }
+    var t = startOfToday(), tm = addDays(t, 1), other = d.day !== t && d.day !== tm;
+    var cats = timeCategories.filter(function(c){ return !c.hidden || c.id === d.type; });
+    document.getElementById('tlBody').innerHTML =
+      '<div class="tl-head"><h3 id="tlTitle">' + escapeHtml(it.title) + '</h3><button type="button" class="sm-x" data-tl="close" aria-label="Close">✕</button></div>' +
+      '<div class="installment-label">Day</div><div class="installment-chips">' + tlChip('data-tl-day', t, 'Today', d.day === t) + tlChip('data-tl-day', tm, 'Tomorrow', d.day === tm) +
+        '<label class="installment-chip tl-date" data-selected="' + other + '"><span id="tlDateTx"></span><input type="date" id="tlDate" aria-label="Pick a day" min="' + dayKey(t) + '" value="' + dayKey(d.day) + '"></label></div>' +
+      '<div class="installment-label">Time</div><div class="installment-chips">' + tlChip('data-tl-any', 0, 'Set a time', !d.any) + tlChip('data-tl-any', 1, 'Any time that day', d.any) + '</div>' +
+      (d.any ? '<div class="installment-label">About how long</div><div class="installment-chips">' + [10, 15, 30, 45, 60].map(function(m){ return tlChip('data-tl-min', m, m + ' min', m === d.mins); }).join('') + '</div>'
+        : '<div class="be-times"><div><label class="installment-label" for="tlFrom">From</label><input class="modal-input" id="tlFrom" type="time" value="' + dialHM(d.from) + '"></div>' +
+          '<div><label class="installment-label" for="tlTo">To</label><input class="modal-input" id="tlTo" type="time" value="' + dialHM(d.from + d.len) + '"></div></div>') +
+      '<div class="installment-label tl-gap">Category</div><div class="installment-chips be-cats">' + cats.map(function(c){ return tlChip('data-tl-cat', c.id, c.label, c.id === d.type, dialColor(c.id)); }).join('') + '</div>' +
+      '<div class="de-err" id="tlErr" role="alert"></div><button type="button" class="td-btn tl-main" id="tlSaveBtn" data-tl="save"></button><div class="tl-note" id="tlNote"></div>';
+    tlPickSync();
+  }
+  // refresh the words without rebuilding the sheet: rebuilding would close the iPhone's date or time wheel mid-spin
+  function tlPickSync(){
+    var d = tlPickS, t = startOfToday(), tm = addDays(t, 1), other = d.day !== t && d.day !== tm, note = '', el = function(id){ return document.getElementById(id); };
+    if(!d.any){
+      var hit = plan.filter(function(b){ return b.todo !== d.id && msOf(b.start) < d.from + d.len && msOf(b.end) > d.from; });
+      if(hit.length) note = bName(hit[0]) + (hit.length > 1 ? ' and ' + (hit.length - 1) + ' more' : '') + (hit.length > 1 ? ' move' : ' moves') + ' later to make room.';
+      if(el('tlFrom').value !== dialHM(d.from)) el('tlFrom').value = dialHM(d.from);
+      if(el('tlTo').value !== dialHM(d.from + d.len)) el('tlTo').value = dialHM(d.from + d.len);
+    }
+    tlOv.querySelectorAll('[data-tl-day]').forEach(function(b){ var on = +b.getAttribute('data-tl-day') === d.day; b.setAttribute('data-selected', on); b.setAttribute('aria-pressed', on); });
+    tlOv.querySelector('.tl-date').setAttribute('data-selected', other);
+    el('tlDateTx').textContent = other ? dayName(d.day) : 'Pick a day';
+    el('tlErr').textContent = d.err;
+    el('tlSaveBtn').textContent = 'Move to ' + (d.day === t ? 'today' : d.day === tm ? 'tomorrow' : dayName(d.day));
+    el('tlNote').textContent = note || (d.moving ? '' : 'It moves off your to-do list and onto your timeline.');
+  }
+  function tlSave(){
+    var d = tlPickS, it = d && todoItem(d.id); if(!it){ tlClose(); return; }
+    var s = d.from, e = d.from + d.len, moved = 0;
+    if(d.day < startOfToday() || (!d.any && s < Date.now() - MIN_MS)){ d.err = 'That time has already passed. Pick a later one.'; if(tlOv.style.display === 'none') uiAlert(d.err); else tlPickSync(); return; }
+    if(!d.any && d.len > 16 * 3600000){ d.err = 'That’s longer than 16 hours. Check the times.'; tlPickSync(); return; }
+    var sn = tlSnap(d.id), m = tlMap()[d.id], old = m ? m.plan[0] || m.ses[0] : null;
+    tlDetach(d.id);
+    if(d.any) allday.push({ id:'ad_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label:it.title.slice(0, 60), minutes:d.mins, day:adKey(d.day), cat:d.type, done:false, todo:d.id });
+    else {
+      var nb = { kind:'work', type:d.type, start:iso(s), end:iso(e), label:it.title.slice(0, 60), todo:d.id };
+      if(old){ ['note', 'subs', 'alerts'].forEach(function(k){ if(old[k]) nb[k] = old[k]; }); if(old.label) nb.label = old.label; }
+      moved = planInsert([nb], null, false);
+    }
+    it.planDates = []; it.planDate = '';
+    todoPersist(); tlSaveAll(); syncPlan();
+    var msg = 'Moved to ' + (d.day === startOfToday() ? 'today' : d.day === addDays(startOfToday(), 1) ? 'tomorrow' : dayName(d.day));
+    tlClose(); haptic(); tlRefresh();
+    undoBar(msg + movedMsg(moved), null, function(){ tlRestore(sn); });
+  }
+  function tlGo(id){                                                    // show it on the timeline
+    var p = tlSpan(id); if(!p) return;
+    t2Sheet = null; tdEl('tdSheet').style.display = 'none';
+    setMode('time'); t3SetLook('timeline'); goDay(p.any ? (p.day === 'any' ? startOfToday() : Math.max(startOfToday(), tlDayMs(p.day))) : p.s);
+    setTimeout(function(){
+      var i = -1; plan.forEach(function(b, n){ if(b.todo === id && i < 0) i = n; });
+      var el = i >= 0 ? dialListCard.querySelector('[data-drag="' + i + '"]') : null;
+      if(el) scEl().scrollTo({ top:scEl().scrollTop + el.getBoundingClientRect().top - window.innerHeight * .35 });
+    }, 60);
+  }
+
+  // ---- when its time is over: did you do it? ----
+  function tlTomorrow(p){ var base = Math.max(dayStart(p.s), startOfToday()); return dialFromHM(addDays(base, 1), dialHM(p.s)); }
+  function tlAsk(id){
+    var it = todoItem(id), p = tlSpan(id); if(!it || !p || !tlWaiting(id)) return;
+    tlAskId = id; tlAsked[id] = 1;
+    var opt = function(act, ic, t, s){ return '<button type="button" class="tl-opt" data-tl="' + act + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic + '</svg></span><span><b>' + t + '</b><small>' + escapeHtml(s) + '</small></span></button>'; };
+    document.getElementById('tlBody').innerHTML =
+      '<div class="tl-head"><h3 id="tlTitle">Did you finish “' + escapeHtml(it.title) + '”?</h3><button type="button" class="sm-x" data-tl="close" aria-label="Ask me later">✕</button></div>' +
+      '<div class="t2-meta">Planned for ' + escapeHtml((dayStart(p.s) === startOfToday() ? '' : dayName(p.s) + ', ') + t4Range(p.s, p.e)) + '</div>' +
+      '<button type="button" class="td-btn tl-main" data-tl="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>Yes, done</button>' +
+      opt('tmrw', '<path d="M5 12h14M13 6l6 6-6 6"/>', 'Move to tomorrow', 'Same time, ' + fmtTod(tlTomorrow(p))) +
+      opt('other', TL_CAL, 'Pick another time', 'Any day you like') +
+      opt('back', '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 015 5v1"/>', 'Back to To Do', 'Off the calendar, back on your list') +
+      '<div class="tl-note">Moving it or sending it back also takes this time off your log.</div>';
+    tlHideBar(); tlOv.style.display = 'flex';
+  }
+  function tlHideBar(){ document.getElementById('uBar').style.display = 'none'; var q = document.getElementById('qUndoToast'); if(q) q.style.display = 'none'; }   // it would cover the sheet's buttons
+  function tlBusy(){                                                    // never pops up over something you're doing
+    if(document.hidden || (mode !== 'time' && mode !== 'todo') || (t4Drag && t4Drag.on) || todoDrag) return true;
+    var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return Array.prototype.some.call(document.querySelectorAll('.modal-overlay, #calmSheet, #fxScreen, #tdLightbox, .q-undo'), function(el){ return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; });
+  }
+  function tlCheck(){
+    var m = tlMap(), next = Object.keys(m).filter(function(id){ return !tlAsked[id] && tlWaiting(id); })[0];
+    if(next && !tlBusy()) tlAsk(next);
+  }
+  setTimeout(tlCheck, 1800); setInterval(tlCheck, 5000);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ tlHiddenAt = Date.now(); return; }
+    if(Date.now() - tlHiddenAt > 20 * MIN_MS) tlAsked = {};             // back after a while: ask again if you skipped it
+    setTimeout(tlCheck, 900);
+  });
+  tlOv.addEventListener('click', function(e){
+    if(e.target === tlOv){ tlClose(); return; }
+    var q = function(a){ var x = e.target.closest('[' + a + ']'); return x ? x.getAttribute(a) : null; }, v, d = tlPickS, id = tlAskId, p;
+    if((v = q('data-tl')) !== null){
+      if(v === 'close') tlClose();
+      else if(v === 'save') tlSave();
+      else if(!id || !tlWaiting(id)) tlClose();
+      else if(v === 'yes'){ p = tlSpan(id); tlClose(); haptic(); tlDone(id, p.e); }
+      else if(v === 'back'){ tlClose(); tlBack(id); }
+      else if(v === 'other'){ tlAskId = null; tlOpen(id); }
+      else if(v === 'tmrw'){
+        p = tlSpan(id); var s = tlTomorrow(p); tlClose();
+        var m = tlMap()[id].ses[0];
+        tlPickS = { id:id, any:false, day:dayStart(s), from:s, len:p.e - p.s, type:m.type, err:'', moving:true }; tlSave();
+      }
+      return;
+    }
+    if(!d) return;
+    if((v = q('data-tl-day')) !== null){ d.day = +v; tlMoveDay(); }
+    else if((v = q('data-tl-any')) !== null){ d.any = v === '1'; d.err = ''; tlPickRender(); }
+    else if((v = q('data-tl-min')) !== null){ d.mins = +v; tlPickRender(); }
+    else if((v = q('data-tl-cat')) !== null){ d.type = v; tlPickRender(); }
+  });
+  function tlMoveDay(){                                                 // a time you chose stays; otherwise the first free one that day
+    var d = tlPickS; d.err = '';
+    d.from = d.touched ? dialFromHM(d.day, dialHM(d.from)) : tlFree(d.day, d.len);
+    tlPickSync();
+  }
+  tlOv.addEventListener('change', function(e){
+    var d = tlPickS, v = e.target.value; if(!d) return;
+    if(e.target.id === 'tlDate'){ if(v){ d.day = tlDayMs(v); tlMoveDay(); } return; }
+    var x = dialFromHM(d.day, v); if(isNaN(x)) return;
+    if(e.target.id === 'tlFrom') d.from = x;                            // moving the start keeps the length
+    if(e.target.id === 'tlTo') d.len = (x <= d.from ? addDays(x, 1) : x) - d.from;
+    d.touched = true; d.err = ''; tlPickSync();
+  });
+  // tapping "Did you finish?" on the timeline row
+  dialListCard.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-tl-ask]'); if(!b) return;
+    e.stopPropagation(); e.preventDefault(); tlAsk(b.getAttribute('data-tl-ask'));
+  }, true);
+  // on a block or all-day task that came from To Do, Delete is "Back to To Do"
+  function tlFrom(b){ return b && b.todo && !b.todoOk && !b.done && todoItem(b.todo) && !todoItem(b.todo).done ? b.todo : null; }
+  var tlShow0 = beShow;
+  beShow = function(){ var r = tlShow0.apply(this, arguments); beEl('deDelete').textContent = dialEdit && tlFrom(dialEdit.src) ? 'Back to To Do' : 'Delete'; return r; };
+  var tlDel0 = dialDeleteEdit;
+  dialDeleteEdit = function(){
+    var id = dialEdit && tlFrom(dialEdit.src); if(!id) return tlDel0.apply(this, arguments);
+    if(beGone(dialEdit)) return;
+    dialCloseEdit(); tlBack(id);
+  };
+  var tlAdOpen0 = adOpen;
+  adOpen = function(id){
+    var r = tlAdOpen0.apply(this, arguments), it = id ? allday.filter(function(x){ return x.id === id; })[0] : null;
+    if(tlFrom(it)) document.getElementById('adDelete').textContent = 'Back to To Do';
+    return r;
+  };
+  document.getElementById('adDelete').addEventListener('click', function(e){
+    var it = allday.filter(function(x){ return x.id === adEditId; })[0], id = tlFrom(it); if(!id) return;
+    e.stopImmediatePropagation(); adClose(); tlBack(id);
+  }, true);
+
   viewMonth = currentMonthKey();   // History needs a month before this first draw
   if(mode === 'time') render(); renderDial(true); renderAllday(true); dsRender(true);
 

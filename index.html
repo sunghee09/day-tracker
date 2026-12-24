@@ -1508,7 +1508,19 @@
           <input class="modal-input st-time" id="stRemTime" type="time" value="09:00">
         </div>
       </div>
-      <p class="st-note">The app shows the reminder when it's open at or after this time. In the iPhone app it also comes as a phone alert.</p>
+      <div class="st-group" style="margin-top:12px">
+        <div class="st-row">
+          <span class="st-ic" style="background:#3A2A22;color:#F2B544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3.5M4.5 10.5l2 1.5M19.5 10.5l-2 1.5"/></svg></span>
+          <span class="st-tx"><label class="st-t" for="stMisOn" style="display:block">Unfinished tasks</label><span class="st-s" style="display:block">The next morning, if you didn’t do it on its day</span></span>
+          <span class="st-sw"><input type="checkbox" id="stMisOn" checked><span></span></span>
+        </div>
+        <div class="st-row">
+          <span class="st-ic" style="background:#22303A;color:#7CB7E8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <span class="st-tx"><label class="st-t" for="stMisTime" style="display:block">Remind me at</label></span>
+          <input class="modal-input st-time" id="stMisTime" type="time" value="06:00">
+        </div>
+      </div>
+      <p class="st-note">Reminders come as a phone alert in the iPhone app. They also show here when the app is open at or after that time.</p>
 
       <div class="st-sec">Alerts</div>
       <div class="st-group">
@@ -5870,8 +5882,51 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var k = todoKey(new Date());
     return todoItems.filter(function(it){ return !it.done && todoPlanDatesOf(it).indexOf(k) >= 0; });
   }
+  // the morning after: tasks set for a day that didn't get done (repeating ones have their own next time, so they don't count)
+  var MIS_KEY = 'dtk_missed_remind', MIS_SEEN_KEY = 'dtk_missed_seen';
+  var misCfg = (function(){
+    try{ var v = JSON.parse(localStorage.getItem(MIS_KEY) || 'null');
+      if(v && typeof v.time === 'string' && /^\d{2}:\d{2}$/.test(v.time)) return { on: v.on !== false, time: v.time };
+    }catch(e){}
+    return { on: true, time: '06:00' };
+  })();
+  function misNames(k){                                                   // k: the day, as YYYY-MM-DD
+    var out = [], had = {}, last = {};
+    allday.forEach(function(a){ if(!a.done && !a.rep && a.day === k){ out.push(a.label); if(a.todo) had[a.todo] = 1; } });
+    var bl = plan.concat(sessions).filter(function(b){ return b.todo && !b.todoOk; });    // a to-do you gave a time, until you say you did it
+    bl.forEach(function(b){ var d = adKey(msOf(b.start)); if(!last[b.todo] || d > last[b.todo]) last[b.todo] = d; });
+    bl.forEach(function(b){ var it = todoItem(b.todo); if(!it || it.done || had[b.todo] || last[b.todo] !== k) return; had[b.todo] = 1; out.push(it.title); });
+    return out;
+  }
+  function misAt(day){ var p = misCfg.time.split(':'), d = new Date(day); d.setDate(d.getDate() + 1); d.setHours(+p[0], +p[1], 0, 0); return d.getTime(); }
+  function misItems(now){                                                 // the phone alerts, one for each day that has something open
+    if(!misCfg.on) return [];
+    var days = {}, y = adKey(addDays(startOfToday(), -1));
+    allday.forEach(function(a){ if(!a.done && /^\d{4}-\d\d-\d\d$/.test(a.day || '')) days[a.day] = 1; });
+    plan.concat(sessions).forEach(function(b){ if(b.todo && !b.todoOk) days[adKey(msOf(b.start))] = 1; });
+    return Object.keys(days).filter(function(k){ return k >= y; }).map(function(k){
+      var n = misNames(k), at = misAt(tlDayMs(k)); if(!n.length || at <= now + 30000) return null;
+      return { id:nHash('mis' + k), at:at, sound:t4Cfg().sound, title:n.length === 1 ? 'Not done yesterday' : n.length + ' tasks not done yesterday',
+        body:n.length === 1 ? n[0] + '. Do it today, or pick another day.' : n.slice(0, 3).join(', ') + (n.length > 3 ? ' + ' + (n.length - 3) + ' more' : '') };
+    }).filter(Boolean);
+  }
+  function misSave(){ try{ localStorage.setItem(MIS_KEY, JSON.stringify(misCfg)); }catch(e){} document.getElementById('stMisTime').disabled = !misCfg.on; remCheck(); nativeSync(); }
+  function misBanner(el){                                                 // true: it has something to show
+    var seen = ''; try{ seen = localStorage.getItem(MIS_SEEN_KEY) || ''; }catch(e){}
+    var t = adToday(), y = addDays(startOfToday(), -1), n = misCfg.on && seen !== t && Date.now() >= misAt(y) ? misNames(adKey(y)) : [];
+    if(!n.length) return false;
+    var sig = 'mis' + t + JSON.stringify(n);
+    if(el.getAttribute('data-sig') === sig && el.style.display !== 'none') return true;
+    el.setAttribute('data-sig', sig);
+    el.innerHTML = '<span class="st-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg></span>' +
+      '<div style="flex:1;min-width:0"><div class="rm-t">Not done yesterday</div><div class="rm-n">' + escapeHtml(n[0]) + (n.length > 1 ? ' <span style="color:var(--text-dim);font-weight:500">+ ' + (n.length - 1) + ' more</span>' : '') + '</div></div>' +
+      '<button type="button" class="rm-b" data-rm="late">Open</button><button type="button" class="rm-b" data-rm="lateok" aria-label="Dismiss for today">Got it</button>';
+    el.style.display = 'flex';
+    return true;
+  }
   function remCheck(){
     var el = document.getElementById('rmBanner');
+    if(misBanner(el)) return;
     var k = todoKey(new Date()), seen = '';
     try{ seen = localStorage.getItem(REM_SEEN_KEY) || ''; }catch(e){}
     var parts = remCfg.time.split(':'), d = new Date(), at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +parts[0], +parts[1]).getTime();
@@ -5889,6 +5944,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('rmBanner').addEventListener('click', function(e){
     var t = e.target; while(t && t !== this && !t.getAttribute('data-rm')) t = t.parentNode;
     if(!t || t === this) return;
+    if(/^late/.test(t.getAttribute('data-rm'))){
+      try{ localStorage.setItem(MIS_SEEN_KEY, adToday()); }catch(err){}
+      this.style.display = 'none';
+      if(t.getAttribute('data-rm') === 'late'){ setMode('time'); t3SetLook('timeline'); goDay(Date.now()); scEl().scrollTop = 0; }
+      remCheck(); return;                                                 // the other reminder may be waiting behind it
+    }
     try{ localStorage.setItem(REM_SEEN_KEY, todoKey(new Date())); }catch(err){}
     this.style.display = 'none';
     if(t.getAttribute('data-rm') === 'open'){
@@ -5904,6 +5965,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     document.getElementById('stRemOn').checked = remCfg.on;
     document.getElementById('stRemTime').value = remCfg.time;
     document.getElementById('stRemTime').disabled = !remCfg.on;
+    document.getElementById('stMisOn').checked = misCfg.on;
+    document.getElementById('stMisTime').value = misCfg.time;
+    document.getElementById('stMisTime').disabled = !misCfg.on;
     var pt = moneyPlanTotal();
     document.getElementById('stMoneyPlanVal').textContent = pt > 0 ? formatWon(pt) : 'Not set';
     var ns = typeof subs !== 'undefined' ? subs.filter(function(x){ return !x.end; }).length : 0;
@@ -5925,6 +5989,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('stRemTime').addEventListener('change', function(){
     if(/^\d{2}:\d{2}$/.test(this.value)){ remCfg.time = this.value; remSave(); remCheck(); }
   });
+  document.getElementById('stMisOn').addEventListener('change', function(){ misCfg.on = this.checked; misSave(); });
+  document.getElementById('stMisTime').addEventListener('change', function(){ if(/^\d{2}:\d{2}$/.test(this.value)){ misCfg.time = this.value; misSave(); } });
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) remCheck(); });
   setInterval(remCheck, 60000);
   setTimeout(remCheck, 300);
@@ -7576,7 +7642,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 11:40 AM';
+  var APP_VERSION = 'Dec 24, 11:45 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7665,6 +7731,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           body: names.length ? names.slice(0, 3).join(', ') + (names.length > 3 ? ' + ' + (names.length - 3) + ' more' : '') : 'Open the app and plan your day' });
       }
     }
+    out = out.concat(misItems(now));
     // planned blocks: alerts before / at start / at end, as set in Settings or on the block
     var snd = t4Cfg().sound;
     (plan || []).forEach(function(b, i){

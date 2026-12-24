@@ -915,7 +915,21 @@
   .ad-lbl{ font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-dim); margin:14px 0 8px; }
   .ad-chips{ display:flex; flex-wrap:wrap; gap:8px; }
   .ad-err{ color:#FF7A8A; font-size:13px; min-height:18px; margin-top:8px; }
-  .ad-done{ width:100%; margin-top:6px; min-height:48px; padding:0 !important; }
+  .ad-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; } .ad-head .modal-title{ margin:0; }
+  .ad-namerow{ display:flex; align-items:center; gap:12px; } .ad-namerow .modal-input{ flex:1; min-width:0; margin:0; }
+  #adName.struck{ text-decoration:line-through; color:var(--text-dim); } #adHint{ margin:8px 0 0; } #adHint:empty{ display:none; }
+  .ad-ck{ flex:none; width:44px; height:44px; border-radius:50%; border:0; background:transparent; padding:0; font-size:0; cursor:pointer; position:relative; }
+  .ad-ck::before{ content:""; position:absolute; inset:6px; border-radius:50%; border:2.5px solid #B9AF9F; box-sizing:border-box; }
+  .ad-ck.on::before{ background:#E07A3F; border-color:#E07A3F; }
+  .ad-ck.on::after{ content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; font-weight:800; }
+  #adOverlay .modal-actions{ margin-top:10px; } #adSave{ width:100%; min-height:50px; }
+  .nosel, .nosel *{ -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; }
+  .ad-it.lift{ opacity:.25; } .ad-row.ad-into{ background:rgba(224,122,63,.10); border-radius:18px; }
+  .ds-d.ad-drop b{ box-shadow:0 0 0 3px #E07A3F; }
+  #adGhost{ position:fixed; left:0; top:0; z-index:1300; pointer-events:none; }
+  #adGhost .ic{ position:absolute; left:-31px; top:-46px; width:62px; height:62px; border-radius:20px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:25px; font-weight:800; box-shadow:0 14px 30px rgba(80,50,20,.28); }
+  #adGhost b{ position:absolute; left:0; top:-86px; transform:translateX(-50%); background:#2E2A24; color:#fff; font-size:14px; font-weight:700; padding:7px 12px; border-radius:12px; white-space:nowrap; }
+  #adGhost .ln{ display:none; position:absolute; left:-100vw; width:200vw; top:-1px; height:2px; background:#E07A3F; } #adGhost.line .ln{ display:block; }
   .ad-del{ display:block; width:100%; min-height:44px; margin-top:8px; border:0; background:transparent; color:#FF7A8A; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
   .ad-del.sure{ background:rgba(255,122,138,.12); border-radius:12px; }
   #adOverlay{ z-index:1300 !important; }
@@ -1321,7 +1335,7 @@
       <button class="undo" id="undoBtn" style="display:none;">undo last</button>
     </div>
 
-    <div class="ad-row" id="adRow" aria-label="Today"></div>
+    <div class="ad-row" id="adRow" aria-label="All day"></div>
     <div id="calDay" aria-label="All-day events"></div>
     <div class="t3-quick" aria-label="Quick starts">
       <div class="nudge-card qp-strip ch-strip" id="chStrip"></div>
@@ -1623,22 +1637,31 @@
   </div>
   <div class="modal-overlay" id="adOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="adTitle">
-      <div class="modal-title" id="adTitle">Today</div>
-      <p class="cl-p">Hold its circle to run a timer, or tap Mark as done to count the time below.</p>
-      <input type="text" class="modal-input" id="adName" maxlength="40" placeholder="Like: Text mom, Cancel card" autocomplete="off">
-      <div class="ad-lbl">Category</div>
-      <div class="ad-chips" id="adCats"></div>
-      <div class="ad-lbl">How long</div>
-      <div class="ad-chips" id="adMins"></div>
+      <div class="ad-head"><div class="modal-title" id="adTitle">All-day task</div><button type="button" class="sm-x" id="adCancel" aria-label="Close">✕</button></div>
+      <div class="ad-namerow"><input type="text" class="modal-input" id="adName" maxlength="60" placeholder="Like: Text mom, Cancel card" autocomplete="off" aria-label="Name"><button type="button" class="ad-ck" id="adDone" aria-label="Mark as done"></button></div>
+      <p class="cl-p" id="adHint"></p>
       <div class="ad-lbl">Day</div>
       <div class="ad-chips" id="adDays"></div>
-      <input type="date" class="modal-input" id="adDate" style="display:none;margin-top:8px;">
-      <div class="ad-err" id="adErr"></div>
-      <button type="button" class="btn ad-done" id="adDone">Mark as done</button>
-      <div class="modal-actions">
-        <button class="modal-btn-secondary" id="adCancel" type="button">Cancel</button>
-        <button class="modal-btn-primary" id="adSave" type="button">Save</button>
+      <input type="date" class="modal-input" id="adDate" style="display:none;margin-top:8px;" aria-label="Date">
+      <div id="adTimeWrap"><div class="ad-lbl">Time</div>
+      <div class="ad-chips" id="adTimes"></div>
+      <input type="time" class="modal-input" id="adAt" style="display:none;margin-top:8px;" aria-label="Start time"></div>
+      <div class="ad-lbl">How long</div>
+      <div class="ad-chips" id="adMins"></div>
+      <div class="ad-lbl">Category</div>
+      <div class="ad-chips" id="adCats"></div>
+      <div class="be-rows">
+        <div id="adRepWrap"><button type="button" class="be-row" data-ad-more="rep"><span>Repeat</span><b id="adRepVal">Never</b></button>
+          <div class="be-panel" id="adPrep"><div class="ad-chips" id="adRep"></div><div class="day-chips" id="adRepDays"></div></div></div>
+        <div><button type="button" class="be-row" data-ad-more="subs"><span>Steps</span><b id="adSubsVal"></b></button>
+          <div class="be-panel" id="adPsubs"><div id="adSubs"></div><div class="be-addsub"><input class="modal-input" id="adSubNew" type="text" maxlength="80" autocomplete="off" placeholder="Add a step" enterkeyhint="done" aria-label="Add a step"><button type="button" id="adSubAdd" aria-label="Add step">+</button></div></div></div>
+        <div id="adNoteWrap"><button type="button" class="be-row" data-ad-more="note"><span>Notes</span><b id="adNoteVal"></b></button>
+          <div class="be-panel" id="adPnote"><textarea class="modal-input" id="adNote" rows="3" maxlength="1000" placeholder="Anything to remember" aria-label="Notes"></textarea></div></div>
+        <div id="adTodoWrap"><button type="button" class="be-row" id="adTodoBtn"><span>Photos and details</span><b></b></button></div>
       </div>
+      <div class="ad-err" id="adErr" role="alert"></div>
+      <div class="modal-actions"><button class="modal-btn-primary" id="adSave" type="button">Save</button></div>
+      <button type="button" class="ad-del" id="adStop" style="color:var(--text)">Stop repeating</button>
       <button type="button" class="ad-del" id="adDelete">Delete</button>
     </div>
   </div>
@@ -1754,7 +1777,7 @@
           <div><button type="button" class="be-row" data-be="note"><span>Notes</span><b id="deNoteVal"></b></button>
             <div class="be-panel" id="bePnote"><textarea class="modal-input" id="deNote" rows="3" maxlength="1000" placeholder="Anything to remember" aria-label="Notes"></textarea></div></div>
         </div>
-        <div class="be-acts" id="deActs"><button type="button" id="deDup">Duplicate</button><button type="button" id="deTmrw">Tomorrow</button><button type="button" class="del" id="deDelete">Delete</button></div>
+        <div class="be-acts" id="deActs"><button type="button" id="deDup">Duplicate</button><button type="button" id="deTmrw">Tomorrow</button><button type="button" id="deAllday">All day</button><button type="button" class="del" id="deDelete">Delete</button></div>
         <button type="button" class="be-stop" id="deStopRep">Stop repeating this</button>
         <div id="deRepList"></div>
       </div>
@@ -6969,7 +6992,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     renderMoney();
   });
 
-  // ---------- Today row: tap = edit, hold = start it now (30 min by default) ----------
+  // ---------- All-day row, like Structured's: tap = open, hold = start now, hold and drag = move ----------
   var allday = (function(){ try{ var v = JSON.parse(localStorage.getItem('dtk_allday') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })();
   function saveAllday(){ saveJson('dtk_allday', allday); }
   var AD_COLORS = ['#E8794A', '#58B9E0', '#4CC38A', '#E85A8A', '#9B7BF0', '#E8C547', '#5B8DEF'];
@@ -6986,34 +7009,67 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var t = adToday();
     return allday.filter(function(it){
         if(it.day === 'any') return !it.done || (it.doneAt && adKey(Date.parse(it.doneAt)) === t);   // Anytime: until done (done ones leave tomorrow)
-        return it.day === t || (!it.done && it.day < t);
+        return it.day === t || (!it.done && it.day < t && !it.rep);           // a repeating one stays on its own day
       })
-      .sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0); });
+      .sort(function(a, b){ return a.day < b.day ? -1 : a.day > b.day ? 1 : 0; });
   }
-  var adSig = '';
+  // ---- every square is an all-day task. A to-do without a day is one too: it stays until it's done or gets a day ----
+  var adSig = '', adDrag = null, adEndAt = 0;
+  var adOrd = (function(){ try{ var v = JSON.parse(localStorage.getItem('dtk_ad_order') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })();
+  var adReps = (function(){ try{ var v = JSON.parse(localStorage.getItem('dtk_ad_repeats') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } })();
+  function adNewId(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function adKeyOf(it){ return it.todo ? 'td:' + it.todo : it.id; }          // the same before and after a to-do gets a day, so it keeps its place
+  function adDefCat(){ var c = timeCategories.filter(function(c){ return c.id === 'productive' && !c.hidden; })[0] || timeCategories.filter(function(c){ return !c.hidden; })[0]; return c ? c.id : ''; }
+  function adGet(id){
+    var it = allday.filter(function(x){ return x.id === id; })[0]; if(it || !id || id.indexOf('td:') !== 0) return it || null;
+    var td = todoItem(id.slice(3)); if(!td) return null;
+    return { id:id, label:td.title, minutes:30, day:'any', cat:adDefCat(), done:!!td.done, todo:td.id, plain:true };
+  }
+  function adReal(id){                                                    // a to-do becomes a stored all-day task once you change something about it
+    var it = adGet(id); if(!it || !it.plain) return it;
+    var td = todoItem(it.todo); if(td.done){ td.done = false; td.doneAt = 0; todoPersist(); }
+    var a = { id:adNewId('ad_'), label:it.label.slice(0, 60), minutes:it.minutes, day:'any', cat:it.cat, done:false, todo:it.todo };
+    allday.push(a); return a;
+  }
+  // repeating ones: each day gets its own copy the first time that day is shown
+  function adFill(day){
+    var k = adKey(day), dow = new Date(day).getDay(), t = adToday(), n = 0;
+    if(k < t) return;
+    adReps.forEach(function(r){
+      if(k < r.since || r.days.indexOf(dow) < 0 || r.made.indexOf(k) >= 0) return;
+      r.made = r.made.filter(function(x){ return x >= t; }).concat([k]); n++;
+      var a = { id:adNewId('ad_'), label:r.label, minutes:r.minutes, day:k, cat:r.cat, done:false, rep:r.id };
+      if(r.subs && r.subs.length) a.subs = r.subs.map(function(s){ return { t:s, done:false }; });
+      if(r.note) a.note = r.note;
+      allday.push(a);
+    });
+    if(n){ saveJson('dtk_ad_repeats', adReps); saveAllday(); }
+  }
+  function adRepOf(it){ return it && it.rep ? adReps.filter(function(r){ return r.id === it.rep; })[0] || null : null; }
+  function adRowList(){
+    var list = adVisible().concat(tdTiles().map(function(i){ return adGet('td:' + i.id); }));
+    var at = function(it){ return adOrd.indexOf(adKeyOf(it)); };           // ones you haven't placed yet come first, next to + Add
+    return list.map(function(it, i){ return [at(it), i, it]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).map(function(x){ return x[2]; });
+  }
+  function adTile(it, runId){
+    var on = it.id === runId, col = adColor({ id:it.todo || it.id }), subs = it.subs || [], left = subs.filter(function(s){ return !s.done; }).length;
+    var tag = it.done ? '' : subs.length ? (subs.length - left) + '/' + subs.length : it.day === 'any' && !it.todo ? it.minutes + 'm' : '';
+    var name = adGlyph(it.label) !== it.label.trim().charAt(0).toUpperCase() && !/^[A-Za-z0-9가-힣]/.test(it.label.trim()) ? it.label.trim().replace(/^\S+\s+/, '') : it.label;
+    return '<button type="button" class="ad-it' + (it.plain ? ' td' : '') + (it.done ? ' done' : '') + (on ? ' on' : '') + (it.day !== 'any' && it.day < adToday() && !it.done ? ' old' : '') + (adDrag && adDrag.on && adDrag.id === it.id ? ' lift' : '') +
+      '" data-ad="' + escapeHtml(it.id) + '" aria-label="' + escapeHtml(it.label + ', all-day task' + (it.done ? ', done, tap to open' : on ? ', running, tap to finish' : ', tap to open, hold to start now, or hold and drag to move')) + '">' +
+      '<span class="ad-ic" style="color:' + col + ';background:' + col + '22">' + escapeHtml(it.done ? '✓' : adGlyph(it.label)) + (tag ? '<b class="ad-tag">' + tag + '</b>' : '') +
+        '<svg class="ring" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round"/></svg></span>' +
+      '<span class="ad-tx">' + escapeHtml(name) + '</span></button>';
+  }
   function renderAllday(force){
     var el = document.getElementById('adRow'); if(!el) return;
     var runId = active && active.quest ? active.quest.id : '';
-    tdTidy();
-    var vis = adVisible(), t = adToday(), tds = tdTiles();
-    var sig = runId + '|' + t + '|' + JSON.stringify(vis) + JSON.stringify(tds.map(function(i){ return [i.id, i.title, i.done]; }));
+    tdTidy(); adFill(t4Day());
+    var list = adRowList(), sig = runId + '|' + adToday() + '|' + JSON.stringify(list);
     if(!force && sig === adSig) return;
     adSig = sig;
-    el.innerHTML = vis.map(function(it){
-      var on = it.id === runId, col = adColor(it);
-      return '<button type="button" class="ad-it' + (it.done ? ' done' : '') + (on ? ' on' : '') + (it.day !== 'any' && it.day < t ? ' old' : '') + '" data-ad="' + escapeHtml(it.id) + '" aria-label="' + escapeHtml(it.label + (it.done ? ', done' : on ? ', running, tap to finish' : ', tap to edit, hold to start now for ' + it.minutes + ' minutes')) + '">' +
-        '<span class="ad-ic" style="color:' + col + ';background:' + col + '22">' + escapeHtml(it.done ? '✓' : adGlyph(it.label)) + (it.day === 'any' && !it.done ? '<b class="ad-tag">' + it.minutes + 'm</b>' : '') +
-          '<svg class="ring" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round"/></svg></span>' +
-        '<span class="ad-tx">' + escapeHtml(adGlyph(it.label) !== it.label.trim().charAt(0).toUpperCase() && !/^[A-Za-z0-9가-힣]/.test(it.label.trim()) ? it.label.trim().replace(/^\S+\s+/, '') : it.label) + '</span></button>';
-    }).join('') +
-      '<button type="button" class="ad-it add" data-ad="+" aria-label="Add something for today"><span class="ad-ic">+</span><span class="ad-tx">Add</span></button>' +
-      tds.map(function(it){                                               // to-dos without a day, after + Add so it stays in reach
-        var col = adColor(it);
-        return '<button type="button" class="ad-it td' + (it.done ? ' done' : '') + '" data-ad="td:' + escapeHtml(it.id) + '" aria-label="' + escapeHtml(it.title + (it.done ? ', done, tap to undo' : ', to-do, tap to open, hold to start now for 30 minutes')) + '">' +
-          '<span class="ad-ic" style="color:' + col + ';background:' + col + '22">' + escapeHtml(it.done ? '✓' : adGlyph(it.title)) +
-          '<svg class="ring" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round"/></svg></span>' +
-          '<span class="ad-tx">' + escapeHtml(it.title) + '</span></button>';
-      }).join('');
+    el.innerHTML = '<button type="button" class="ad-it add" data-ad="+" aria-label="Add an all-day task"><span class="ad-ic">+</span><span class="ad-tx">Add</span></button>' +
+      list.map(function(it){ return adTile(it, runId); }).join('');
   }
   // to-dos that have no day yet (and the ones ticked off today, so a slip can be undone)
   function tdTiles(){
@@ -7022,63 +7078,189 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     allday.concat(plan, sessions).forEach(function(b){ if(b.todo) used[b.todo] = 1; });
     return todoSort(todoItems.filter(function(i){
       return t2GroupOf(i.cat).id === 'todo' && (i.done ? !used[i.id] && i.doneAt > 0 && adKey(i.doneAt) === t : !on[i.id]);
-    })).sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+    }));
   }
   // holding one starts it now, as an all-day task that knows its to-do; finishing that ticks the to-do
   function tdStart(id){
-    var it = todoItem(id), cat = timeCategories.filter(function(c){ return c.id === 'productive' && !c.hidden; })[0] || timeCategories.filter(function(c){ return !c.hidden; })[0];
-    var a = { id:'ad_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label:it.title.slice(0, 60), minutes:30, day:'any', cat:cat ? cat.id : '', done:false, todo:id, auto:true };
+    var it = todoItem(id), a = { id:adNewId('ad_'), label:it.title.slice(0, 60), minutes:30, day:'any', cat:adDefCat(), done:false, todo:id, auto:true };
     allday.push(a); saveAllday(); return a.id;
   }
   function tdTidy(){                                                      // stopped or undone before it was finished: a plain to-do again
     var keep = allday.filter(function(a){ return !a.auto || a.done || (active && active.quest && active.quest.id === a.id) || (nudge && nudge.quest && nudge.quest.id === a.id); });
     if(keep.length !== allday.length){ allday = keep; saveAllday(); }
   }
-  // ---- tap vs hold ----
-  var adHold = null;
-  function adPress(btn){
-    var id = btn.getAttribute('data-ad');
-    if(id === '+'){ return; }
-    var it = id.indexOf('td:') === 0 ? todoItem(id.slice(3)) : allday.filter(function(x){ return x.id === id; })[0];
-    if(!it || it.done) return;
-    if(active && active.quest && active.quest.id === id) return;       // running: a tap finishes it
-    btn.classList.add('holding');
-    adHold = { btn:btn, id:id, fired:false, t:setTimeout(function(){
-      var me = adHold; me.fired = true; btn.classList.remove('holding');
-      setTimeout(function(){ if(adHold === me) adHold = null; }, 600);    // swallow only the click that ends this hold
-      try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
-      startQuestPill(id.indexOf('td:') === 0 ? tdStart(id.slice(3)) : id);
-      renderAllday(true);
-    }, 500) };
+  // ---- moving one: to a time, to another day, along the row, and a planned block back up to all day ----
+  function adSnap(todo){ return { tl:tlSnap(todo || ''), ord:JSON.stringify(adOrd), reps:JSON.stringify(adReps) }; }
+  function adRestore(sn){
+    adOrd = JSON.parse(sn.ord); adReps = JSON.parse(sn.reps); saveJson('dtk_ad_order', adOrd); saveJson('dtk_ad_repeats', adReps);
+    tlRestore(sn.tl); dsRender(true);
   }
-  function adRelease(cancelOnly){
-    if(!adHold) return null;
-    clearTimeout(adHold.t); adHold.btn.classList.remove('holding');
-    var h = adHold; adHold = null;
-    return cancelOnly ? null : h;
+  function adUndo(msg, sn){ undoBar(msg, null, function(){ adRestore(sn); }); }
+  function adDrop1(it){                                                   // off the all-day row (its to-do, if any, is about to live somewhere else)
+    allday = allday.filter(function(x){ return x.id !== it.id && !(it.todo && x.todo === it.todo && !x.done); });
+    var td = it.todo && todoItem(it.todo); if(td && (td.planDate || (td.planDates || []).length)){ td.planDates = []; td.planDate = ''; todoPersist(); }
   }
+  function adShow(){ syncPlan(); tlRefresh(); dsRender(true); }
+  function adToTime(id, s, sn){
+    var it = adGet(id); if(!it) return;
+    sn = sn || adSnap(it.todo);
+    var nb = { kind:'work', type:adType(it), start:iso(s), end:iso(s + it.minutes * MIN_MS), label:it.label.slice(0, 60) };
+    if(it.todo) nb.todo = it.todo; if(it.note) nb.note = it.note; if(it.subs && it.subs.length) nb.subs = it.subs;
+    adDrop1(it); saveAllday();
+    var m = planInsert([nb], null, false);
+    adShow(); adUndo(it.label + ' → ' + (dayStart(s) === startOfToday() ? '' : dayName(s) + ' ') + fmtTod(s) + movedMsg(m), sn);
+  }
+  function adToDay(id, day){
+    var it = adGet(id); if(!it) return;
+    var sn = adSnap(it.todo), a = adReal(id);
+    a.day = adKey(day); delete a.rep;                                     // only this one moves, the other repeats stay
+    saveAllday(); adShow(); adUndo(it.label + ' → ' + dayName(day), sn);
+  }
+  function adFromBlock(b, day, over){
+    if(plan.indexOf(b) < 0) return;
+    var sn = adSnap(b.todo), a = Object.assign({ id:adNewId('ad_'), label:bName(b).slice(0, 60), minutes:Math.max(5, Math.round((msOf(b.end) - msOf(b.start)) / MIN_MS)), day:adKey(day), cat:b.type, done:false }, over || {});
+    if(b.todo && !b.todoOk) a.todo = b.todo;
+    if(!over){ if(b.note) a.note = b.note; if(b.subs && b.subs.length) a.subs = b.subs; }
+    plan.splice(plan.indexOf(b), 1); saveJson('dtk_plan', plan);
+    allday.push(a); saveAllday(); adShow(); adUndo(a.label + ' is all day', sn);
+  }
+  function adBlockToDay(b, day){                                          // same time, another day
+    if(plan.indexOf(b) < 0) return;
+    var s0 = msOf(b.start), s = dialFromHM(day, dialHM(s0)), sn = undoSnap(), nb = Object.assign({}, b, { start:iso(s), end:iso(s + msOf(b.end) - s0) }); delete nb.rep;
+    if(s < Date.now()){ renderDial(true); clToast('That time has already passed.'); return; }
+    plan.splice(plan.indexOf(b), 1);
+    var m = planInsert([nb], null, false);
+    adShow(); undoBar(bName(nb) + ' → ' + dayName(s) + ' ' + fmtTod(s) + movedMsg(m), sn);
+  }
+  function adSaveOrder(){
+    var now = [].map.call(document.querySelectorAll('#adRow [data-ad]'), function(b){ var it = adGet(b.getAttribute('data-ad')); return it && adKeyOf(it); }).filter(Boolean), live = {};
+    allday.forEach(function(a){ live[adKeyOf(a)] = 1; }); todoItems.forEach(function(i){ live['td:' + i.id] = 1; });
+    adOrd = now.concat(adOrd.filter(function(k){ return now.indexOf(k) < 0 && live[k]; })); saveJson('dtk_ad_order', adOrd);
+  }
+  // what is under the finger
+  function adZone(x, y){
+    var el = document.elementFromPoint(x, y), row = document.getElementById('adRow').getBoundingClientRect(), card = document.getElementById('dialListCard').getBoundingClientRect();
+    var db = el && el.closest && el.closest('#dayStrip [data-day], #tmCal [data-day]');
+    if(db) return { k:'day', day:+db.getAttribute('data-day'), el:db };
+    if(row.height && y >= row.top - 10 && y <= row.bottom + 10) return { k:'row' };
+    if(card.height && y >= card.top) return { k:'time' };
+    return { k:'' };
+  }
+  function adMark(z){
+    document.querySelectorAll('.ad-drop').forEach(function(e){ if(!z || e !== z.el) e.classList.remove('ad-drop'); });
+    if(z && z.el) z.el.classList.add('ad-drop');
+    document.getElementById('adRow').classList.toggle('ad-into', !!z && z.k === 'row');
+  }
+  function adGhost(it, x, y, text, line){
+    var g = document.getElementById('adGhost');
+    if(!g){ g = document.createElement('div'); g.id = 'adGhost'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = '<span class="ln"></span><span class="ic"></span><b></b>'; document.body.appendChild(g); }
+    var col = adColor({ id:it.todo || it.id || it.label }), ic = g.querySelector('.ic');
+    ic.textContent = it.done ? '✓' : adGlyph(it.label); ic.style.background = col;
+    g.querySelector('b').textContent = text; g.querySelector('b').style.display = text ? '' : 'none';
+    g.style.transform = 'translate(' + x + 'px,' + y + 'px)'; g.classList.toggle('line', !!line); g.style.display = 'block';
+  }
+  function adGhostOff(){ var g = document.getElementById('adGhost'); if(g) g.style.display = 'none'; adMark(null); }
+  function adTimeAt(y, len){                                              // the time at that height, never in the middle of a block
+    var day = t4Day(), map = t4Map(), t = map.length ? Math.round(t4TimeAt(map, y + scEl().scrollTop) / 300000) * 300000 : nextFree(day);
+    plan.forEach(function(b){ var s = msOf(b.start), e = msOf(b.end); if(t > s && t < e) t = t - s < e - t ? s : e; });
+    var min = day === startOfToday() ? Math.ceil(Date.now() / 300000) * 300000 : day;
+    return Math.max(min, Math.min(addDays(day, 1) - len, t));
+  }
+  function adDown(x, y, target){
+    var btn = target.closest && target.closest('[data-ad]'), id = btn && btn.getAttribute('data-ad'), it = id && id !== '+' ? adGet(id) : null;
+    if(adDrag || !it || (active && active.quest && active.quest.id === id)) return null;   // running: a tap finishes it
+    var d = adDrag = { id:id, it:it, x0:x, y0:y, x:x, y:y, day:t4Day(), on:false, moved:false, z:null };
+    if(!it.done) btn.classList.add('holding');
+    d.hold = setTimeout(function(){
+      if(adDrag !== d) return;
+      d.on = true; btn.classList.remove('holding'); btn.classList.add('lift'); haptic(); tlHideBar();
+      adGhost(it, d.x, d.y, it.done ? '' : 'Let go to start');
+      d.timer = setInterval(function(){                                   // near an edge: scroll along
+        if(!d.moved) return;
+        var h = window.innerHeight, v = d.y < 90 ? -(90 - d.y) / 7 : d.y > h - 130 ? (d.y - h + 130) / 7 : 0, row = document.getElementById('adRow');
+        if(v){ scEl().scrollTop += v; adMove(d.x, d.y); }
+        if(d.z && d.z.k === 'row'){ if(d.x < 44) row.scrollLeft -= 5; else if(d.x > window.innerWidth - 44) row.scrollLeft += 5; }
+      }, 16);
+    }, 450);
+    return d;
+  }
+  function adMove(x, y){
+    var d = adDrag; if(!d) return false;
+    d.x = x; d.y = y;
+    var far = Math.abs(x - d.x0) > 10 || Math.abs(y - d.y0) > 10;
+    if(!d.on){ if(far) adUp(true); return false; }
+    if(far) d.moved = true;
+    if(!d.moved){ adGhost(d.it, x, y, d.it.done ? '' : 'Let go to start'); return true; }
+    var z = adZone(x, y), t0 = startOfToday(), text = '', len = d.it.minutes * MIN_MS;
+    if(z.k === 'day'){
+      if(z.day < t0){ z = { k:'' }; text = 'That day is over'; }
+      else {
+        text = dayName(z.day);
+        if(d.over !== z.day){ clearTimeout(d.peek); d.over = z.day; if(z.day !== t4Day()) d.peek = setTimeout(function(){ if(adDrag === d && d.over === z.day){ goDay(z.day); haptic(); adMove(d.x, d.y); } }, 800); }   // wait on a day to open it
+      }
+    } else if(z.k === 'time'){
+      if(d.it.done){ z = { k:'' }; text = 'Already done'; }
+      else if(t4Day() < t0){ z = { k:'' }; text = 'That day is over'; }
+      else { z.s = adTimeAt(y, len); text = t4Range(z.s, z.s + len); if(d.z && d.z.s && d.z.s !== z.s) haptic(); }
+    } else if(z.k === 'row'){ text = t4Day() < t0 && t4Day() !== d.day ? 'That day is over' : 'All day'; adPlace(d, x); }
+    if(z.k !== 'day'){ clearTimeout(d.peek); d.over = null; }
+    d.z = z; adMark(z); adGhost(d.it, x, y, text, z.k === 'time');
+    return true;
+  }
+  function adPlace(d, x){                                                 // make room for it where it would land
+    var row = document.getElementById('adRow'), me = null, put = null;
+    [].forEach.call(row.children, function(b){ if(b.getAttribute('data-ad') === d.id) me = b; });
+    if(!me){ var w = document.createElement('div'); w.innerHTML = adTile(d.it, ''); me = w.firstChild; me.classList.add('lift'); }
+    [].forEach.call(row.children, function(b){ if(b === me || put || b.getAttribute('data-ad') === '+') return; var r = b.getBoundingClientRect(); if(x < r.left + r.width / 2) put = b; });
+    if(me.parentNode !== row || me.nextSibling !== put) row.insertBefore(me, put);
+  }
+  function adUp(cancel){
+    var d = adDrag; if(!d) return;
+    clearTimeout(d.hold); clearTimeout(d.peek); clearInterval(d.timer); adDrag = null; adGhostOff();
+    document.querySelectorAll('#adRow .holding').forEach(function(b){ b.classList.remove('holding'); });
+    setTimeout(function(){ if(!adDrag) document.documentElement.classList.remove('nosel'); }, 600);
+    if(!d.on) return;
+    adEndAt = Date.now();                                                 // swallow the click that ends this hold
+    var z = d.z || {}, id = d.id;
+    if(!cancel && !d.moved){ if(!d.it.done) startQuestPill(d.it.plain ? tdStart(d.it.todo) : id); }
+    else if(!cancel && z.k === 'time'){ adToTime(id, z.s); return; }
+    else if(!cancel && z.k === 'day' && adKey(z.day) !== d.it.day){ adToDay(id, z.day); return; }
+    else if(!cancel && z.k === 'row'){
+      if(t4Day() === d.day){ adSaveOrder(); }
+      else if(t4Day() >= startOfToday()){ adSaveOrder(); adToDay(id, t4Day()); return; }
+    }
+    renderAllday(true);
+  }
+  (function(){                                                            // holding a square or a block must not bring up the iPhone's Copy menu
+    var t = 0, root = document.documentElement;
+    document.addEventListener('touchstart', function(e){ clearTimeout(t); if(e.target.closest && e.target.closest('#adRow [data-ad], [data-drag]')) root.classList.add('nosel'); else root.classList.remove('nosel'); }, { passive:true, capture:true });
+    function off(){ clearTimeout(t); t = setTimeout(function(){ root.classList.remove('nosel'); }, 600); }
+    window.addEventListener('touchend', off, true); window.addEventListener('touchcancel', off, true);
+  })();
   (function(){
     var row = document.getElementById('adRow'); if(!row || !row.addEventListener) return;
-    function target(e){ var el = e.target; while(el && el !== row && !(el.getAttribute && el.getAttribute('data-ad'))) el = el.parentNode; return el && el !== row ? el : null; }
-    row.addEventListener('pointerdown', function(e){ var b = target(e); if(b) adPress(b); });
-    row.addEventListener('pointerleave', function(){ adRelease(true); });
-    row.addEventListener('pointercancel', function(){ adRelease(true); });
-    row.addEventListener('scroll', function(){ adRelease(true); });
+    var touched = 0;
+    row.addEventListener('touchstart', function(e){
+      touched = Date.now();
+      if(e.touches.length > 1){ adUp(true); return; }
+      var d = adDown(e.touches[0].clientX, e.touches[0].clientY, e.target); if(!d) return;
+      // listen on what was touched: it keeps getting the events even when the row is drawn again for another day
+      var el = e.target, mv = function(ev){ touched = Date.now(); if(adMove(ev.touches[0].clientX, ev.touches[0].clientY) && ev.cancelable) ev.preventDefault(); };
+      function off(){ touched = Date.now(); el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', stop); }
+      function end(ev){ off(); if(adDrag && adDrag.on && ev.cancelable) ev.preventDefault(); adUp(false); }
+      function stop(){ off(); adUp(true); }
+      el.addEventListener('touchmove', mv, { passive:false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', stop);
+    }, { passive:true });
+    row.addEventListener('mousedown', function(e){ if(e.button === 0 && Date.now() - touched > 1000) adDown(e.clientX, e.clientY, e.target); });
+    window.addEventListener('mousemove', function(e){ if(adDrag && Date.now() - touched > 1000) adMove(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', function(){ if(adDrag && Date.now() - touched > 1000) adUp(false); });
     row.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    row.addEventListener('dragstart', function(e){ e.preventDefault(); });
     row.addEventListener('click', function(e){
-      var b = target(e); if(!b) return;
-      var h = adRelease(false);
-      if(h && h.fired) return;                                          // it was a hold: already started
+      var b = e.target.closest && e.target.closest('[data-ad]'); if(!b || Date.now() - adEndAt < 80) return;
       var id = b.getAttribute('data-ad');
       if(id === '+'){ adOpen(null); return; }
-      if(id.indexOf('td:') === 0){
-        var td = todoItem(id.slice(3)); if(!td) return;
-        if(td.done) todoToggleDone(td); else t2Act('open', td.id);        // the same card as on To Do: put on calendar, done, edit, delete
-        return;
-      }
       if(active && active.quest && active.quest.id === id){ startQuestPill(id); renderAllday(true); return; }   // tap while running = finished
-      var it = allday.filter(function(x){ return x.id === id; })[0];
-      if(it && it.done){ adUntick(it); return; }                                                                // tap a done one = not done
       adOpen(id);
     });
   })();
@@ -7177,83 +7359,148 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     adRefresh();
   }
   function adUntick(it){ adUncount(it); it.done = false; delete it.doneAt; saveAllday(); renderAllday(true); }
-  // ---- edit sheet ----
+  // ---- the card ----
+  var adE = null;                                                         // steps, repeat and time while the card is open
+  function adEl(id){ return document.getElementById(id); }
   function adRenderChips(){
-    document.getElementById('adCats').innerHTML = adCats().map(function(c){
-      return '<button type="button" class="installment-chip" data-ad-cat="' + escapeHtml(c.id) + '" data-selected="' + (c.id === adEditCat) + '">' + escapeHtml(c.label) + '</button>';
-    }).join('');
-    document.getElementById('adMins').innerHTML = [10, 15, 30, 45, 60].map(function(m){
-      return '<button type="button" class="installment-chip" data-ad-min="' + m + '" data-selected="' + (m === adEditMins) + '">' + m + ' min</button>';
-    }).join('');
-    var t = adToday(), tm = adKey(Date.now() + 86400000);
+    var t = adToday(), tm = adKey(Date.now() + 86400000), it = adEditId ? adGet(adEditId) : null, mins = [10, 15, 30, 45, 60];
+    if(mins.indexOf(adEditMins) < 0) mins = mins.concat([adEditMins]).sort(function(a, b){ return a - b; });
+    var chip = function(attr, v, label, on){ return '<button type="button" class="installment-chip" ' + attr + '="' + escapeHtml(String(v)) + '" data-selected="' + !!on + '">' + escapeHtml(label) + '</button>'; };
+    adEl('adCats').innerHTML = adCats().map(function(c){ return chip('data-ad-cat', c.id, c.label, c.id === adEditCat); }).join('');
+    adEl('adMins').innerHTML = mins.map(function(m){ return chip('data-ad-min', m, m > 60 ? dialDur(m * MIN_MS) : m + ' min', m === adEditMins); }).join('');
     var other = adEditDay !== t && adEditDay !== tm && adEditDay !== 'any';
-    document.getElementById('adDays').innerHTML = [[t, 'Today'], [tm, 'Tomorrow'], ['any', 'Anytime'], ['pick', 'Pick a day']].map(function(o){
-      var sel = o[0] === 'pick' ? other : o[0] === adEditDay;
-      return '<button type="button" class="installment-chip" data-ad-day="' + o[0] + '" data-selected="' + sel + '">' + o[1] + '</button>';
-    }).join('');
-    var di = document.getElementById('adDate');
-    di.style.display = other ? 'block' : 'none';
-    if(other) di.value = adEditDay;
+    adEl('adDays').innerHTML = [[t, 'Today'], [tm, 'Tomorrow'], ['any', 'Anytime'], ['pick', 'Pick a day']].map(function(o){ return chip('data-ad-day', o[0], o[1], o[0] === 'pick' ? other : o[0] === adEditDay); }).join('');
+    var di = adEl('adDate'); di.style.display = other ? 'block' : 'none'; if(other) di.value = adEditDay;
+    // all day, or a time
+    adEl('adTimes').innerHTML = chip('data-ad-time', '', 'All day', !adE.time) + chip('data-ad-time', '1', 'Set a time', !!adE.time);
+    adEl('adTimeWrap').style.display = it && it.done ? 'none' : '';
+    adEl('adAt').style.display = adE.time ? 'block' : 'none'; if(adE.time && adEl('adAt').value !== adE.time) adEl('adAt').value = adE.time;
+    // repeat
+    adEl('adRepWrap').style.display = adE.time || (it && it.todo) ? 'none' : '';
+    adEl('adRep').innerHTML = [['never', 'Never'], ['daily', 'Every day'], ['weekdays', 'Weekdays'], ['custom', 'Pick days']].map(function(o){ return chip('data-ad-rep', o[0], o[1], o[0] === adE.rep); }).join('');
+    adEl('adRepDays').style.display = adE.rep === 'custom' ? 'flex' : 'none';
+    adEl('adRepDays').innerHTML = DAY_ORDER.map(function(x){ return '<button type="button" class="day-chip" data-ad-rday="' + x + '" data-selected="' + (adE.days.indexOf(x) >= 0) + '">' + DAY_NAMES[x] + '</button>'; }).join('');
+    adEl('adRepVal').textContent = adE.rep === 'never' ? 'Never' : repeatPhrase(adDaysOf());
+    // steps
+    adEl('adSubs').innerHTML = adE.subs.map(function(x, i){ return '<div class="be-sub' + (x.done ? ' on' : '') + '"><button type="button" class="ck" data-ad-ck="' + i + '" aria-label="' + (x.done ? 'Not done' : 'Done') + '">' + (x.done ? '✓' : '') + '</button><span>' + escapeHtml(x.t) + '</span><button type="button" class="rm" data-ad-rm="' + i + '" aria-label="Remove step">✕</button></div>'; }).join('');
+    adEl('adSubsVal').textContent = adE.subs.length ? adE.subs.filter(function(x){ return x.done; }).length + ' of ' + adE.subs.length : 'None';
+    adEl('adNoteVal').textContent = adEl('adNote').value.trim().split('\n')[0].slice(0, 30);
+    adEl('adNoteWrap').style.display = it && it.todo ? 'none' : ''; adEl('adTodoWrap').style.display = it && it.todo ? '' : 'none';
+    // the circle
+    var done = !!(it && it.done), ck = adEl('adDone');
+    ck.style.display = it ? '' : 'none'; ck.classList.toggle('on', done); ck.textContent = done ? '✓' : ''; ck.setAttribute('aria-pressed', done); ck.setAttribute('aria-label', done ? 'Done, tap to undo' : 'Mark as done');
+    adEl('adName').classList.toggle('struck', done);
+    adEl('adHint').textContent = adE.msg || (!it ? '' : done ? 'Done. Tap the circle to undo.' : 'On the row: hold it to start its timer, or hold and drag it to a time, another day or a new spot.');
+    adEl('adSave').textContent = it ? 'Save' : 'Add';
+    adEl('adStop').style.display = adRepOf(it) ? 'block' : 'none';
   }
+  function adDaysOf(){ return adE.rep === 'daily' ? [0,1,2,3,4,5,6] : adE.rep === 'weekdays' ? [1,2,3,4,5] : adE.rep === 'custom' ? adE.days.slice() : []; }
   function adOpen(id){
-    var it = id ? allday.filter(function(x){ return x.id === id; })[0] : null;
-    adEditId = it ? it.id : null; adEditMins = it ? it.minutes : 30; adEditDay = it ? it.day : adToday(); adEditCat = adType(it); adDelSure = false;
-    document.getElementById('adTitle').textContent = it ? 'Edit' : 'Add a to-do';
-    document.getElementById('adName').value = it ? it.label : '';
-    document.getElementById('adErr').textContent = '';
-    document.getElementById('adDone').style.display = it ? 'block' : 'none';
-    var del = document.getElementById('adDelete'); del.style.display = it ? 'block' : 'none'; del.textContent = 'Delete'; del.className = 'ad-del';
-    adRenderChips();
-    document.getElementById('adOverlay').style.display = 'flex';
-    if(!it) setTimeout(function(){ try{ document.getElementById('adName').focus(); }catch(e){} }, 50);
+    var it = id ? adGet(id) : null, r = adRepOf(it), days = r ? r.days : [];
+    adEditId = it ? it.id : null; adEditMins = it ? it.minutes : 30; adEditDay = it ? it.day : adToday(); adEditCat = it && it.cat ? adType(it) : it ? adType(it) : adType(null); adDelSure = false;
+    adE = { subs:JSON.parse(JSON.stringify(it && it.subs || [])), rep:!r ? 'never' : days.length === 7 ? 'daily' : repeatPhrase(days) === 'Every weekday' ? 'weekdays' : 'custom', days:days.slice(), time:'', msg:'' };
+    adEl('adTitle').textContent = it ? 'All-day task' : 'New all-day task';
+    adEl('adName').value = it ? it.label : ''; adEl('adNote').value = it && it.note || ''; adEl('adSubNew').value = ''; adEl('adErr').textContent = '';
+    var del = adEl('adDelete'); del.style.display = it ? 'block' : 'none'; del.textContent = 'Delete'; del.className = 'ad-del';
+    ['rep', 'subs', 'note'].forEach(function(k){ adEl('adP' + k).classList.toggle('open', k === 'subs' ? adE.subs.length > 0 : k === 'note' ? !!(it && it.note) : false); });
+    adRenderChips(); tlHideBar();
+    adEl('adOverlay').style.display = 'flex'; adEl('adOverlay').querySelector('.modal-box').scrollTop = 0;
+    if(!it) setTimeout(function(){ try{ adEl('adName').focus(); }catch(e){} }, 50);
   }
-  function adClose(){ document.getElementById('adOverlay').style.display = 'none'; adEditId = null; }
-  document.getElementById('adMins').addEventListener('click', function(e){
-    var el = e.target; while(el && el !== this && !el.getAttribute('data-ad-min')) el = el.parentNode;
-    if(!el || el === this) return; adEditMins = +el.getAttribute('data-ad-min'); adRenderChips();
-  });
-  document.getElementById('adCats').addEventListener('click', function(e){
-    var el = e.target.closest && e.target.closest('[data-ad-cat]'); if(!el) return;
-    adEditCat = el.getAttribute('data-ad-cat'); adRenderChips();
-  });
-  document.getElementById('adDays').addEventListener('click', function(e){
-    var el = e.target; while(el && el !== this && !el.getAttribute('data-ad-day')) el = el.parentNode;
-    if(!el || el === this) return;
-    var v = el.getAttribute('data-ad-day');
-    var was = adEditDay;
-    adEditDay = v === 'pick' ? adKey(Date.now() + 2 * 86400000) : v;
-    if(!adEditId && v === 'any' && adEditMins === 30) adEditMins = 10;                 // Anytime to-dos start at 10 min
-    if(!adEditId && was === 'any' && v !== 'any' && adEditMins === 10) adEditMins = 30;  // dated ones at 30
+  function adClose(){ adEl('adOverlay').style.display = 'none'; adEditId = null; }
+  function adAddSub(){ var i = adEl('adSubNew'), v = i.value.trim(); if(!v) return; adE.subs.push({ t:v, done:false }); i.value = ''; adRenderChips(); }
+  adEl('adSubAdd').addEventListener('click', function(){ adAddSub(); adEl('adSubNew').focus(); });
+  adEl('adSubNew').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); adAddSub(); } });
+  adEl('adOverlay').addEventListener('click', function(e){
+    if(e.target === this){ adClose(); return; }
+    var q = function(a){ var x = e.target.closest && e.target.closest('[' + a + ']'); return x ? x.getAttribute(a) : null; }, v;
+    if((v = q('data-ad-min')) !== null) adEditMins = +v;
+    else if((v = q('data-ad-cat')) !== null) adEditCat = v;
+    else if((v = q('data-ad-day')) !== null){
+      var was = adEditDay; adEditDay = v === 'pick' ? adKey(Date.now() + 2 * 86400000) : v;
+      if(!adEditId && v === 'any' && adEditMins === 30) adEditMins = 10;                 // Anytime tasks start at 10 min
+      if(!adEditId && was === 'any' && v !== 'any' && adEditMins === 10) adEditMins = 30;  // dated ones at 30
+      if(v === 'any') adE.rep = 'never';
+      if(adE.time) adE.time = adFreeTime();
+    }
+    else if((v = q('data-ad-time')) !== null) adE.time = v ? adFreeTime() : '';
+    else if((v = q('data-ad-rep')) !== null){ adE.rep = v; if(v !== 'never' && adEditDay === 'any') adEditDay = adToday(); if(v === 'custom' && !adE.days.length) adE.days = [new Date(tlDayMs(adEditDay)).getDay()]; }
+    else if((v = q('data-ad-rday')) !== null){ v = +v; var i = adE.days.indexOf(v); if(i < 0) adE.days.push(v); else if(adE.days.length > 1) adE.days.splice(i, 1); }
+    else if((v = q('data-ad-ck')) !== null){ adE.subs[+v].done = !adE.subs[+v].done; haptic(); if(adEditId){ var me = adReal(adEditId); adEditId = me.id; me.subs = JSON.parse(JSON.stringify(adE.subs)); saveAllday(); renderAllday(true); } }   // a ticked step counts right away
+    else if((v = q('data-ad-rm')) !== null) adE.subs.splice(+v, 1);
+    else if((v = q('data-ad-more')) !== null){ var pn = adEl('adP' + v), open = !pn.classList.contains('open'); pn.classList.toggle('open', open); if(open && v === 'note') adEl('adNote').focus(); if(open && v === 'subs' && !adE.subs.length) adEl('adSubNew').focus(); return; }
+    else return;
     adRenderChips();
   });
-  document.getElementById('adDate').addEventListener('change', function(){ if(this.value) adEditDay = this.value; });
-  document.getElementById('adCancel').addEventListener('click', adClose);
-  document.getElementById('adOverlay').addEventListener('click', function(e){ if(e.target === this) adClose(); });
-  document.getElementById('adSave').addEventListener('click', function(){
-    var name = document.getElementById('adName').value.trim();
-    if(!name){ document.getElementById('adErr').textContent = 'Give it a name.'; return; }
-    if(adEditId){
-      allday.forEach(function(x){ if(x.id === adEditId){ x.label = name; x.minutes = adEditMins; x.day = adEditDay; x.cat = adEditCat; } });
-    } else {
-      allday.push({ id:'ad_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label:name, minutes:adEditMins, day:adEditDay, cat:adEditCat, done:false });
+  function adTimeDay(){ return adEditDay === 'any' ? startOfToday() : Math.max(startOfToday(), tlDayMs(adEditDay)); }   // a late one gets its time today
+  function adFreeTime(){ return dialHM(nextFree(adTimeDay())); }
+  adEl('adDate').addEventListener('change', function(){ if(this.value){ adEditDay = this.value; if(adE.time) adE.time = adFreeTime(); adRenderChips(); } });
+  adEl('adAt').addEventListener('change', function(){ if(this.value) adE.time = this.value; });
+  adEl('adCancel').addEventListener('click', adClose);
+  adEl('adTodoBtn').addEventListener('click', function(){ var it = adGet(adEditId); adClose(); if(it && it.todo) t2Act('open', it.todo); });
+  function adApply(it, name){                                             // what's on the card goes onto the task
+    if(it.todo && name !== it.label){ var td = todoItem(it.todo); if(td){ td.title = name; todoPersist(); } }
+    it.label = name; it.minutes = adEditMins; it.day = adEditDay; it.cat = adEditCat;
+    delete it.subs; delete it.note;
+    var n = adEl('adNote').value.trim(); if(adE.subs.length) it.subs = JSON.parse(JSON.stringify(adE.subs)); if(n) it.note = n;
+  }
+  function adApplyRep(it, wasDay){
+    var r = adRepOf(it), days = adE.time || it.todo ? [] : adDaysOf();
+    if(r && (wasDay !== it.day || adE.time)){ delete it.rep; return; }     // moved: only this one, the others keep repeating
+    if(!days.length){ if(r) adStopRep(it); return; }
+    if(!r){ r = { id:adNewId('ar_'), since:it.day, made:[it.day], skip:[] }; adReps.push(r); it.rep = r.id; }
+    r.label = it.label; r.minutes = it.minutes; r.cat = it.cat; r.days = days; r.note = it.note || ''; r.subs = (it.subs || []).map(function(s){ return s.t; });
+    allday = allday.filter(function(x){ return !(x.rep === r.id && !x.done && x !== it && x.day > it.day); });   // later ones are made again with the changes
+    r.made = r.made.filter(function(k){ return k <= it.day || r.skip.indexOf(k) >= 0; });
+    saveJson('dtk_ad_repeats', adReps);
+  }
+  function adStopRep(it){
+    var id = it.rep; adReps = adReps.filter(function(r){ return r.id !== id; }); saveJson('dtk_ad_repeats', adReps);
+    allday = allday.filter(function(x){ return !(x.rep === id && !x.done && x !== it && x.day > it.day); });
+    allday.forEach(function(x){ if(x.rep === id) delete x.rep; });
+  }
+  adEl('adSave').addEventListener('click', function(){
+    adAddSub();
+    var name = adEl('adName').value.trim(), it = adEditId ? adGet(adEditId) : null, s = NaN;
+    if(!name){ adEl('adErr').textContent = 'Give it a name.'; return; }
+    if(adEditId && !it){ adClose(); return; }
+    if(adE.time){
+      s = dialFromHM(adTimeDay(), adEl('adAt').value);
+      if(isNaN(s)){ adEl('adErr').textContent = 'Pick a time.'; return; }
+      if(s < Date.now() - MIN_MS){ adEl('adErr').textContent = 'That time has already passed. Pick a later one.'; return; }
     }
-    saveAllday(); adClose(); renderAllday(true);
+    var sn = adSnap(it && it.todo), was = it ? it.day : adEditDay;
+    if(it) it = adReal(it.id); else { it = { id:adNewId('ad_'), done:false }; it.label = name; allday.push(it); }
+    adApply(it, name); adApplyRep(it, was);
+    saveAllday(); adClose();
+    if(adE.time) adToTime(it.id, s, sn);
+    else { renderAllday(true); dsRender(true); }
   });
-  document.getElementById('adDone').addEventListener('click', function(){
-    var it = allday.filter(function(x){ return x.id === adEditId; })[0]; if(!it){ adClose(); return; }
-    var name = document.getElementById('adName').value.trim();                  // what's on the sheet counts, saved or not
-    if(name) it.label = name;
-    it.minutes = adEditMins; it.day = adEditDay; it.cat = adEditCat; it.done = true; it.doneAt = new Date().toISOString();
-    var mins = adCount(it);
-    saveAllday(); adClose(); renderAllday(true);
-    var cat = timeCategories.filter(function(c){ return c.id === adType(it); })[0];
-    if(mins) undoBar('Counted ' + dialDur(mins * MIN_MS) + (cat ? ' as ' + cat.label : ''), null, function(){ adUntick(it); });
+  adEl('adDone').addEventListener('click', function(){                    // the circle, like in Structured: tap to finish, tap again to undo
+    var it = adEditId && adGet(adEditId); if(!it){ adClose(); return; }
+    haptic();
+    if(it.done){ if(it.plain) todoToggleDone(todoItem(it.todo)); else adUntick(it); adE.msg = ''; adRenderChips(); renderAllday(true); return; }
+    var name = adEl('adName').value.trim() || it.label, was = it.day;
+    it = adReal(it.id); adEditId = it.id;
+    adApply(it, name); if(was !== it.day) delete it.rep;                  // what's on the card counts, saved or not
+    it.done = true; it.doneAt = new Date().toISOString();
+    var mins = t4Day() === startOfToday() ? adCount(it) : 0, cat = timeCategories.filter(function(c){ return c.id === adType(it); })[0];
+    saveAllday(); renderAllday(true);
+    adE.msg = mins ? 'Done. Counted ' + dialDur(mins * MIN_MS) + (cat ? ' as ' + cat.label : '') + '. Tap the circle to undo.' : '';
+    adRenderChips();
   });
-  document.getElementById('adDelete').addEventListener('click', function(){
+  adEl('adStop').addEventListener('click', function(){
+    var it = adGet(adEditId); if(!it) return;
+    var sn = adSnap(''); adStopRep(it); saveAllday(); adClose(); renderAllday(true); adUndo('Stopped repeating', sn);
+  });
+  adEl('adDelete').addEventListener('click', function(){
     if(!adDelSure){ adDelSure = true; this.textContent = 'Tap again to delete'; this.className = 'ad-del sure'; return; }
-    var id = adEditId;
-    allday = allday.filter(function(x){ return x.id !== id; });
-    saveAllday(); adClose(); renderAllday(true);
+    var it = adGet(adEditId); adClose(); if(!it) return;
+    var sn = adSnap(it.todo), r = adRepOf(it);
+    if(r){ r.skip = r.skip.concat([it.day]); saveJson('dtk_ad_repeats', adReps); }        // just this day's
+    allday = allday.filter(function(x){ return x.id !== it.id; });
+    if(it.todo && !it.done){ todoItems = todoItems.filter(function(x){ return x.id !== it.todo; }); todoPersist(); tlForget(it.todo); }
+    saveAllday(); renderAllday(true); dsRender(true); adUndo('Deleted ' + it.label, sn);
   });
   // ---- when it runs out (or you finish early), it's checked off; "Not finished" un-checks it ----
   var adMarkBase = markQuestDone;
@@ -7268,7 +7515,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var today0 = adKey(Date.now());
     allday = allday.filter(function(x){
       if(x.day === 'any') return !(x.done && x.doneAt && adKey(Date.parse(x.doneAt)) < today0);
-      return !(x.done && x.day < cut);
+      return !((x.done || x.rep) && x.day < cut);
     });
     if(allday.length !== n) saveAllday();
   })();
@@ -7329,7 +7576,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 11:16 AM';
+  var APP_VERSION = 'Dec 24, 11:40 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -8120,6 +8367,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     beEl('deFrom').value = dialHM(s); beEl('deTo').value = dialHM(e); d.lastFrom = dialHM(s);
     beEl('deActs').style.display = add ? 'none' : 'flex';
     beEl('deTmrw').style.display = d.kind === 'plan' || (d.src && d.src.planned) ? '' : 'none';
+    beEl('deAllday').style.display = d.kind === 'plan' && d.src && d.src.kind !== 'break' ? '' : 'none';
     beEl('deTmrw').textContent = d.day >= addDays(startOfToday(), 1) ? 'Next day' : 'Tomorrow';
     beEl('deStopRep').style.display = d.src && d.src.rep && repeats.some(function(r){ return r.id === d.src.rep; }) ? 'block' : 'none';
     ['rep', 'al', 'subs', 'note'].forEach(function(k){ beEl('beP' + k).classList.remove('open'); });
@@ -8342,6 +8590,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var m = planInsert([nb], null, false);
     dialCloseEdit(); dialAfterEdit(); undoBar(bName(nb) + ' → ' + dayName(s) + ' ' + fmtTod(s) + movedMsg(m), sn);
   });
+  beEl('deAllday').addEventListener('click', function(){
+    var d = dialEdit; if(beGone(d)) return;
+    beAddSub();
+    var r = beRange(), n = beEl('deNote').value.trim(), over = { label:(beEl('deName').value.trim() || LABELS[d.type] || bName(d.src)).slice(0, 60), cat:d.type === 'break' ? d.src.type : d.type };
+    if(r) over.minutes = Math.max(5, Math.min(960, Math.round((r[1] - r[0]) / MIN_MS))); if(n) over.note = n; if(d.subs.length) over.subs = d.subs;
+    var day = Math.max(d.day, startOfToday()); dialCloseEdit(); haptic(); adFromBlock(d.src, day, over);
+  });
   beEl('deStopRep').addEventListener('click', function(){ var id = dialEdit.src.rep, sn = undoSnap(); dialCloseEdit(); stopRepeat(id); dialAfterEdit(); undoBar('Stopped repeating', sn); });
 
   // ---------- hold a planned block and drag it to another time; swipe sideways for another day ----------
@@ -8372,6 +8627,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }, 16);
   }
   function t4DragMove(d){
+    var z = d.b.kind === 'break' ? {} : adZone(d.x, d.y);
+    d.zone = z.k === 'row' && t4Day() >= startOfToday() || z.k === 'day' && z.day >= startOfToday() && z.day !== t4Day() ? z : null;
+    d.el.style.opacity = d.zone ? '0' : '';
+    if(d.zone){ adMark(z); adGhost({ id:d.b.todo || bName(d.b), label:bName(d.b) }, d.x, d.y, z.k === 'row' ? 'All day' : dayName(z.day) + ', ' + fmtTod(msOf(d.b.start))); return; }
+    adGhostOff();
     var dy = d.y - d.y0 + (scEl().scrollTop - d.scroll0);
     var day = t4Day(), min = day === startOfToday() ? Math.ceil(Date.now() / 300000) * 300000 : day, max = addDays(day, 1) - d.len;
     var t = Math.round(t4TimeAt(d.map, d.top0 + dy) / 300000) * 300000;
@@ -8386,8 +8646,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function t4DragEnd(d, cancel){
     clearInterval(d.timer); t4DragEndAt = Date.now(); t4Drag = null;
-    d.el.classList.remove('drag');
-    if(!cancel && d.s !== msOf(d.b.start) && plan.indexOf(d.b) >= 0){
+    d.el.classList.remove('drag'); adGhostOff();
+    if(!cancel && d.zone){ if(d.zone.k === 'row') adFromBlock(d.b, t4Day()); else adBlockToDay(d.b, d.zone.day); }
+    else if(!cancel && d.s !== msOf(d.b.start) && plan.indexOf(d.b) >= 0){
       var sn = undoSnap(), nb = Object.assign({}, d.b, { start:iso(d.s), end:iso(d.s + d.len) }), m = planInsert([nb], d.b, false);
       dialAfterEdit(); undoBar(bName(nb) + ' → ' + fmtTod(d.s) + movedMsg(m), sn);
     } else renderDial(true);
@@ -8622,7 +8883,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function tlHideBar(){ document.getElementById('uBar').style.display = 'none'; var q = document.getElementById('qUndoToast'); if(q) q.style.display = 'none'; }   // it would cover the sheet's buttons
   function tlBusy(){                                                    // never pops up over something you're doing
-    if(document.hidden || (mode !== 'time' && mode !== 'todo') || (t4Drag && t4Drag.on) || todoDrag) return true;
+    if(document.hidden || (mode !== 'time' && mode !== 'todo') || (t4Drag && t4Drag.on) || adDrag || todoDrag) return true;
     var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
     return Array.prototype.some.call(document.querySelectorAll('.modal-overlay, #calmSheet, #fxScreen, #tdLightbox, .q-undo'), function(el){ return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; });
   }
@@ -8677,7 +8938,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var b = e.target.closest && e.target.closest('[data-tl-ask]'); if(!b) return;
     e.stopPropagation(); e.preventDefault(); tlAsk(b.getAttribute('data-tl-ask'));
   }, true);
-  // on a block or all-day task that came from To Do, Delete is "Back to to-dos"
+  // on a block that came from To Do, Delete is "Back to to-dos"
   function tlFrom(b){ return b && b.todo && !b.todoOk && !b.done && todoItem(b.todo) && !todoItem(b.todo).done ? b.todo : null; }
   var tlShow0 = beShow;
   beShow = function(){ var r = tlShow0.apply(this, arguments); beEl('deDelete').textContent = dialEdit && tlFrom(dialEdit.src) ? 'Back to to-dos' : 'Delete'; return r; };
@@ -8687,17 +8948,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(beGone(dialEdit)) return;
     dialCloseEdit(); tlBack(id);
   };
-  var tlAdOpen0 = adOpen;
-  adOpen = function(id){
-    var r = tlAdOpen0.apply(this, arguments), it = id ? allday.filter(function(x){ return x.id === id; })[0] : null;
-    if(tlFrom(it)) document.getElementById('adDelete').textContent = 'Back to to-dos';
-    return r;
-  };
-  document.getElementById('adDelete').addEventListener('click', function(e){
-    var it = allday.filter(function(x){ return x.id === adEditId; })[0], id = tlFrom(it); if(!id) return;
-    e.stopImmediatePropagation(); adClose(); tlBack(id);
-  }, true);
-
   var tdTodo0 = renderTodo;
   renderTodo = function(){ var r = tdTodo0.apply(this, arguments); renderAllday(false); return r; };
 
@@ -8763,7 +9013,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       add(e.a ? d : e.s, e.t, e.c);
       for(d = addDays(d, 1); d <= last && d < to; d = addDays(d, 1)) add(d, e.t, e.c);
     });
-    allday.forEach(function(a){ if(/^\d{4}-\d\d-\d\d$/.test(a.day || '')) add(tlDayMs(a.day), a.label, dialColor(adType(a))); });
+    allday.forEach(function(a){ if(!a.rep && /^\d{4}-\d\d-\d\d$/.test(a.day || '')) add(tlDayMs(a.day), a.label, dialColor(adType(a))); });
     function block(b){
       var t = b.label; if(!t || b.kind === 'break' || b.rep) return;
       if(!b.todo && (routine[t.toLowerCase()] || t.toLowerCase() === String(LABELS[b.type] || '').toLowerCase())) return;

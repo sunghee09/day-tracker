@@ -4267,9 +4267,20 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
   });
 
-  modeTimeBtn.addEventListener('click', function(){ setMode('time'); });
-  modeMoneyBtn.addEventListener('click', function(){ setMode('money'); });
-  modeTodoBtn.addEventListener('click', function(){ setMode('todo'); });
+  // tapping a bottom icon always shows the top of its page (it glides up if you're already on that page)
+  var tabTimer = null;
+  function tabTap(m){
+    var same = mode === m, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setMode(m);
+    clearTimeout(tabTimer);
+    if(!same || calm){ scEl().scrollTop = 0; return; }
+    scEl().scrollTo({ top:0, behavior:'smooth' });
+    tabTimer = setTimeout(function(){ if(mode === m) scEl().scrollTop = 0; }, 800);      // in case the glide was cut short
+  }
+  ['touchstart', 'wheel'].forEach(function(ev){ document.addEventListener(ev, function(){ clearTimeout(tabTimer); }, { passive:true, capture:true }); });   // you're scrolling: leave it
+  modeTimeBtn.addEventListener('click', function(){ tabTap('time'); });
+  modeMoneyBtn.addEventListener('click', function(){ tabTap('money'); });
+  modeTodoBtn.addEventListener('click', function(){ tabTap('todo'); });
 
   // ===== To Do tab =====
   // Saved ideas (cafes, restaurants, quotes, mindset...). Lives only on this
@@ -7275,7 +7286,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 10:07 AM';
+  var APP_VERSION = 'Dec 24, 10:11 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

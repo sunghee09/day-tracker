@@ -1087,6 +1087,20 @@
   .ds-d.today.sel b{ background:#E07A3F; color:#fff; }
   .ds-d i{ display:flex; gap:3px; height:5px; }
   .ds-d i u{ width:5px; height:5px; border-radius:50%; }
+  /* month view: the same days, a whole month at a time */
+  .tm-head{ display:none; align-items:center; gap:4px; margin:0 0 6px; }
+  #timeSection[data-look="timeline"] .tm-head{ display:flex; }
+  .tm-head span{ font-size:15px; font-weight:700; }
+  .tm-head .t2-monthbtn{ margin-left:auto; min-height:40px; font-size:13px; padding:0 16px; }
+  .tm-nav{ display:none; width:44px; height:40px; border:0; background:transparent; color:var(--text-dim); font:inherit; font-size:24px; cursor:pointer; }
+  #timeSection[data-month="1"] .tm-nav{ display:block; }
+  #timeSection[data-month="1"] .tm-head span{ min-width:128px; text-align:center; }
+  #timeSection[data-look="timeline"][data-month="1"] .ds, #timeSection:not([data-look="timeline"]) .tm-cal{ display:none; }
+  .tm-cal{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:10px 8px 12px; margin-bottom:14px; }
+  .tm-grid{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .tm-grid .ds-d{ min-height:52px; padding:3px 0 5px; }
+  .tm-grid .w{ text-align:center; font-size:12px; font-weight:600; color:var(--text-dim); padding:4px 0; }
+  .tm-note{ font-size:12px; color:var(--text-dim); text-align:center; margin-top:6px; }
   .ds-head{ align-items:center; justify-content:space-between; gap:12px; margin:2px 0 12px; }
   .ds-head b{ display:block; font-family:'Newsreader',Georgia,'Times New Roman',serif; font-weight:500; font-size:22px; line-height:1.2; }
   .ds-head span{ font-size:13px; color:var(--text-dim); }
@@ -1250,6 +1264,13 @@
       <button class="tab" id="tabRing" data-active="false">Dial</button>
       <button class="tab" id="tabHistory" data-active="false">History</button>
     </div>
+    <div class="tm-head" id="tmHead">
+      <button type="button" class="tm-nav" id="tmPrev" aria-label="Previous month">&#8249;</button>
+      <span id="tmLabel" aria-live="polite"></span>
+      <button type="button" class="tm-nav" id="tmNext" aria-label="Next month">&#8250;</button>
+      <button type="button" class="t2-monthbtn" id="tmBtn" aria-expanded="false" aria-controls="tmCal">Month</button>
+    </div>
+    <div class="tm-cal" id="tmCal" hidden></div>
     <div class="ds" id="dayStrip" aria-label="Pick a day"></div>
     <div class="ds-head" id="dsHead" style="display:none"><div><b id="dsTitle"></b><span id="dsSub"></span></div><button type="button" id="dsToday">Today</button></div>
     <div class="buttons" id="timeButtons"></div>
@@ -2013,15 +2034,19 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function walkCat(){
     return timeCategories.filter(function(c){ return c.id === 'workout' || /^work ?out$/i.test(c.label); })[0] || null;
   }
+  var WORKOUT_GREEN = '#5AA532';                   // a leaf green, apart from the mint of side quests
   try{
     if(!localStorage.getItem('dtk_seed_workout')){
       if(!walkCat()){
-        timeCategories.push({ id:'workout', label:'Workout', color:'#58B9E0' });   // the sky blue walks already had
+        timeCategories.push({ id:'workout', label:'Workout', color:WORKOUT_GREEN });
         saveTimeCategories(timeCategories);
       }
       localStorage.setItem('dtk_seed_workout', '1');
     }
   }catch(e){}
+  timeCategories.forEach(function(c){              // it was sky blue on its first day
+    if(c.id === 'workout' && c.color === '#58B9E0'){ c.color = WORKOUT_GREEN; saveTimeCategories(timeCategories); }
+  });
   var moneyBudget = loadMoneyBudget();
   var moneySort = (function(){ try{ var v = localStorage.getItem('dtk_money_sort'); return ['newest','oldest','high','low'].indexOf(v) >= 0 ? v : 'newest'; }catch(e){ return 'newest'; } })();
   var editingMoney = false;
@@ -7162,7 +7187,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 8:52 AM';
+  var APP_VERSION = 'Dec 24, 9:52 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7852,6 +7877,39 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       el.scrollLeft = Math.floor(Math.round((sel - first) / DAY_MS) / 7) * el.clientWidth; el.setAttribute('data-ok', '1');
     }
   }
+  // ---- month view: tap Month, then a day; its timeline shows below ----
+  var tmOpen = false, tmY = 0, tmM = 0, tmFor = null, tmSig = '';
+  function tmShow(ms){ var d = new Date(ms); tmY = d.getFullYear(); tmM = d.getMonth(); }
+  function tmRender(){
+    var sel = t4Day(), t = startOfToday(), cal = document.getElementById('tmCal');
+    if(sel !== tmFor || !tmOpen){ tmFor = sel; tmShow(sel); }              // swiped or jumped to another day: show its month
+    document.getElementById('tmLabel').textContent = TODO_MONTHS[tmM] + ' ' + tmY;
+    document.getElementById('tmBtn').setAttribute('aria-expanded', String(tmOpen));
+    if(tmOpen) timeSection.setAttribute('data-month', '1'); else timeSection.removeAttribute('data-month');
+    cal.hidden = !tmOpen;
+    if(!tmOpen) return;
+    var first = new Date(tmY, tmM, 1).getTime(), end = new Date(tmY, tmM + 1, 1).getTime(), cats = {};
+    function mark(ms, type){ if(ms < first || ms >= end) return; var k = dayKey(ms); (cats[k] = cats[k] || {})[type] = 1; }
+    sessions.forEach(function(x){ mark(msOf(x.start), x.type); });
+    plan.forEach(function(b){ if(b.kind !== 'break' && !b.rep) mark(msOf(b.start), b.type); });   // the daily routine would put the same dot on every day
+    allday.forEach(function(it){ var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(it.day || ''); if(m) mark(new Date(+m[1], m[2] - 1, +m[3]).getTime(), adType(it)); });
+    var html = '<div class="tm-grid">' + 'MTWTFSS'.split('').map(function(w){ return '<div class="w" aria-hidden="true">' + w + '</div>'; }).join('');
+    for(var i = (new Date(first).getDay() + 6) % 7; i > 0; i--) html += '<div></div>';
+    for(var n = 1, k = first; k < end; n++, k = new Date(tmY, tmM, n).getTime()){
+      var c = Object.keys(cats[dayKey(k)] || {}).filter(function(id){ return COLORS[id]; });
+      html += '<button type="button" class="ds-d' + (k === t ? ' today' : '') + (k === sel ? ' sel' : '') + '" data-day="' + k + '" aria-label="' + escapeHtml(dayName(k, true) + (c.length ? ', ' + c.map(function(id){ return LABELS[id]; }).join(', ') : '')) + '"' + (k === sel ? ' aria-current="date"' : '') + '>' +
+        '<b>' + n + '</b><i>' + c.slice(0, 3).map(function(id){ return '<u style="background:' + COLORS[id] + '"></u>'; }).join('') + '</i></button>';
+    }
+    html += '</div><div class="tm-note">Repeating blocks don’t get a dot ahead of time.</div>';
+    if(html !== tmSig){ cal.innerHTML = html; tmSig = html; }
+  }
+  function tmStep(by){ var d = new Date(tmY, tmM + by, 1); tmShow(d.getTime()); haptic(); tmRender(); }
+  document.getElementById('tmPrev').addEventListener('click', function(){ tmStep(-1); });
+  document.getElementById('tmNext').addEventListener('click', function(){ tmStep(1); });
+  document.getElementById('tmBtn').addEventListener('click', function(){ tmOpen = !tmOpen; haptic(); dsRender(true); });
+  document.getElementById('tmCal').addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-day]'); if(b){ haptic(); goDay(+b.getAttribute('data-day')); } });
+  var dsRender0 = dsRender;
+  dsRender = function(center){ tmRender(); dsRender0(center); };
   document.getElementById('dayStrip').addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-day]'); if(b){ haptic(); goDay(+b.getAttribute('data-day')); } });
   document.getElementById('dsToday').addEventListener('click', function(){ goDay(Date.now()); });
   document.addEventListener('visibilitychange', function(){

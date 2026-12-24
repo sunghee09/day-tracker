@@ -1250,25 +1250,12 @@
   .tl-main + .tl-opt{ margin-top:8px; }
   .tl-opt .ic{ width:42px; height:42px; border-radius:14px; background:var(--bg); display:flex; align-items:center; justify-content:center; flex:none; } .tl-opt .ic svg{ width:20px; height:20px; }
   .tl-opt b, .tl-opt small{ display:block; } .tl-opt b{ font-size:16px; } .tl-opt small{ font-size:13px; color:#6F685D; margin-top:2px; }
-  .tl-cal{ margin:12px 0 4px; border:1px solid var(--border); border-radius:18px; background:var(--card); overflow:hidden; }
-  .tl-cal button{ width:100%; min-height:62px; padding:9px 14px; display:flex; align-items:center; gap:13px; border:0; background:transparent; color:var(--text); font:inherit; text-align:left; cursor:pointer; }
-  .tl-cal button + button{ border-top:1px solid var(--border); min-height:54px; }
-  .tl-cal .ic{ width:40px; height:40px; border-radius:13px; background:var(--text); color:var(--bg); display:flex; align-items:center; justify-content:center; flex:none; } .tl-cal .ic svg{ width:21px; height:21px; }
-  .tl-cal .tx{ flex:1; min-width:0; } .tl-cal b, .tl-cal small{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .tl-cal b{ font-size:15px; } .tl-cal small{ font-size:13px; margin-top:2px; color:var(--text-dim); } body.t-warm .tl-cal small{ color:#6F685D; } .tl-cal .t2-chev{ flex:none; }
   .t4-from{ align-self:flex-start; margin-top:2px; height:22px; padding:0 9px 0 6px; border-radius:11px; background:#ECE5D8; color:#5C554A; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; white-space:nowrap; }
   .t4-from svg{ width:13px; height:13px; flex:none; }
   .t4-from.ask{ height:32px; padding:0 13px; border-radius:16px; background:#2E2A24; color:#fff; }
   #dialListCard .t4 .t4b.wait .t4-name{ text-decoration:none; color:#2E2A24; } .t4-wait{ width:26px; height:26px; box-sizing:border-box; border:3px solid var(--c); margin-right:2px; }
   .t4b.sm .t4-from{ height:18px; font-size:11.5px; margin-top:1px; } .t4b.sm .t4-from.ask{ height:28px; font-size:12px; }
-  /* to-dos without a day live on Time: one row, and the full list behind it */
-  #tqRow{ width:100%; min-height:56px; margin:2px 0 10px; padding:8px 14px; display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:18px; background:var(--card); color:var(--text); font:inherit; text-align:left; cursor:pointer; }
-  #tqRow svg{ width:20px; height:20px; flex:none; } #tqRow b{ font-size:16px; } #tqRow span{ flex:1; min-width:0; font-size:14px; color:#6F685D; }
-  #tqRow .t2-chev{ width:18px; height:18px; color:#6F685D; }
-  #timeSection:not([data-look="timeline"]) #tqRow, #timeSection[data-view="history"] #tqRow, #timeSection:not([data-look="timeline"]) #calDay, #timeSection[data-view="history"] #calDay{ display:none; }
-  #tqSheet .t2-sheet{ min-height:55vh; } #tqSheet .tl-head h3{ flex:1; } #tqSheet .td-tabwrap{ margin:0 -20px 4px !important; padding:2px 20px !important; }
-  #tqSheet .t2-row .t2-chev{ display:none; }
-  .tq-put{ width:44px; height:44px; flex:none; border:0; border-radius:14px; background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; } .tq-put svg{ width:20px; height:20px; }
+  #timeSection:not([data-look="timeline"]) #calDay, #timeSection[data-view="history"] #calDay{ display:none; }
   .t2-seg{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   /* month view: the names of your tasks */
   .tm-cal{ padding:10px 4px 12px; }
@@ -1335,7 +1322,6 @@
     </div>
 
     <div class="ad-row" id="adRow" aria-label="Today"></div>
-    <button type="button" id="tqRow"></button>
     <div id="calDay" aria-label="All-day events"></div>
     <div class="t3-quick" aria-label="Quick starts">
       <div class="nudge-card qp-strip ch-strip" id="chStrip"></div>
@@ -1414,7 +1400,6 @@
     </section>
     <div class="td-tabwrap" id="tdSubsWrap"><div class="td-tabs" id="tdTabs" role="tablist" aria-label="Type"></div></div>
     <div class="td-tabwrap" id="tdAreasWrap" style="display:none;"><div class="td-tabs td-areas" id="tdAreas" role="tablist" aria-label="Area"></div></div>
-    <div id="tdOnCal"></div>
     <div id="tdQuote"></div>
     <div class="t2-list" id="tdList"></div>
     <button type="button" class="t2-donebtn" id="tdDoneToggle"></button>
@@ -4876,7 +4861,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!todoPersist()) return;
     closeTodoEdit();
     renderTodo();
-    if(toTime) todoToast('Added to your to-do list on Time.');
+    if(toTime) todoToast('Added to your to-dos on Time.');
   }
   // shrinks a picked photo so a handful of them fit comfortably in storage
   function todoShrink(file, done){
@@ -5096,7 +5081,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var pl = todoPlanDatesOf(it); if(pl.length && !it.done && !on) bits.push('Planned ' + pl.map(todoPlanLabel).join(', '));
     var g = t2GroupOf(it.cat);
     if(g.id === 'places'){ var w = [T2_SHORT[it.cat] || it.cat, todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean); bits.unshift(w.join(' · ')); }
-    else if(t2Query || g.id === 'todo' && tqTab === 'all' && it.cat !== 'todo') bits.unshift(t2CatName(it.cat));
+    else if(t2Query || g.id === 'todo' && it.cat !== 'todo') bits.unshift(t2CatName(it.cat));
     if(it.cat === 'mindset' && it.practices && it.practices.length) bits.push('Practiced ' + it.practices.length + '×');
     if(!bits.length && todoStr(it.note)) bits.push(todoStr(it.note).split('\n')[0].slice(0, 80));
     return bits.join(' · ');
@@ -5189,19 +5174,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       '<button type="button" class="t2-qbtn" data-t2="qnext" aria-label="Next quote">&#8250;</button></div></div></div>' +
       (todoItems.some(function(i){ return i.cat === 'mindset' && !i.done; }) ? '<div class="t2-sec" style="margin-top:20px"><h2 class="td-h2" style="font-size:15px">Mindset</h2><span class="td-wkn">Tap Practice each day</span></div>' : '');
   }
-  // what moved to the timeline, in one line above the list
-  function tlRenderCard(){
-    var el = tdEl('tdOnCal'), m = tlMap(), ids = todoItems.filter(function(i){ return !i.done && m[i.id]; }).map(function(i){ return i.id; });
-    if(!ids.length){ el.innerHTML = ''; return; }
-    function at(id){ var p = tlSpan(id); return p.any ? (p.day === 'any' ? 9e15 : tlDayMs(p.day)) : p.s; }
-    ids.sort(function(a, b){ return at(a) - at(b); });
-    var chev = '<svg class="t2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"' + (tlListOpen && ids.length > 1 ? ' style="transform:rotate(90deg)"' : '') + '><path d="M9 6l6 6-6 6"/></svg>';
-    function line(id){ return todoItem(id).title + ' · ' + (tlWaiting(id) ? 'did you finish it?' : tlWhen(id)); }
-    var one = ids.length === 1;
-    el.innerHTML = '<div class="tl-cal"><button type="button" ' + (one ? 'data-t2="open" data-id="' + escapeHtml(ids[0]) + '"' : 'data-t2="callist" aria-expanded="' + tlListOpen + '"') + '><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + TL_CAL + '</svg></span>' +
-      '<span class="tx"><b>On your calendar' + (one ? '' : ' · ' + ids.length) + '</b><small>' + escapeHtml((one || tlWaiting(ids[0]) ? '' : 'Next: ') + line(ids[0])) + '</small></span>' + chev + '</button>' +
-      (one || !tlListOpen ? '' : ids.map(function(id){ return '<button type="button" data-t2="open" data-id="' + escapeHtml(id) + '"><span class="tx"><b>' + escapeHtml(todoItem(id).title) + '</b><small>' + escapeHtml(tlWaiting(id) ? 'Did you finish it?' : tlWhen(id)) + '</small></span></button>'; }).join('')) + '</div>';
-  }
   renderTodoList = function(){
     var list = tdEl('tdList');
     var shown = t2Query ? t2Search() : t2Visible(false);
@@ -5280,7 +5252,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(onCal){
       h += tlWaiting(it.id) ? '<button type="button" class="td-btn tl-dark full" data-t2="ask" data-id="' + id + '">Did you finish it?</button>'
         : '<button type="button" class="td-btn tl-dark full" data-t2="see" data-id="' + id + '">See it on your timeline</button>' +
-          '<button type="button" class="td-btn" data-t2="put" data-id="' + id + '">Change the time</button><button type="button" class="td-btn" data-t2="back" data-id="' + id + '">Back to to-do list</button>' +
+          '<button type="button" class="td-btn" data-t2="put" data-id="' + id + '">Change the time</button><button type="button" class="td-btn" data-t2="back" data-id="' + id + '">Back to to-dos</button>' +
           '<button type="button" class="td-btn full" data-td="check" data-id="' + id + '">Mark as done</button>';
     } else if(!it.done && t2GroupOf(it.cat).id === 'todo'){
       h += '<button type="button" class="td-btn tl-dark full" data-t2="put" data-id="' + id + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + TL_CAL + '</svg>Put on calendar</button>' +
@@ -5318,7 +5290,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(act === 'group'){ t2Group = v; todoTab = 'all'; todoArea = 'all'; t2ShowDone = false; try{ localStorage.setItem('dtk_todo_group', v); }catch(e){} renderTodo(); }
     else if(act === 'open' || act === 'qopen'){ t2Sheet = id; t2RenderSheet(); }
     else if(act === 'close'){ t2Sheet = null; t2RenderSheet(); }
-    else if(act === 'callist'){ tlListOpen = !tlListOpen; tlRenderCard(); }
     else if(act === 'put') tlOpen(id, mode === 'time' && t4Day() > startOfToday() ? t4Day() : undefined);   // the day you're looking at
     else if(act === 'see') tlGo(id);
     else if(act === 'ask'){ t2Sheet = null; t2RenderSheet(); tlAsk(id); }
@@ -7023,8 +6994,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function renderAllday(force){
     var el = document.getElementById('adRow'); if(!el) return;
     var runId = active && active.quest ? active.quest.id : '';
-    var vis = adVisible(), t = adToday();
-    var sig = runId + '|' + t + '|' + JSON.stringify(vis);
+    tdTidy();
+    var vis = adVisible(), t = adToday(), tds = tdTiles();
+    var sig = runId + '|' + t + '|' + JSON.stringify(vis) + JSON.stringify(tds.map(function(i){ return [i.id, i.title, i.done]; }));
     if(!force && sig === adSig) return;
     adSig = sig;
     el.innerHTML = vis.map(function(it){
@@ -7034,14 +7006,40 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           '<svg class="ring" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round"/></svg></span>' +
         '<span class="ad-tx">' + escapeHtml(adGlyph(it.label) !== it.label.trim().charAt(0).toUpperCase() && !/^[A-Za-z0-9가-힣]/.test(it.label.trim()) ? it.label.trim().replace(/^\S+\s+/, '') : it.label) + '</span></button>';
     }).join('') +
-      '<button type="button" class="ad-it add" data-ad="+" aria-label="Add something for today"><span class="ad-ic">+</span><span class="ad-tx">Add</span></button>';
+      '<button type="button" class="ad-it add" data-ad="+" aria-label="Add something for today"><span class="ad-ic">+</span><span class="ad-tx">Add</span></button>' +
+      tds.map(function(it){                                               // to-dos without a day, after + Add so it stays in reach
+        var col = adColor(it);
+        return '<button type="button" class="ad-it td' + (it.done ? ' done' : '') + '" data-ad="td:' + escapeHtml(it.id) + '" aria-label="' + escapeHtml(it.title + (it.done ? ', done, tap to undo' : ', to-do, tap to open, hold to start now for 30 minutes')) + '">' +
+          '<span class="ad-ic" style="color:' + col + ';background:' + col + '22">' + escapeHtml(it.done ? '✓' : adGlyph(it.title)) +
+          '<svg class="ring" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="none" stroke="' + col + '" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round"/></svg></span>' +
+          '<span class="ad-tx">' + escapeHtml(it.title) + '</span></button>';
+      }).join('');
+  }
+  // to-dos that have no day yet (and the ones ticked off today, so a slip can be undone)
+  function tdTiles(){
+    if(typeof T2_GROUPS === 'undefined' || !T2_GROUPS || t4Day() !== startOfToday()) return [];
+    var on = tlMap(), used = {}, t = adToday();
+    allday.concat(plan, sessions).forEach(function(b){ if(b.todo) used[b.todo] = 1; });
+    return todoSort(todoItems.filter(function(i){
+      return t2GroupOf(i.cat).id === 'todo' && (i.done ? !used[i.id] && i.doneAt > 0 && adKey(i.doneAt) === t : !on[i.id]);
+    })).sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+  }
+  // holding one starts it now, as an all-day task that knows its to-do; finishing that ticks the to-do
+  function tdStart(id){
+    var it = todoItem(id), cat = timeCategories.filter(function(c){ return c.id === 'productive' && !c.hidden; })[0] || timeCategories.filter(function(c){ return !c.hidden; })[0];
+    var a = { id:'ad_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label:it.title.slice(0, 60), minutes:30, day:'any', cat:cat ? cat.id : '', done:false, todo:id, auto:true };
+    allday.push(a); saveAllday(); return a.id;
+  }
+  function tdTidy(){                                                      // stopped or undone before it was finished: a plain to-do again
+    var keep = allday.filter(function(a){ return !a.auto || a.done || (active && active.quest && active.quest.id === a.id) || (nudge && nudge.quest && nudge.quest.id === a.id); });
+    if(keep.length !== allday.length){ allday = keep; saveAllday(); }
   }
   // ---- tap vs hold ----
   var adHold = null;
   function adPress(btn){
     var id = btn.getAttribute('data-ad');
     if(id === '+'){ return; }
-    var it = allday.filter(function(x){ return x.id === id; })[0];
+    var it = id.indexOf('td:') === 0 ? todoItem(id.slice(3)) : allday.filter(function(x){ return x.id === id; })[0];
     if(!it || it.done) return;
     if(active && active.quest && active.quest.id === id) return;       // running: a tap finishes it
     btn.classList.add('holding');
@@ -7049,7 +7047,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var me = adHold; me.fired = true; btn.classList.remove('holding');
       setTimeout(function(){ if(adHold === me) adHold = null; }, 600);    // swallow only the click that ends this hold
       try{ if(navigator.vibrate) navigator.vibrate(15); }catch(e){}
-      startQuestPill(id);
+      startQuestPill(id.indexOf('td:') === 0 ? tdStart(id.slice(3)) : id);
       renderAllday(true);
     }, 500) };
   }
@@ -7073,6 +7071,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(h && h.fired) return;                                          // it was a hold: already started
       var id = b.getAttribute('data-ad');
       if(id === '+'){ adOpen(null); return; }
+      if(id.indexOf('td:') === 0){
+        var td = todoItem(id.slice(3)); if(!td) return;
+        if(td.done) todoToggleDone(td); else t2Act('open', td.id);        // the same card as on To Do: put on calendar, done, edit, delete
+        return;
+      }
       if(active && active.quest && active.quest.id === id){ startQuestPill(id); renderAllday(true); return; }   // tap while running = finished
       var it = allday.filter(function(x){ return x.id === id; })[0];
       if(it && it.done){ adUntick(it); return; }                                                                // tap a done one = not done
@@ -7326,7 +7329,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 24, 10:28 AM';
+  var APP_VERSION = 'Dec 24, 11:16 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -8422,7 +8425,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // ---------- a to-do that gets a time moves onto the timeline ----------
   // The block (or all-day task) carries the to-do's id. Nothing is kept on the to-do itself, so
   // deleting, moving or undoing the block always leaves the task in exactly one place.
-  var tlPickS = null, tlAsked = {}, tlAskId = null, tlHiddenAt = 0, tlListOpen = false;
+  var tlPickS = null, tlAsked = {}, tlAskId = null, tlHiddenAt = 0;
   function tlSpan(id){                                                  // when it is (or was) planned
     var m = tlMap()[id]; if(!m) return null;
     var src = m.plan.length ? m.plan : m.ad.length ? [] : m.ses;
@@ -8478,7 +8481,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var it = todoItem(id); if(!it) return;
     var sn = tlSnap(id);
     tlDetach(id); tlSaveAll(); tlRefresh();
-    undoBar(it.title + ' is back on your to-do list', null, function(){ tlRestore(sn); });
+    undoBar(it.title + ' is back with your to-dos', null, function(){ tlRestore(sn); });
   }
   // the to-do was deleted: take what's ahead off the calendar, leave logged time alone
   function tlForget(id){
@@ -8569,7 +8572,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     el('tlDateTx').textContent = other ? dayName(d.day) : 'Pick a day';
     el('tlErr').textContent = d.err;
     el('tlSaveBtn').textContent = 'Move to ' + (d.day === t ? 'today' : d.day === tm ? 'tomorrow' : dayName(d.day));
-    el('tlNote').textContent = note || (d.moving ? '' : 'It moves off your to-do list and onto your timeline.');
+    el('tlNote').textContent = note || (d.moving ? '' : 'It moves onto your timeline at that time.');
   }
   function tlSave(){
     var d = tlPickS, it = d && todoItem(d.id); if(!it){ tlClose(); return; }
@@ -8592,7 +8595,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function tlGo(id){                                                    // show it on the timeline
     var p = tlSpan(id); if(!p) return;
-    t2Sheet = null; tdEl('tdSheet').style.display = 'none'; tqClose();
+    t2Sheet = null; tdEl('tdSheet').style.display = 'none';
     setMode('time'); t3SetLook('timeline'); goDay(p.any ? (p.day === 'any' ? startOfToday() : Math.max(startOfToday(), tlDayMs(p.day))) : p.s);
     setTimeout(function(){
       var i = -1; plan.forEach(function(b, n){ if(b.todo === id && i < 0) i = n; });
@@ -8613,7 +8616,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       '<button type="button" class="td-btn tl-main" data-tl="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>Yes, done</button>' +
       opt('tmrw', '<path d="M5 12h14M13 6l6 6-6 6"/>', 'Move to tomorrow', 'Same time, ' + fmtTod(tlTomorrow(p))) +
       opt('other', TL_CAL, 'Pick another time', 'Any day you like') +
-      opt('back', '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 015 5v1"/>', 'Back to to-do list', 'Off the calendar, back on your list') +
+      opt('back', '<path d="M9 7L4 12l5 5M4 12h11a5 5 0 015 5v1"/>', 'Back to to-dos', 'Off the calendar, back next to + Add') +
       '<div class="tl-note">Moving it or sending it back also takes this time off your log.</div>';
     tlHideBar(); tlOv.style.display = 'flex';
   }
@@ -8674,10 +8677,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var b = e.target.closest && e.target.closest('[data-tl-ask]'); if(!b) return;
     e.stopPropagation(); e.preventDefault(); tlAsk(b.getAttribute('data-tl-ask'));
   }, true);
-  // on a block or all-day task that came from To Do, Delete is "Back to to-do list"
+  // on a block or all-day task that came from To Do, Delete is "Back to to-dos"
   function tlFrom(b){ return b && b.todo && !b.todoOk && !b.done && todoItem(b.todo) && !todoItem(b.todo).done ? b.todo : null; }
   var tlShow0 = beShow;
-  beShow = function(){ var r = tlShow0.apply(this, arguments); beEl('deDelete').textContent = dialEdit && tlFrom(dialEdit.src) ? 'Back to to-do list' : 'Delete'; return r; };
+  beShow = function(){ var r = tlShow0.apply(this, arguments); beEl('deDelete').textContent = dialEdit && tlFrom(dialEdit.src) ? 'Back to to-dos' : 'Delete'; return r; };
   var tlDel0 = dialDeleteEdit;
   dialDeleteEdit = function(){
     var id = dialEdit && tlFrom(dialEdit.src); if(!id) return tlDel0.apply(this, arguments);
@@ -8687,7 +8690,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var tlAdOpen0 = adOpen;
   adOpen = function(id){
     var r = tlAdOpen0.apply(this, arguments), it = id ? allday.filter(function(x){ return x.id === id; })[0] : null;
-    if(tlFrom(it)) document.getElementById('adDelete').textContent = 'Back to to-do list';
+    if(tlFrom(it)) document.getElementById('adDelete').textContent = 'Back to to-dos';
     return r;
   };
   document.getElementById('adDelete').addEventListener('click', function(e){
@@ -8695,55 +8698,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     e.stopImmediatePropagation(); adClose(); tlBack(id);
   }, true);
 
-  // ---------- to-dos without a day: a row on Time, the full list behind it ----------
-  var tqTab = 'all', tqDone = false, tqSig = '';
-  var tqOv = document.createElement('div');
-  tqOv.id = 'tqSheet'; tqOv.className = 'modal-overlay t2-sheetwrap'; tqOv.style.display = 'none';
-  tqOv.innerHTML = '<div class="t2-sheet" role="dialog" aria-modal="true" aria-labelledby="tqTitle"><div class="t2-grab" aria-hidden="true"></div>' +
-    '<div class="tl-head"><h3 id="tqTitle">To do</h3><button type="button" class="td-btn primary" data-tq="add">+ Add</button><button type="button" class="sm-x" data-tq="close" aria-label="Close">✕</button></div>' +
-    '<div class="td-tabwrap" id="tqTabsWrap"><div class="td-tabs" id="tqTabs" role="tablist" aria-label="Type"></div></div><div id="tqCal"></div><div class="t2-list" id="tqList"></div><button type="button" class="t2-donebtn" id="tqMore" data-tq="done"></button></div>';
-  tdEl('tdSheet').parentNode.insertBefore(tqOv, tdEl('tdSheet'));       // under the sheets it opens
-  tqOv.querySelector('#tqCal').appendChild(tdEl('tdOnCal'));
-  function tqItems(done){ var on = tlMap(); return todoItems.filter(function(i){ return t2GroupOf(i.cat).id === 'todo' && !!i.done === !!done && (done || !on[i.id]); }); }
-  function tqRow(){
-    var n = tqItems(false).length, wait = todoItems.filter(function(i){ return !i.done && tlWaiting(i.id); }).length;
-    var tx = wait ? wait + ' to answer' + (n ? ' · ' + n + ' without a day' : '') : n ? n + ' without a day' : 'Nothing waiting';
-    if(tx === tqSig) return; tqSig = tx;
-    document.getElementById('tqRow').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7h8M12 16h8"/></svg><b>To do</b><span>' + tx + '</span>' +
-      '<svg class="t2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  }
-  function tqRender(){
-    tqRow();
-    if(tqOv.style.display === 'none') return;
-    var all = tqItems(false), cats = T2_GROUPS[0].cats.filter(function(c){ return all.some(function(i){ return i.cat === c; }); });
-    if(tqTab !== 'all' && cats.indexOf(tqTab) < 0) tqTab = 'all';
-    tdEl('tqTabsWrap').style.display = cats.length < 2 ? 'none' : '';
-    tdEl('tqTabs').innerHTML = ['all'].concat(cats).map(function(c){
-      return '<button type="button" class="td-tab" role="tab" data-tq="tab" data-v="' + c + '" aria-selected="' + (c === tqTab) + '">' + (c === 'all' ? 'All' : escapeHtml(t2CatName(c))) + '<span class="n">' + (c === 'all' ? all : all.filter(function(i){ return i.cat === c; })).length + '</span></button>';
-    }).join('');
-    tlRenderCard();
-    var mine = function(i){ return tqTab === 'all' || i.cat === tqTab; }, shown = todoSort(all.filter(mine)), done = tqItems(true).filter(mine);
-    tdEl('tqList').innerHTML = (shown.length ? shown.map(function(it){
-      return t2Row(it).replace(/<\/div>$/, '<button type="button" class="tq-put" data-t2="put" data-id="' + escapeHtml(it.id) + '" aria-label="Put on calendar: ' + escapeHtml(it.title) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + TL_CAL + '</svg></button></div>');
-    }).join('') : '<div class="t2-empty">Nothing waiting. Tap + Add to save one.</div>') + (tqDone ? todoSort(done).map(t2Row).join('') : '');
-    tdEl('tqMore').textContent = done.length ? (tqDone ? 'Hide completed' : 'Show completed (' + done.length + ')') : '';
-  }
-  function tqOpen(){ tqDone = false; tqOv.style.display = 'flex'; tqRender(); tlHideBar(); tqOv.querySelector('.t2-sheet').scrollTop = 0; }
-  function tqClose(){ tqOv.style.display = 'none'; }
-  document.getElementById('tqRow').addEventListener('click', function(){ haptic(); tqOpen(); });
-  tqOv.addEventListener('click', function(e){
-    if(e.target === tqOv){ tqClose(); return; }
-    var b = e.target.closest('[data-tq],[data-t2],[data-td]'); if(!b) return;
-    var q = b.getAttribute('data-tq'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
-    if(q === 'close') tqClose();
-    else if(q === 'tab'){ tqTab = v; tqRender(); }
-    else if(q === 'done'){ tqDone = !tqDone; tqRender(); }
-    else if(q === 'add'){ var keep = todoTab; todoTab = tqTab === 'all' ? 'todo' : tqTab; openTodoEdit(null); todoTab = keep; }
-    else if(b.getAttribute('data-t2')) t2Act(b.getAttribute('data-t2'), id, v);
-    else todoAct(b.getAttribute('data-td'), id, v);
-  });
-  var tqTodo0 = renderTodo;
-  renderTodo = function(){ var r = tqTodo0.apply(this, arguments); tqRender(); return r; };
+  var tdTodo0 = renderTodo;
+  renderTodo = function(){ var r = tdTodo0.apply(this, arguments); renderAllday(false); return r; };
 
   // ---------- Apple Calendar: the iPhone app hands over the phone's events (read only) ----------
   // They stay on this phone: kept apart from the plan, never sent anywhere, and left out of Export.
@@ -8821,7 +8777,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // all-day events under the to-do row, and the line for another day
   var calDaySig = '', calStrip0 = dsRender;
   dsRender = function(center){
-    calStrip0(center); tqRow();
+    calStrip0(center);
     var day = t4Day(), d = calDay(day), html = d.all.map(function(e){ return '<button type="button" data-cal="' + escapeHtml(e.id) + '" style="background:' + t4Tint(e.c, .18) + '" aria-label="' + escapeHtml(e.t) + ', all day"><i style="background:' + e.c + '"></i><span>' + escapeHtml(e.t) + '</span></button>'; }).join('');
     if(html !== calDaySig){ calDaySig = html; document.getElementById('calDay').innerHTML = html; }
     var n = d.all.length + d.timed.length, sub = document.getElementById('dsSub');

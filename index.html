@@ -817,7 +817,7 @@
   .t4-focus svg{ width:16px; height:16px; flex:none; }
   .t4-skip{ max-width:100%; box-sizing:border-box; background:#fff; color:#2E2A24; box-shadow:inset 0 0 0 1.5px #2E2A24; }
   .t4-skip > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #fxSkip{ height:52px; margin-bottom:10px; border:1.5px solid #2E2A24; border-radius:26px; background:#fff; color:#2E2A24; font-size:16px; font-weight:700; padding:0 18px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #fxSkip, #fxStill{ height:52px; margin-bottom:10px; border:1.5px solid #2E2A24; border-radius:26px; background:#fff; color:#2E2A24; font-size:16px; font-weight:700; padding:0 18px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #fxScreen{ position:fixed; inset:0; z-index:1450; overflow-y:auto; flex-direction:column; align-items:center; box-sizing:border-box; background:#F4F1EA; color:#2E2A24; padding:max(env(safe-area-inset-top,0px),12px) 20px max(env(safe-area-inset-bottom,0px),10px); font-variant-numeric:tabular-nums; text-align:center; }
   #fxScreen > *{ width:100%; max-width:420px; flex:none; box-sizing:border-box; }
   #fxScreen button{ font-family:inherit; cursor:pointer; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; }
@@ -1830,6 +1830,7 @@
     <div class="fx-steps" id="fxSteps"></div>
     <span class="fx-gap"></span>
     <div class="fx-next" id="fxNext"></div>
+    <button type="button" id="fxStill" style="display:none">Still walking</button>
     <button type="button" id="fxSkip" style="display:none"></button>
     <div class="fx-btns"><button type="button" id="fxPlus">+5 min</button><button type="button" id="fxDone">Done</button></div>
     <button type="button" class="fx-stop" id="fxStopBtn">Stop focus</button>
@@ -3536,6 +3537,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     markOpenDay();
     var added = applyRepeats();
+    if(walkTick()) added = true;
     var now = Date.now(), changed = false, keep = [];
     plan.forEach(function(b){
       var end = new Date(b.end).getTime();
@@ -3577,7 +3579,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     plan.forEach(function(b){
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
       if(e <= now || s >= endOfToday()){ next.push(b); return; }               // finished: logged below. Other days stay
-      if(s < now && b.kind === 'work'){ b.end = new Date(now).toISOString(); next.push(b); }   // running: cut at now
+      if(b.open) walkShut(b), b.kept = 1;
+      if(s < now && (b.kind === 'work' || b.kept)){ delete b.kept; b.end = new Date(now).toISOString(); next.push(b); }   // running: cut at now
       // anything not started yet, or a break in progress, is dropped
     });
     plan = next;
@@ -5705,6 +5708,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           var done = (r.split || now) - r.s, pct = isNow && r.split ? Math.min(1, Math.max(0, done / dur)) : 0;
           var sub = '';
           if(isNow) sub = r.split ? dialDur(Math.max(0, r.e - now)) + ' left' : 'Running ' + dialDur(done);
+          var opn = isNow && (t4Src(r.ref) || {}).open; if(opn){ sub = 'Still on · ' + dialDur(now - r.s) + ' so far'; pct = 1; }
           var srcB = t4Src(r.ref), gOf = srcB || (String(r.ref).indexOf('brk:') === 0 ? breaksLog[+String(r.ref).split(':')[1]] : null);
           if(srcB && srcB.grp && srcB.kind === 'work' && (planned || isNow) && !grpSeen[srcB.grp]){
             grpSeen[srcB.grp] = 1; var gi = grpInfo(srcB.grp);
@@ -5736,9 +5740,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
-            '<span class="t4-info"><span class="t4-when">' + escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur)) + '</span>' +
+            '<span class="t4-info"><span class="t4-when">' + (opn ? 'Since ' + escapeHtml(fmtTod(r.s)) : escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur))) + '</span>' +
             '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + from +
               (isNow && isToday ? '<span class="t4-btns"><span class="t4-focus" role="button" tabindex="0" data-focus="1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>' + (fxGet() ? 'Focusing' : 'Focus') + '</span>' +
+              (isToday && stillOf(srcB) ? '<span class="t4-focus t4-skip" role="button" tabindex="0" data-still="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DIAL_ICONS['break'] + '</svg><span>Still walking</span></span>' : '') +
               (skipTo ? '<span class="t4-focus t4-skip" role="button" tabindex="0" data-skip="1">' + planSkipIc() + '<span>' + escapeHtml(planSkipText(skipTo)) + '</span></span>' : '') + '</span>' : '') + '</span>' +
             end +
             (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
@@ -5787,6 +5792,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var gp = el.getAttribute && el.getAttribute('data-dl-gap');
       if(gp){ openBlock({ day:dayStart(+gp), from:Math.ceil(+gp / 300000) * 300000 }); return; }
       if(el.getAttribute && el.getAttribute('data-focus')){ fxStart(); return; }
+      if(el.getAttribute && el.getAttribute('data-still')){ stillWalking(); return; }
       if(el.getAttribute && el.getAttribute('data-skip')){ planSkip(); return; }
       var ri = el.getAttribute && el.getAttribute('data-dl-row');
       if(ri !== null && ri !== undefined && ri !== ''){ dialOpenEdit(dialRowRefs[+ri]); return; }
@@ -7705,7 +7711,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 9:09 AM';
+  var APP_VERSION = 'Dec 25, 10:21 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -7796,8 +7802,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     out = out.concat(misItems(now));
     // planned blocks: alerts before / at start / at end, as set in Settings or on the block
-    var snd = t4Cfg().sound;
+    var snd = t4Cfg().sound, ow = walkOpen(), hold = ow ? walkRun(ow).concat(ow) : [];
+    out = out.concat(walkAlerts(now, snd));
     (plan || []).forEach(function(b, i){
+      if(hold.indexOf(b) >= 0) return;                                 // waits for you to come back: no set time to alert at
       var s = new Date(b.start).getTime(), e = new Date(b.end).getTime();
       var isBrk = b.kind === 'break', name = isBrk ? 'Walk break' : (b.label || LABELS[b.type] || b.type);
       var span = t4Range(s, e), mins = Math.round((e - s) / 60000);
@@ -7858,9 +7866,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     var b = currentPlanBlock(); if(!b) return null;
     var brk = b.kind === 'break';
-    return { id:'plan:' + b.start + '|' + (brk ? 'brk' : b.type), kind:'plan', name:brk ? 'Walk break' : (b.label || dialLabel(b.type)), type:brk ? 'break' : b.type, s:msOf(b.start), e:msOf(b.end), block:b };
+    return { id:'plan:' + b.start + '|' + (brk ? 'brk' : b.type), kind:'plan', name:brk ? 'Walk break' : (b.label || dialLabel(b.type)), type:brk ? 'break' : b.type, s:msOf(b.start), e:b.open ? 0 : msOf(b.end), block:b };
   }
   function fxNext(x){
+    var wn = x.block && x.block.open ? planNextOf(x.block) : null; if(wn) return 'Next: ' + bName(wn) + ', when you’re back';
     if(!x.e) return '';
     if(x.kind === 'timer' && active.quest.resume && LABELS[active.quest.resume]) return 'Then back to ' + LABELS[active.quest.resume];
     var n = plan.filter(function(b){ return Math.abs(msOf(b.start) - x.e) < MIN_MS; })[0];
@@ -7913,11 +7922,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       }).join('');
       fxEl('fxNext').textContent = next;
       fxEl('fxUnit').textContent = x.e ? 'left' : 'so far';
-      fxEl('fxPlus').style.display = x.kind === 'plan' || x.kind === 'timer' ? '' : 'none';
+      fxEl('fxPlus').style.display = x.e && (x.kind === 'plan' || x.kind === 'timer') ? '' : 'none';
       fxEl('fxDone').textContent = x.kind === 'wait' ? 'Cancel' : 'Done';
       var skip = x.kind === 'plan' ? planNextOf(x.block) : null;
       fxEl('fxSkip').style.display = skip ? '' : 'none'; fxEl('fxSkip').textContent = skip ? planSkipText(skip) : '';
     }
+    fxEl('fxStill').style.display = x.kind === 'plan' && stillOf(x.block) ? '' : 'none';
     var t = fxClock(x.e ? x.e - now : now - x.s, !x.e), pct = x.e ? Math.max(0, Math.min(1, (now - x.s) / (x.e - x.s))) : 0;
     fxEl('fxTime').textContent = t;
     fxEl('fxTime').className = t.length > 5 ? 'long' : '';
@@ -7937,6 +7947,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function fxStop(){ fxSet(null); fxHide(); renderDial(true); liveSync(); }
   function fxTick(){
+    if(walkTick()){ syncPlan(); renderDial(true); }
     var f = fxGet();
     if(!f){ fxHide(); liveSync(); return; }
     var x = fxSubject(), now = Date.now();
@@ -7947,6 +7958,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     liveSync();
   }
   function fxDone(){
+    walkTick();                                              // back after a while: the walk first
     var x = fxSubject(); if(!x){ fxStop(); return; }
     if(x.kind === 'wait'){ dropPendingQuest(); fxTick(); return; }
     if(x.kind === 'run'){ stopActiveAt(Date.now()); fxStop(); return; }
@@ -7958,6 +7970,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     // a planned block: log it up to now and take the rest off the plan
     var b = x.block, now = Date.now(), sn = undoSnap();
+    if(b.open && walkRest(b).length){ fxSet(null); planSkip(); return; }
     planFinish(b, now);
     fxStop(); dialAfterEdit(); undoBar('Finished ' + x.name, sn);
   }
@@ -7986,13 +7999,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   fxEl('fxDone').addEventListener('click', fxDone);
   fxEl('fxPlus').addEventListener('click', fxPlus);
   fxEl('fxSkip').addEventListener('click', planSkip);
+  fxEl('fxStill').addEventListener('click', stillWalking);
   fxEl('fxSteps').addEventListener('click', function(e){
     var el = e.target.closest && e.target.closest('[data-fx-step]'), x = fxSubject(); if(!el || !x || !x.block) return;
     var st = x.block.subs[+el.getAttribute('data-fx-step')]; if(!st) return;
     st.done = !st.done; saveJson('dtk_plan', plan); renderDial(true); fxPaint(x);
   });
   document.getElementById('dialListCard').addEventListener('keydown', function(e){
-    if((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && (e.target.getAttribute('data-focus') || e.target.getAttribute('data-skip'))){ e.preventDefault(); e.stopPropagation(); if(e.target.getAttribute('data-skip')) planSkip(); else fxStart(); }
+    if((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && (e.target.getAttribute('data-focus') || e.target.getAttribute('data-skip') || e.target.getAttribute('data-still'))){ e.preventDefault(); e.stopPropagation(); if(e.target.getAttribute('data-still')) stillWalking(); else if(e.target.getAttribute('data-skip')) planSkip(); else fxStart(); }
   });
   setTimeout(function(){ fxTick(); renderDial(true); setInterval(fxTick, 1000); }, 1200);
   document.addEventListener('visibilitychange', function(){ if(document.hidden) liveSync(); else fxTick(); });
@@ -8455,14 +8469,89 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // Other things later in the day keep the time you gave them.
   function planSkipIc(){ return '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 5.5v13l9-6.5z"/><path d="M19 5v14" fill="none" stroke-width="2.6" stroke-linecap="round"/></svg>'; }
   function planNextOf(b){
+    var wr = b.open ? walkRest(b)[0] : null; if(wr) return wr;
     var e = msOf(b.end), now = Date.now(), best = null;
     plan.forEach(function(x){ var s = msOf(x.start); if(x !== b && s > now && s >= e - MIN_MS && s - e <= 30 * MIN_MS && (!best || s < msOf(best.start))) best = x; });
     return best;
   }
+  // ---- "Still walking": the walk's time is over and work has begun, but you're still out ----
+  // The walk goes back on with no set end (`open`, when you tapped). It grows 10 minutes at a time and what comes after waits,
+  // at its full length (`rest`). Anything else on the plan keeps its time, so the last bit of work gives way.
+  var WALK_STEP = 10 * MIN_MS, WALK_CAP = 120 * MIN_MS;
+  function walkOpen(){ return plan.filter(function(b){ return b.open; })[0] || null; }
+  function walkShut(b){ delete b.open; delete b.rest; delete b.sig; delete b.nx; }
+  function walkRun(b){                                                   // the pieces that follow it, back to back
+    var at = msOf(b.end), out = [];
+    plan.slice().sort(byStart).forEach(function(x){
+      if(x === b || Math.abs(msOf(x.start) - at) >= MIN_MS || !(b.grp ? x.grp === b.grp : !out.length && !x.grp && x.kind === 'work' && x.type + '|' + (x.label || '') === b.nx)) return;
+      out.push(x); at = msOf(x.end);
+    });
+    return out;
+  }
+  function walkSig(run){ return run.map(function(x){ return x.start + x.end; }).join(); }
+  function walkRest(b){ var run = walkRun(b); return b.rest && b.sig === walkSig(run) ? b.rest : JSON.parse(JSON.stringify(run)); }   // changed by hand meanwhile: go by that
+  function walkLimit(b){                                                 // the next thing with a time of its own
+    var run = walkRun(b);
+    return plan.reduce(function(m, x){ var t = msOf(x.start); return x !== b && run.indexOf(x) < 0 && t > b.open ? Math.min(m, t) : m; }, Infinity);
+  }
+  function walkPut(b, end){                                              // the walk lasts until `end`, the rest follows
+    var rest = walkRest(b), run = walkRun(b), L = walkLimit(b), at = end = Math.min(end, L), cut = false, laid = [];
+    rest.forEach(function(r, i){
+      var e = Math.min(at + msOf(r.end) - msOf(r.start), L);
+      if(e - at < MIN_MS || cut){ cut = true; return; }
+      if(e < at + msOf(r.end) - msOf(r.start)) cut = true;
+      laid.push(Object.assign(run[i] || JSON.parse(JSON.stringify(r)), { start:iso(at), end:iso(e) })); at = e;
+    });
+    if(cut && laid.length && laid[laid.length - 1].kind === 'break') laid.pop();
+    plan = plan.filter(function(x){ return run.indexOf(x) < 0; }).concat(laid).sort(byStart);
+    b.end = iso(end); b.rest = rest; b.sig = walkSig(walkRun(b));
+    saveJson('dtk_plan', plan);
+    return laid;
+  }
+  function walkTick(){
+    var b = walkOpen(); if(!b) return false;
+    var now = Date.now(), cap = b.open + WALK_CAP, L = walkLimit(b);
+    if(active && msOf(active.start) >= b.open){ walkPut(b, Math.max(msOf(active.start), msOf(b.start) + MIN_MS)); walkShut(b); }   // you started something else
+    else if(now >= Math.min(cap, L)){ walkPut(b, cap); walkShut(b); }
+    else {
+      var want = Math.min(cap, L, b.open + (Math.floor((now + MIN_MS - b.open) / WALK_STEP) + 1) * WALK_STEP);
+      if(want <= msOf(b.end)) return false;
+      walkPut(b, want); return true;
+    }
+    saveJson('dtk_plan', plan); return true;
+  }
+  function stillOf(b){                                                   // the walk that just ended, while its work is still young
+    var now = Date.now();
+    if(!b || b.kind !== 'work' || b.went || active || pendingQuest || now - msOf(b.start) > 30 * MIN_MS) return null;
+    return breaksLog.filter(function(w){ return Math.abs(msOf(w.end) - msOf(b.start)) < MIN_MS; }).pop() || null;
+  }
+  function stillWalking(){
+    var n = currentPlanBlock(), w = stillOf(n); if(!w) return;
+    var sn = undoSnap(), b = grpKeep(w, { kind:'break', start:w.start, end:n.start, open:Date.now() });
+    if(!(w.grp && w.grp === n.grp)){ delete b.grp; b.nx = n.type + '|' + (n.label || ''); if(n.grp) b.grp = n.grp; }
+    breaksLog.splice(breaksLog.indexOf(w), 1); saveJson('dtk_breaks', breaksLog);
+    plan.push(b); plan.sort(byStart);
+    syncPlan(); haptic(); dialAfterEdit(); fxTick(); nativeSync();
+    undoBar('Walk is back on', sn);
+  }
+  function walkAlerts(now, snd){                                         // while it's on: a nudge every 10 min
+    var b = walkOpen(), out = []; if(!b) return out;
+    var r = walkRest(b)[0], nm = r ? bName(r) : '', cap = b.open + WALK_CAP, L = walkLimit(b);
+    for(var at = b.open + WALK_STEP; at <= cap && at < L; at += WALK_STEP) if(at > now + 30000)
+      out.push({ id:nHash('wk' + at), at:at, sound:snd, title:at === cap ? 'Walk ended' + (nm ? '. Time for ' + nm : '') : 'Still walking? 🚶',
+        body:at === cap ? 'It was on for 2 hours, so it stopped.' : dialDur(at - msOf(b.start)) + ' so far.' + (nm ? ' Tap Start ' + nm + ' now when you’re back.' : '') });
+    return out;
+  }
   function planSkipText(n){ return n.kind === 'break' ? 'Start walk now' : 'Start ' + bName(n) + ' now'; }
   function planSkip(){
+    walkTick();
     var b = currentPlanBlock(), n = b && !active ? planNextOf(b) : null; if(!n) return;
     var now = Date.now(), sn = undoSnap(), by = msOf(n.start) - now, end = null, was = bName(b);
+    if(b.open){                                                         // it had no set end: the waiting work starts right now
+      var laid = walkPut(b, now); walkShut(b);
+      if(laid.length){ n = laid[0]; by = 0; }
+    }
+    n.went = 1;                                                          // you started it yourself: no "Still walking" on it
     var go = n.grp ? plan.filter(function(x){ return x.grp === n.grp && msOf(x.start) >= msOf(n.start); }).sort(byStart) : [n];
     planFinish(b, now);
     go.every(function(x){                                                // stop at a gap: something else sits there
@@ -8802,6 +8891,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(e - s > 16 * 3600000){ err.textContent = 'That’s longer than 16 hours. Check the times.'; return; }
     var gNow = d.grp ? grpInfo(d.grp) : null;
     if(!add && !(gNow && gNow.plan.length) && beGone(d)) return;
+    if(!add && d.src && d.src.open) walkShut(d.src);
     if(!add && d.kind === 'plan' && type !== 'break' && (d.grp || (d.breaks && e - s > 75 * MIN_MS))){
       var gs = undoSnap(), gm = grpSave(d, s, e, now), gn = plan.filter(function(b){ return b.grp && b.grp === d.grp && b.kind === 'break'; }).length;
       syncPlan(); dialCloseEdit(); haptic();

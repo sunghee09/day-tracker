@@ -1034,7 +1034,7 @@
   #dialListCard .t4 .t4b.logged .t4-name, #dialListCard .t4 .t4b.logged .t4-when, #dialListCard .t4 .t4b.logged .t4-t, #dialListCard .t4 .t4b.logged .t4-sub{ color:#A8A194; }
   #dialListCard .t4 .t4b.logged .t4-name{ text-decoration:line-through; text-decoration-thickness:1.5px; }
   .dl-rows.t4{ margin:6px 0 0; position:relative; }
-  #dialListCard .t4 .t4b, #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ grid-template-columns:32px 64px minmax(0,1fr) 34px !important; column-gap:8px !important; margin:0 !important; padding:0 !important; background:transparent !important; border-radius:0 !important; align-items:stretch !important; position:relative; }
+  #dialListCard .t4 .t4b, #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ grid-template-columns:32px 58px minmax(0,1fr) 34px !important; column-gap:8px !important; margin:0 !important; padding:0 !important; background:transparent !important; border-radius:0 !important; align-items:stretch !important; position:relative; }
   #dialListCard .t4 .t4b{ padding:7px 0 !important; border-radius:0 !important; }
   #dialListCard .t4 .t4b.now{ background:transparent !important; padding:2px 0 !important; }
   .t4-t{ font-size:12px; letter-spacing:-.2px; font-weight:600; color:#A49C8E; font-variant-numeric:tabular-nums; text-align:right; padding-top:9px; }
@@ -1045,13 +1045,13 @@
   #dialListCard .t4 .t3-dots{ display:none; }
   #dialListCard .t4 .t3-rail{ position:relative; }
   /* the light pill around one task: each row draws its part, so it moves along when dragged */
-  .t4-g::after{ content:""; position:absolute; z-index:0; left:35px; width:74px; top:0; bottom:0; background:var(--g); pointer-events:none; }
+  .t4-g::after{ content:""; position:absolute; z-index:0; left:35px; width:68px; top:0; bottom:0; background:var(--g); pointer-events:none; }
   .t4-g.now::after{ left:43px; top:-4px; bottom:-4px; }
   .t4-g.g1::after{ top:2px; border-top-left-radius:23px; border-top-right-radius:23px; }
   .t4-g.g9::after{ bottom:2px; border-bottom-left-radius:23px; border-bottom-right-radius:23px; }
   .t4-g.now.g1::after{ top:3px; } .t4-g.now.g9::after{ bottom:3px; }
   #dialListCard .t4 .t4-g.g9 + .t4b .t4-rail::before{ top:0; }
-  .t4-tile{ position:relative; z-index:1; width:64px; border-radius:18px; overflow:hidden; display:flex; justify-content:center; align-items:center; flex:none; transition:transform .15s ease; }
+  .t4-tile{ position:relative; z-index:1; width:58px; border-radius:18px; overflow:hidden; display:flex; justify-content:center; align-items:center; flex:none; transition:transform .15s ease; }
   .t4b.planned .t4-tile{ outline:2px dashed var(--c); outline-offset:-2px; }
   .t4-ic{ position:relative; z-index:2; width:24px; height:24px; }
   .t4-fill{ position:absolute; left:0; right:0; top:0; z-index:1; border-radius:0 0 6px 6px; }
@@ -1071,9 +1071,9 @@
   .t4-nowin{ position:absolute; left:0; right:34px; height:0; z-index:3; pointer-events:none; display:flex; align-items:center; }
   .t4-np{ width:40px; text-align:right; font-size:12px; font-weight:800; color:#fff; }
   .t4-np{ background:#E07A3F; border-radius:8px; padding:2px 5px; width:auto; margin-left:-2px; font-variant-numeric:tabular-nums; }
-  .t4-nl{ flex:1; height:2px; background:#E07A3F; margin-left:4px; max-width:64px; border-radius:1px; }
+  .t4-nl{ flex:1; height:2px; background:#E07A3F; margin-left:4px; max-width:58px; border-radius:1px; }
   #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ min-height:var(--gh,46px) !important; height:var(--gh,46px); }
-  .t4-sp{ position:relative; display:grid; grid-template-columns:32px 64px minmax(0,1fr) 34px; column-gap:8px; }
+  .t4-sp{ position:relative; display:grid; grid-template-columns:32px 58px minmax(0,1fr) 34px; column-gap:8px; }
   .t4-spr{ width:3px; justify-self:center; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
   .t4b.nolab .t4-t{ visibility:hidden; }
   .t4b.sm .t4-info{ gap:1px; padding-top:0; padding-bottom:0; }
@@ -1084,7 +1084,7 @@
   #dialListCard .t4 .t3-gtx, #dialListCard .t4 .t3-ftx{ padding-left:6px; align-self:center; font-size:14px !important; font-style:normal !important; color:#A49C8E !important; grid-column:3 / span 2; }
   #dialListCard .t4 .t3-free .t3-ftx{ grid-column:3; }
   #dialListCard .t4 .t3-plus{ align-self:center; font-size:13px; font-weight:700; color:#E07A3F !important; background:#FBE7D3; padding:6px 10px; border-radius:12px; white-space:nowrap; justify-self:end; }
-  #dialListCard .t4 .t3-free{ grid-template-columns:32px 64px minmax(0,1fr) auto !important; }
+  #dialListCard .t4 .t3-free{ grid-template-columns:32px 58px minmax(0,1fr) auto !important; }
   #dialListCard .t4 .t3-now{ grid-template-columns:32px minmax(0,1fr) !important; column-gap:8px !important; margin:8px 0 !important; }
   #dialListCard .t4 .t3-now .t3-t{ text-align:right; font-size:12px; font-weight:800; color:#fff !important; background:#E07A3F; border-radius:8px; padding:2px 5px; justify-self:end; }
   #dialListCard .t4 .t3-ln::before{ left:23px !important; }
@@ -1148,7 +1148,7 @@
   #timeSection[data-view="history"] #adRow, #timeSection[data-view="history"] .status-row{ display:none !important; }
   .history-table .z{ opacity:.35; }
   /* folded morning */
-  .t4-fold{ display:grid; grid-template-columns:32px 64px minmax(0,1fr) auto; column-gap:8px; align-items:center; width:100%; min-height:52px; border:0; background:transparent; font:inherit; color:var(--text); text-align:left; padding:0; cursor:pointer; position:relative; }
+  .t4-fold{ display:grid; grid-template-columns:32px 58px minmax(0,1fr) auto; column-gap:8px; align-items:center; width:100%; min-height:52px; border:0; background:transparent; font:inherit; color:var(--text); text-align:left; padding:0; cursor:pointer; position:relative; }
   .t4-fold .fr{ grid-column:2; justify-self:center; display:flex; }
   .t4-fold .fr u{ width:15px; height:15px; border-radius:50%; margin-left:-5px; border:2px solid #F4F1EA; box-sizing:content-box; }
   .t4-fold .fr u:first-child{ margin-left:0; }
@@ -5648,7 +5648,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   // how tall time is on the timeline: 1 hour = 84px, never under 48 or over 190
   function t4Px(){ return 1.4; }                                       // the empty time between pills
-  function t4H(ms){ return Math.round(Math.max(64, Math.min(220, 32 + ms / 60000 * 1.6))); }   // as in Structured: 45 min = 104, 1 hr = 128; the shortest is as tall as it is wide
+  function t4H(ms){ return Math.round(Math.max(64, Math.min(220, 32 + ms / 60000 * 1.6))); }   // as in Structured: 45 min = 104, 1 hr = 128
   // one light pill around all the pieces of a task (work and its walks). Something else in between splits it.
   function t4Group(){
     var box = dialListCard.querySelector('.dl-rows.t4'); if(!box) return;
@@ -7810,7 +7810,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 3:36 PM';
+  var APP_VERSION = 'Dec 25, 3:57 PM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){

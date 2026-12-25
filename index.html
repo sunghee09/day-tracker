@@ -1031,6 +1031,13 @@
   #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ top:0; bottom:0; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
   #dialListCard .t4 .t3-dots{ display:none; }
   #dialListCard .t4 .t3-rail{ position:relative; }
+  /* the light pill around one task: each row draws its part, so it moves along when dragged */
+  .t4-g::after{ content:""; position:absolute; z-index:0; left:35px; width:58px; top:0; bottom:0; background:var(--g); pointer-events:none; }
+  .t4-g.now::after{ left:43px; top:-4px; bottom:-4px; }
+  .t4-g.g1::after{ top:2px; border-top-left-radius:21px; border-top-right-radius:21px; }
+  .t4-g.g9::after{ bottom:2px; border-bottom-left-radius:21px; border-bottom-right-radius:21px; }
+  .t4-g.now.g1::after{ top:3px; } .t4-g.now.g9::after{ bottom:3px; }
+  #dialListCard .t4 .t4-g.g9 + .t4b .t4-rail::before{ top:0; }
   .t4-tile{ position:relative; z-index:1; width:48px; border-radius:16px; overflow:hidden; display:flex; justify-content:center; align-items:center; flex:none; transition:transform .15s ease; }
   .t4b.planned .t4-tile{ outline:2px dashed var(--c); outline-offset:-2px; }
   .t4-ic{ position:relative; z-index:2; width:22px; height:22px; }
@@ -3536,7 +3543,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       changed = true;
       if(b.rep && openDays.indexOf(dayKey(new Date(b.start).getTime())) < 0) return;
       if(b.kind === 'break'){
-        var bs = Math.max(new Date(b.start).getTime(), now - 3*3600*1000);
+        var bs = b.grp ? msOf(b.start) : Math.max(new Date(b.start).getTime(), now - 3*3600*1000);   // a walk inside a task is always kept, like its work
         if(end > bs) breaksLog.push(grpKeep(b, { start:new Date(bs).toISOString(), end:b.end }));
       }
       if(b.kind === 'work'){
@@ -5554,6 +5561,32 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // how tall time is on the timeline: 1 hour = 84px, never under 48 or over 190
   function t4Px(){ return 1.4; }
   function t4H(ms){ return Math.round(Math.max(48, Math.min(190, ms / 60000 * t4Px()))); }
+  // one light pill around all the pieces of a task (work and its walks). Something else in between splits it.
+  function t4Group(){
+    var box = dialListCard.querySelector('.dl-rows.t4'); if(!box) return;
+    var els = [].slice.call(box.children), cnt = {}, run = [];
+    function g(el){ return el.getAttribute('data-g'); }
+    function close(){
+      while(run.length && !g(run[run.length - 1])) run.pop();              // empty time after the last piece stays outside
+      if(run.length && cnt[g(run[0])] > 1){
+        var I = grpInfo(g(run[0])), w = I.done.concat(I.plan).filter(function(b){ return b.kind !== 'break' && b.type; })[0];
+        var tint = t4Tint(w ? t4Color({ type:w.type, label:w.label }) : dialColor('break'), .1);
+        run.forEach(function(el, i){
+          el.classList.add('t4-g'); el.style.setProperty('--g', tint);
+          if(!i) el.classList.add('g1');
+          if(i === run.length - 1) el.classList.add('g9');
+        });
+      }
+      run = [];
+    }
+    els.forEach(function(el){ if(g(el)) cnt[g(el)] = (cnt[g(el)] || 0) + 1; });
+    els.forEach(function(el){
+      if(g(el)){ if(run.length && g(run[0]) !== g(el)) close(); run.push(el); }
+      else if(run.length && el.classList.contains('t4-sp')) run.push(el);
+      else close();
+    });
+    close();
+  }
   function renderDial(force){
     var now = Date.now();
     // redraw whenever anything on the clock changes (not just how many blocks there are)
@@ -5672,7 +5705,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           var done = (r.split || now) - r.s, pct = isNow && r.split ? Math.min(1, Math.max(0, done / dur)) : 0;
           var sub = '';
           if(isNow) sub = r.split ? dialDur(Math.max(0, r.e - now)) + ' left' : 'Running ' + dialDur(done);
-          var srcB = t4Src(r.ref);
+          var srcB = t4Src(r.ref), gOf = srcB || (String(r.ref).indexOf('brk:') === 0 ? breaksLog[+String(r.ref).split(':')[1]] : null);
           if(srcB && srcB.grp && srcB.kind === 'work' && (planned || isNow) && !grpSeen[srcB.grp]){
             grpSeen[srcB.grp] = 1; var gi = grpInfo(srcB.grp);
             if(gi.plan.length > 1) sub = (sub ? sub + ' · task' : 'Whole task') + ' ends ' + fmtTod(gi.e);
@@ -5699,7 +5732,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
           var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
-          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (from.indexOf('data-tl-ask') > 0 ? ' wait' : '') + (h > 114 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (from.indexOf('data-tl-ask') > 0 ? ' wait' : '') + (h > 114 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + (gOf && gOf.grp ? ' data-g="' + escapeHtml(gOf.grp) + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
@@ -5722,6 +5755,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     if(isToday && plan.some(function(b){ return new Date(b.start).getTime() < vdEnd; })) list += '<div class="t3-foot"><button type="button" class="dl-btn" id="dialEndBtn">End plan</button></div>';
     dialListCard.innerHTML = list;
+    t4Group();
     if(typeof t3AfterList === 'function') t3AfterList();
   }
   dialCard.addEventListener('click', function(e){
@@ -7671,7 +7705,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 9:03 AM';
+  var APP_VERSION = 'Dec 25, 9:09 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

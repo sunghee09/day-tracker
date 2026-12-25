@@ -811,9 +811,11 @@
   /* the Dial tab is just the clock: no all-day items or side quests above it */
   #timeSection[data-look="dial"] #adRow, #timeSection[data-look="dial"] .t3-quick{ display:none !important; }
   /* ---- focus mode ---- */
-  .t4-focus{ display:inline-flex; align-items:center; gap:8px; align-self:flex-start; margin-top:8px; height:44px; padding:0 20px; border-radius:22px; background:#2E2A24; color:#fff; font-size:15px; font-weight:700; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .t4-focus svg{ width:18px; height:18px; flex:none; }
-  .t4-skip{ max-width:100%; box-sizing:border-box; padding:0 16px; background:#fff; color:#2E2A24; box-shadow:inset 0 0 0 1.5px #2E2A24; }
+  .t4-btns{ display:flex; flex-wrap:wrap; gap:6px 5px; margin:7px -12px 0 0; }
+  .t4-focus::after{ content:""; position:absolute; inset:-4px -2px; }
+  .t4-focus{ display:inline-flex; align-items:center; gap:5px; height:38px; padding:0 10px; border-radius:19px; background:#2E2A24; color:#fff; font-size:13.5px; font-weight:700; position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .t4-focus svg{ width:16px; height:16px; flex:none; }
+  .t4-skip{ max-width:100%; box-sizing:border-box; background:#fff; color:#2E2A24; box-shadow:inset 0 0 0 1.5px #2E2A24; }
   .t4-skip > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #fxSkip{ height:52px; margin-bottom:10px; border:1.5px solid #2E2A24; border-radius:26px; background:#fff; color:#2E2A24; font-size:16px; font-weight:700; padding:0 18px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #fxScreen{ position:fixed; inset:0; z-index:1450; overflow-y:auto; flex-direction:column; align-items:center; box-sizing:border-box; background:#F4F1EA; color:#2E2A24; padding:max(env(safe-area-inset-top,0px),12px) 20px max(env(safe-area-inset-bottom,0px),10px); font-variant-numeric:tabular-nums; text-align:center; }
@@ -1019,7 +1021,7 @@
   #dialListCard .t4 .t4b.logged .t4-name, #dialListCard .t4 .t4b.logged .t4-when, #dialListCard .t4 .t4b.logged .t4-t, #dialListCard .t4 .t4b.logged .t4-sub{ color:#A8A194; }
   #dialListCard .t4 .t4b.logged .t4-name{ text-decoration:line-through; text-decoration-thickness:1.5px; }
   .dl-rows.t4{ margin:6px 0 0; position:relative; }
-  #dialListCard .t4 .t4b, #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ grid-template-columns:32px 54px minmax(0,1fr) 34px !important; column-gap:8px !important; margin:0 !important; padding:0 !important; background:transparent !important; border-radius:0 !important; align-items:stretch !important; position:relative; }
+  #dialListCard .t4 .t4b, #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ grid-template-columns:32px 48px minmax(0,1fr) 34px !important; column-gap:8px !important; margin:0 !important; padding:0 !important; background:transparent !important; border-radius:0 !important; align-items:stretch !important; position:relative; }
   #dialListCard .t4 .t4b{ padding:7px 0 !important; border-radius:0 !important; }
   #dialListCard .t4 .t4b.now{ background:transparent !important; padding:2px 0 !important; }
   .t4-t{ font-size:12px; letter-spacing:-.2px; font-weight:600; color:#A49C8E; font-variant-numeric:tabular-nums; text-align:right; padding-top:9px; }
@@ -1029,9 +1031,9 @@
   #dialListCard .t4 .t3-gap .t3-rail::before, #dialListCard .t4 .t3-free .t3-rail::before{ top:0; bottom:0; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
   #dialListCard .t4 .t3-dots{ display:none; }
   #dialListCard .t4 .t3-rail{ position:relative; }
-  .t4-tile{ position:relative; z-index:1; width:54px; border-radius:18px; overflow:hidden; display:flex; justify-content:center; align-items:center; flex:none; transition:transform .15s ease; }
+  .t4-tile{ position:relative; z-index:1; width:48px; border-radius:16px; overflow:hidden; display:flex; justify-content:center; align-items:center; flex:none; transition:transform .15s ease; }
   .t4b.planned .t4-tile{ outline:2px dashed var(--c); outline-offset:-2px; }
-  .t4-ic{ position:relative; z-index:2; width:24px; height:24px; }
+  .t4-ic{ position:relative; z-index:2; width:22px; height:22px; }
   .t4-fill{ position:absolute; left:0; right:0; top:0; z-index:1; border-radius:0 0 6px 6px; }
   .t4b:active .t4-tile{ transform:scale(.96); }
   .t4-info{ padding-left:6px !important; display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding:2px 0; }
@@ -1051,7 +1053,7 @@
   .t4-np{ background:#E07A3F; border-radius:8px; padding:2px 5px; width:auto; margin-left:-2px; font-variant-numeric:tabular-nums; }
   .t4-nl{ flex:1; height:2px; background:#E07A3F; margin-left:4px; max-width:48px; border-radius:1px; }
   #dialListCard .t4 .t3-gap, #dialListCard .t4 .t3-free{ min-height:var(--gh,46px) !important; height:var(--gh,46px); }
-  .t4-sp{ position:relative; display:grid; grid-template-columns:32px 54px minmax(0,1fr) 34px; column-gap:8px; }
+  .t4-sp{ position:relative; display:grid; grid-template-columns:32px 48px minmax(0,1fr) 34px; column-gap:8px; }
   .t4-spr{ width:3px; justify-self:center; background:repeating-linear-gradient(180deg,#DCD2C1 0 4px,transparent 4px 9px); }
   .t4b.nolab .t4-t{ visibility:hidden; }
   .t4b.sm .t4-info{ gap:1px; padding-top:0; padding-bottom:0; }
@@ -1062,7 +1064,7 @@
   #dialListCard .t4 .t3-gtx, #dialListCard .t4 .t3-ftx{ padding-left:6px; align-self:center; font-size:14px !important; font-style:normal !important; color:#A49C8E !important; grid-column:3 / span 2; }
   #dialListCard .t4 .t3-free .t3-ftx{ grid-column:3; }
   #dialListCard .t4 .t3-plus{ align-self:center; font-size:13px; font-weight:700; color:#E07A3F !important; background:#FBE7D3; padding:6px 10px; border-radius:12px; white-space:nowrap; justify-self:end; }
-  #dialListCard .t4 .t3-free{ grid-template-columns:32px 54px minmax(0,1fr) auto !important; }
+  #dialListCard .t4 .t3-free{ grid-template-columns:32px 48px minmax(0,1fr) auto !important; }
   #dialListCard .t4 .t3-now{ grid-template-columns:32px minmax(0,1fr) !important; column-gap:8px !important; margin:8px 0 !important; }
   #dialListCard .t4 .t3-now .t3-t{ text-align:right; font-size:12px; font-weight:800; color:#fff !important; background:#E07A3F; border-radius:8px; padding:2px 5px; justify-self:end; }
   #dialListCard .t4 .t3-ln::before{ left:23px !important; }
@@ -1126,7 +1128,7 @@
   #timeSection[data-view="history"] #adRow, #timeSection[data-view="history"] .status-row{ display:none !important; }
   .history-table .z{ opacity:.35; }
   /* folded morning */
-  .t4-fold{ display:grid; grid-template-columns:32px 54px minmax(0,1fr) auto; column-gap:8px; align-items:center; width:100%; min-height:52px; border:0; background:transparent; font:inherit; color:var(--text); text-align:left; padding:0; cursor:pointer; position:relative; }
+  .t4-fold{ display:grid; grid-template-columns:32px 48px minmax(0,1fr) auto; column-gap:8px; align-items:center; width:100%; min-height:52px; border:0; background:transparent; font:inherit; color:var(--text); text-align:left; padding:0; cursor:pointer; position:relative; }
   .t4-fold .fr{ grid-column:2; justify-self:center; display:flex; }
   .t4-fold .fr u{ width:15px; height:15px; border-radius:50%; margin-left:-5px; border:2px solid #F4F1EA; box-sizing:content-box; }
   .t4-fold .fr u:first-child{ margin-left:0; }
@@ -5549,6 +5551,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     });
     return rows;
   }
+  // how tall time is on the timeline: 1 hour = 84px, never under 48 or over 190
+  function t4Px(){ return 1.4; }
+  function t4H(ms){ return Math.round(Math.max(48, Math.min(190, ms / 60000 * t4Px()))); }
   function renderDial(force){
     var now = Date.now();
     // redraw whenever anything on the clock changes (not just how many blocks there are)
@@ -5615,9 +5620,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     dialRowRefs = [];
     function hm(ms){ return fmtTod(ms).replace(/ ?[AP]M$/, ''); }
     function nowLine(){ return '<div class="t3-now" aria-label="Now ' + escapeHtml(fmtTod(now)) + '"><span class="t3-t">' + escapeHtml(hm(now)) + '</span><span class="t3-ln"></span></div>'; }
-    // empty time is drawn to scale, like the blocks: back to back almost touches, 30 min ≈ 57px, 1 hr ≈ 114px,
+    // empty time is drawn to scale, like the blocks: back to back almost touches, 30 min = 42px, 1 hr = 84px,
     // then it grows slower so a long afternoon doesn't fill the whole screen
-    function gapPx(ms){ var m = ms / 60000; return Math.round(m <= 60 ? m * 1.9 : Math.min(236, 114 + (m - 60) * 0.8)); }
+    function gapPx(ms){ var m = ms / 60000; return Math.round(m <= 60 ? m * t4Px() : Math.min(180, 84 + (m - 60) * 0.6)); }
     function spacer(a, b){ return '<div class="t4-sp" data-s="' + a + '" data-e="' + b + '" style="height:' + gapPx(b - a) + 'px" aria-hidden="true"><span></span><span class="t4-spr"></span></div>'; }
     function freeRow(gs, ge, open){
       var from = Math.max(gs, now > gs && now < ge ? now : gs);
@@ -5656,7 +5661,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           var inEv = !nowDone && r.s <= now && now < r.e && !rows.slice(ri + 1).some(function(x){ return x.state === 'now'; });
           tl += calRowHtml(r, idx, now, inEv, !rows.some(function(x){ return x !== r && x.type !== 'unlogged' && x.s < r.e && x.e > r.s; }));
           if(inEv) nowDone = true;
-          lastEl = { kind:'blk', e:r.e, h:Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9))) };
+          lastEl = { kind:'blk', e:r.e, h:t4H(dur) };
         } else if(r.type === 'unlogged'){
           tl += '<button type="button" class="t3-gap" style="--gh:' + (prevEnd === null ? 46 : Math.max(24, gapPx(dur))) + 'px" data-dl-row="' + idx + '" data-gap-s="' + r.s + '" data-s="' + r.s + '" data-e="' + r.e + '" aria-label="' + escapeHtml(dialDur(dur) + ' not logged, ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + ', tap to fill in') + '">' +
             '<span class="t3-t"></span><span class="t3-rail"><span class="t3-dots"></span></span>' +
@@ -5679,7 +5684,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(fromIt) from = !planned && !isNow && tlWaiting(srcB.todo) ? '<span class="t4-from ask" data-tl-ask="' + escapeHtml(srcB.todo) + '">Did you finish?</span>'
             : '<span class="t4-from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7h8M12 16h8"/></svg>To-do</span>';
           var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
-          var h = Math.round(Math.max(56, Math.min(250, dur / 60000 * 1.9)));   // 1 hr ≈ 114px
+          var h = t4H(dur);   // 1 hr = 84px
           var iconCol = planned || (isNow && r.split && pct < .5) ? col : '#FFFFFF';   // stays readable until the fill reaches it
           var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ((t4Look(r) || {}).ic || DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
@@ -5694,14 +5699,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
           var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
-          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (from.indexOf('data-tl-ask') > 0 ? ' wait' : '') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (from.indexOf('data-tl-ask') > 0 ? ' wait' : '') + (h > 114 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
             '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
             '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
               (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
             '<span class="t4-info"><span class="t4-when">' + escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur)) + '</span>' +
             '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + from +
-              (isNow && isToday ? '<span class="t4-focus" role="button" tabindex="0" data-focus="1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>' + (fxGet() ? 'Focusing' : 'Focus') + '</span>' : '') +
-              (skipTo ? '<span class="t4-focus t4-skip" role="button" tabindex="0" data-skip="1">' + planSkipIc() + '<span>' + escapeHtml(planSkipText(skipTo)) + '</span></span>' : '') + '</span>' +
+              (isNow && isToday ? '<span class="t4-btns"><span class="t4-focus" role="button" tabindex="0" data-focus="1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>' + (fxGet() ? 'Focusing' : 'Focus') + '</span>' +
+              (skipTo ? '<span class="t4-focus t4-skip" role="button" tabindex="0" data-skip="1">' + planSkipIc() + '<span>' + escapeHtml(planSkipText(skipTo)) + '</span></span>' : '') + '</span>' : '') + '</span>' +
             end +
             (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
             '</button>';
@@ -7666,7 +7671,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 8:48 AM';
+  var APP_VERSION = 'Dec 25, 9:03 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -8896,10 +8901,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function t4TimeAt(map, y){
     for(var i = 0; i < map.length; i++){
       var m = map[i];
-      if(y < m[0]) return i ? m[2] : m[2] - (m[0] - y) / 1.9 * MIN_MS;
+      if(y < m[0]) return i ? m[2] : m[2] - (m[0] - y) / t4Px() * MIN_MS;
       if(y <= m[1]) return m[2] + (y - m[0]) / Math.max(1, m[1] - m[0]) * (m[3] - m[2]);
     }
-    var l = map[map.length - 1]; return l[3] + (y - l[1]) / 1.9 * MIN_MS;
+    var l = map[map.length - 1]; return l[3] + (y - l[1]) / t4Px() * MIN_MS;
   }
   function t4DragStart(d){
     var b = plan[+d.el.getAttribute('data-drag')]; if(!b || msOf(b.start) <= Date.now()){ t4Drag = null; return; }
@@ -9286,8 +9291,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return out.sort(function(a, b){ return a.s - b.s || a.e - b.e; });
   }
   function calRowHtml(r, idx, now, line, map){
-    var e = r.ev, h = Math.round(Math.max(56, Math.min(250, (r.e - r.s) / 60000 * 1.9))), past = r.e <= now && r.s < now, len = r.e - r.s;
-    return '<button type="button" class="dl-row t3-blk t4b cal' + (past ? ' past' : '') + (h > 150 ? ' tall' : h < 76 ? ' sm' : '') + '" data-dl-row="' + idx + '"' + (map ? ' data-s="' + r.s + '" data-e="' + r.e + '"' : '') + ' style="--c:' + e.c + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(e.t + ', ' + fmtTod(r.s) + (len ? ' to ' + fmtTod(r.e) : '') + ', from Apple Calendar') + '">' +
+    var e = r.ev, h = t4H(r.e - r.s), past = r.e <= now && r.s < now, len = r.e - r.s;
+    return '<button type="button" class="dl-row t3-blk t4b cal' + (past ? ' past' : '') + (h > 114 ? ' tall' : h < 76 ? ' sm' : '') + '" data-dl-row="' + idx + '"' + (map ? ' data-s="' + r.s + '" data-e="' + r.e + '"' : '') + ' style="--c:' + e.c + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(e.t + ', ' + fmtTod(r.s) + (len ? ' to ' + fmtTod(r.e) : '') + ', from Apple Calendar') + '">' +
       '<span class="t4-t">' + escapeHtml(fmtTod(r.s).replace(/ ?[AP]M$/, '')) + '</span>' +
       '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + (past ? t4Tint(e.c, .45) : e.c) + '"><svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TL_CAL + '</svg></span></span>' +
       '<span class="t4-info"><span class="t4-when">' + escapeHtml(len ? t4Range(r.s, r.e) + ' · ' + dialDur(len) : fmtTod(r.s)) + '</span><span class="t4-name">' + escapeHtml(e.t) + '</span><span class="t4-from">' + escapeHtml(e.n || 'Apple Calendar') + '</span></span><span class="t4-end" aria-hidden="true"></span>' +

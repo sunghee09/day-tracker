@@ -569,6 +569,11 @@
 
   .t2-calhead{ flex-wrap:nowrap; margin-bottom:8px; }
   .t2-weekhead.month{ justify-content:flex-end; }
+  .dl-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; margin-bottom:12px; }
+  .dl-go{ width:44px; height:44px; flex:none; border:0; border-radius:50%; background:rgba(127,127,127,.1); color:var(--text); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
+  .dl-go svg{ width:20px; height:20px; }
+  .dl-day{ min-width:0; text-align:center; } .dl-day b{ display:block; font-size:17px; font-weight:700; }
+  .dl-day button{ border:0; background:transparent; color:#A8501F; font:inherit; font-size:13px; font-weight:700; padding:4px 14px; margin-bottom:-4px; cursor:pointer; }
   .dl-wrap{ position:relative; display:flex; justify-content:center; }
   .dl-wrap svg{ width:100%; max-width:300px; height:auto; display:block; }
   .dl-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none; max-width:150px; }
@@ -3487,7 +3492,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var touched = false, added = false;
     repeats.forEach(function(r){
       if(r.type !== 'break' && !timeCategories.some(function(c){ return c.id === r.type; })) return;   // category was deleted
-      var offs = [], horizon = Math.max(7, typeof dayView === 'number' ? Math.round((dayView - t0) / DAY_MS) + 1 : 0);
+      var offs = [], horizon = Math.max(7, typeof dayView === 'number' ? Math.round((dayView - t0) / DAY_MS) + 1 : 0, typeof dialDay === 'number' ? Math.round((dialDay - t0) / DAY_MS) + 1 : 0);
       for(var o = -1; o <= Math.min(horizon, 45); o++) offs.push(o);
       offs.forEach(function(off){
         var base = new Date(t0);
@@ -5458,8 +5463,24 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   // which part of the day the clock shows: 'day' (24h), 'am' (12 AM–12 PM) or 'pm' (12 PM–12 AM)
   var dialHalf = (function(){ try{ var v = localStorage.getItem('dtk_dial_half'); return v === 'am' || v === 'pm' ? v : 'day'; }catch(e){ return 'day'; } })();
+  // which day the dial shows (null = today); the timeline keeps its own
+  var dialDay = null;
+  function dlDay(){ return typeof dialDay === 'number' ? dialDay : startOfToday(); }
+  function dlGo(ms){
+    ms = dayStart(ms); dialDay = ms === startOfToday() ? null : ms;
+    if(dialSum) dialSum = 'today';                                       // a summary stays open, for the new day
+    if(ms > Date.now() && applyRepeats()) renderPlan();
+    renderDial(true);
+  }
+  function dlNavHtml(hide){
+    var d = dlDay(), n = Math.round((d - startOfToday()) / 86400000), dt = new Date(d), short = dt.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+    var name = Math.abs(n) < 2 ? dayName(d) + ', ' + short : dt.toLocaleDateString('en-US', dt.getFullYear() === new Date().getFullYear() ? { weekday:'short', month:'short', day:'numeric' } : { month:'short', day:'numeric', year:'numeric' });
+    function arrow(by, path, label){ return '<button type="button" class="dl-go" data-dl-go="' + by + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg></button>'; }
+    return '<div class="dl-nav"' + (hide ? ' style="visibility:hidden"' : '') + '>' + arrow(-1, 'M15 5l-7 7 7 7', 'Day before') +
+      '<div class="dl-day"><b aria-live="polite">' + escapeHtml(name) + '</b>' + (n ? '<button type="button" data-dl-go="0">Back to today</button>' : '') + '</div>' + arrow(1, 'M9 5l7 7-7 7', 'Next day') + '</div>';
+  }
   function dialWindow(){
-    var t0 = startOfToday();
+    var t0 = dlDay();
     if(dialHalf === 'am') return [t0, t0 + 43200000];
     if(dialHalf === 'pm') return [t0 + 43200000, t0 + 86400000];
     return [t0, t0 + 86400000];
@@ -5593,7 +5614,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function renderDial(force){
     var now = Date.now();
     // redraw whenever anything on the clock changes (not just how many blocks there are)
-    var sig = Math.floor(now / 60000) + '|' + dialHalf + '|' + JSON.stringify([plan, dayView ? sessions : sessions.slice(-60), breaksLog, active, timeCategories, typeof COLORS === 'object' ? COLORS : 0, dayView, t4Earlier, dialSum, calVer]);
+    var sig = Math.floor(now / 60000) + '|' + dialHalf + '|' + JSON.stringify([plan, dayView || dialDay ? sessions : sessions.slice(-60), breaksLog, active, timeCategories, typeof COLORS === 'object' ? COLORS : 0, dayView, dlDay(), t4Earlier, dialSum, calVer]);
     if(t4Drag && t4Drag.on) return;                                  // a block is being dragged: don't redraw under the finger
     if(!force && sig === dialSig) return;
     dialSig = sig;
@@ -5612,23 +5633,27 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var next = items.filter(function(it){ return it.state === 'planned' && it.s > now; })[0];
       if(next){ what = 'Next: ' + dialLabel(next.type); until = 'at ' + fmtTod(next.s); }
     }
+    // another day on the dial: a day that's over, or one still to come
+    var dd = dlDay(), dOther = dd !== startOfToday(), dPast = dOther && dd < now, dNow = dPast ? addDays(dd, 1) : dd, dItems = dOther ? dialItemsDay(dd, dNow) : items;
     // legend: logged so far, and the day's total if more is planned
     var logged = {}, planned = {}, order = [], walks = walkCat();
-    items.forEach(function(it){
+    dItems.forEach(function(it){
       var k = it.type === 'break' && walks ? walks.id : it.type;          // walk breaks add up under Workout
       if(order.indexOf(k) < 0) order.push(k);
       var ms = it.e - it.s;
-      if(it.state === 'planned') planned[k] = (planned[k] || 0) + ms;
+      if(it.state === 'planned' && !(dOther && !dPast)) planned[k] = (planned[k] || 0) + ms;
       else logged[k] = (logged[k] || 0) + ms;   // 'gap' (not logged) adds up the same way
     });
     var cats = timeCategories.map(function(c){ return c.id; }).filter(function(id){ return order.indexOf(id) >= 0; });
     if(order.indexOf('break') >= 0) cats.push('break');
     if(order.indexOf('unlogged') >= 0) cats.push('unlogged');
     order.forEach(function(id){ if(cats.indexOf(id) < 0) cats.push(id); });
-    var sm = dialSum ? smData(logged, cats) : null;
+    var dSum = 0; if(dOther) cats.forEach(function(id){ if(id !== 'unlogged') dSum += logged[id] || 0; });
+    if(dOther){ what = dPast ? (dSum ? 'Logged' : 'Nothing logged') : (dSum ? 'Planned' : 'Nothing planned'); until = ''; whatColor = 'var(--text-dim)'; }
+    var sm = dialSum ? smData(logged, cats, dOther ? what : '') : null;
     if(sm){ cats = sm.cats; what = sm.what; until = sm.until; whatColor = 'var(--text-dim)'; }
-    var html = '<div class="dl-wrap">' + dialHalfBtn('am') + dialHalfBtn('pm') + (sm ? smSvg(sm) : dialSvg(items, now)) +
-      '<div class="dl-center"><span class="dl-now">' + escapeHtml(sm ? dialDur(sm.sum) : fmtTod(now)) + '</span>' +
+    var html = dlNavHtml(sm && dialSum !== 'today') + '<div class="dl-wrap">' + dialHalfBtn('am') + dialHalfBtn('pm') + (sm ? smSvg(sm) : dialSvg(dItems, dOther ? 0 : now)) +
+      '<div class="dl-center"><span class="dl-now">' + escapeHtml(sm ? dialDur(sm.sum) : dOther ? dialDur(dSum) : fmtTod(now)) + '</span>' +
       '<span class="dl-what" style="color:' + whatColor + '">' + escapeHtml(what) + '</span>' +
       (until ? '<span class="dl-until">' + escapeHtml(until) + '</span>' : '') + '</div></div>' +
       '<button type="button" class="dl-more" data-sm-toggle="1" aria-pressed="' + !!sm + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -5637,16 +5662,16 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       html += '<div class="dl-legend">' + cats.map(function(id){
         var l = sm ? sm.val[id] : logged[id] || 0, p = planned[id] || 0;
         return '<div class="dl-lg"><span class="ln"><i class="dl-d" style="background:' + dialColor(id) + '"></i>' + escapeHtml(dialLabel(id)) + '</span>' +
-          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (sm ? sm.note(id) : id === 'unlogged' ? 'today' : p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
+          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (sm ? sm.note(id) : dOther ? (id === 'unlogged' ? 'that day' : dPast ? 'logged' : 'planned') : id === 'unlogged' ? 'today' : p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
       }).join('') + '</div>';
     } else {
-      html += '<div class="dl-empty">Nothing on today\'s clock yet. Tap a category above to start, or plan your day.</div>';
+      html += '<div class="dl-empty">' + (dOther ? (dPast ? 'Nothing was logged on this day.' : 'Nothing is planned for this day yet.') : 'Nothing on today\'s clock yet. Tap a category above to start, or plan your day.') + '</div>';
     }
     html += '<div class="dl-key">' + (sm ?
-      [['today', 'Today'], ['week', '7 days'], ['month', 'This month']].map(function(t){ return '<button type="button" data-sm="' + t[0] + '" aria-pressed="' + (t[0] === dialSum) + '">' + t[1] + '</button>'; }).join('') :
+      [['today', dOther ? 'This day' : 'Today'], ['week', '7 days'], ['month', 'This month']].map(function(t){ return '<button type="button" data-sm="' + t[0] + '" aria-pressed="' + (t[0] === dialSum) + '">' + t[1] + '</button>'; }).join('') :
       '<span><i class="dl-sw" style="background:#A9AEBB"></i>Logged</span>' +
       '<span><i class="dl-sw" style="background:repeating-linear-gradient(45deg,#A9AEBB 0 2px,var(--border) 2px 5px)"></i>Planned</span>' +
-      '<span><i class="dl-sw" style="background:var(--text);width:3px;border-radius:2px"></i>Now</span>') + '</div>';
+      (dOther ? '' : '<span><i class="dl-sw" style="background:var(--text);width:3px;border-radius:2px"></i>Now</span>')) + '</div>';
     dialCard.innerHTML = html;
     // today's timeline: one tall bar per block (taller = longer), thin lines for time nobody logged
     var vd = t4Day(), isToday = vd === startOfToday(), realNow = now, vdEnd = addDays(vd, 1);
@@ -7010,6 +7035,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     tabDial.setAttribute('data-active', String(day && dayLook === 'timeline'));
     tabRing.setAttribute('data-active', String(day && dayLook === 'dial'));
     timeSection.setAttribute('data-look', day ? dayLook : '');
+    if(mode === 'time') footnote.textContent = dayLook === 'dial' && currentView === 'dial' ? 'Use the arrows to see other days.' : 'Hold a planned block to move it. Swipe sideways for another day.';
     if(t3Fab) t3Fab.style.display = mode === 'time' && day && dayLook === 'timeline' ? 'flex' : 'none';
     var row = statusLine.parentNode;
     if(!row || !row.classList || !row.classList.add) return;
@@ -7044,7 +7070,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   setMode = function(m){
     var r = t3Mode.apply(this, arguments);
     var t = document.querySelector && document.querySelector('.header-row .title'); if(t) t.textContent = T3_TITLES[mode] || 'Time Is Money';
-    if(mode === 'time') footnote.textContent = 'Hold a planned block to move it. Swipe sideways for another day.';
     t3Chrome();
     return r;
   };
@@ -7711,7 +7736,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 10:21 AM';
+  var APP_VERSION = 'Dec 25, 10:29 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;
@@ -8192,12 +8217,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
   // ---------- Dial → Summary: same pie, same layout; the day's blocks are just added up per category ----------
   var dialSum = null;                                          // null = clock, or 'today' | 'week' | 'month'
-  function smData(logged, cats){
+  function smData(logged, cats, other){                         // other: 'Logged' or 'Planned', when it's not today
     var val = {}, tot = {}, days = 1, sum = 0, DAY = 86400000;
     if(dialSum === 'today'){
       cats = cats.filter(function(id){ return logged[id] >= 60000; });
       cats.forEach(function(id){ val[id] = logged[id]; if(id !== 'unlogged') sum += logged[id]; });
-      return { cats:cats, val:val, sum:sum, what:'Logged today', until:'', note:function(id){ return id === 'unlogged' ? 'today' : Math.round(val[id] / sum * 100) + '%'; } };
+      return { cats:cats, val:val, sum:sum, what:other || 'Logged today', until:'', note:function(id){ return id === 'unlogged' ? (other ? 'that day' : 'today') : Math.round(val[id] / sum * 100) + '%'; } };
     }
     var ids = timeCategories.map(function(c){ return c.id; }), rows = computeHistory(), today = computeTodayTotals(), cut = dateKeyForTime(Date.now() - 6 * DAY);
     rows = rows.filter(function(r){ return dialSum === 'week' ? r.key >= cut : monthKeyOf(r.key) === currentMonthKey(); });
@@ -8226,14 +8251,15 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   dialCard.addEventListener('click', function(e){
     var q = function(x){ return e.target.closest && e.target.closest(x); }, b = q('[data-sm]');
-    if(b) dialSum = b.getAttribute('data-sm');
+    if(q('[data-dl-go]')){ var by = +q('[data-dl-go]').getAttribute('data-dl-go'); haptic(); dlGo(by ? addDays(dlDay(), by) : Date.now()); return; }
+    if(b){ dialSum = b.getAttribute('data-sm'); if(dialSum !== 'today') dialDay = null; }   // 7 days and month always end today
     else if(q('[data-sm-toggle]')) dialSum = dialSum ? null : 'today';
     else if(q('.dl-legend') && !dialSum) dialSum = 'today';
     else return;
     renderDial(true);
   });
   var smLook0 = t3SetLook;
-  t3SetLook = function(){ dialSum = null; return smLook0.apply(this, arguments); };   // opening the Dial tab starts on the clock
+  t3SetLook = function(){ dialSum = null; dialDay = null; return smLook0.apply(this, arguments); };   // opening the Dial tab starts on the clock
 
   // ====================================================================
   //  Planner basics: any day, one block sheet, make room, undo, drag
@@ -8673,6 +8699,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   document.getElementById('dsToday').addEventListener('click', function(){ goDay(Date.now()); });
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ hiddenAt = Date.now(); return; }
+    if(dialDay !== null && Date.now() - hiddenAt > 20 * MIN_MS) dlGo(Date.now());
     if(dayView !== null && Date.now() - hiddenAt > 20 * MIN_MS) goDay(Date.now());         // back after a while = back to today
   });
   // to-dos for the day you're looking at

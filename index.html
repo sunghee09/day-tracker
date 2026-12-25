@@ -569,11 +569,11 @@
 
   .t2-calhead{ flex-wrap:nowrap; margin-bottom:8px; }
   .t2-weekhead.month{ justify-content:flex-end; }
-  .dl-nav{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; margin-bottom:12px; }
-  .dl-go{ width:44px; height:44px; flex:none; border:0; border-radius:50%; background:rgba(127,127,127,.1); color:var(--text); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
-  .dl-go svg{ width:20px; height:20px; }
-  .dl-day{ min-width:0; text-align:center; } .dl-day b{ display:block; font-size:17px; font-weight:700; }
-  .dl-day button{ border:0; background:transparent; color:#A8501F; font:inherit; font-size:13px; font-weight:700; padding:4px 14px; margin-bottom:-4px; cursor:pointer; }
+  .dl-nav{ display:flex; align-items:flex-start; justify-content:center; min-height:58px; margin-bottom:4px; }
+  .dl-go{ width:44px; height:44px; flex:none; border:0; background:transparent; color:var(--text); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
+  .dl-go svg{ width:22px; height:22px; } .dl-go:active{ opacity:.45; }
+  .dl-day{ min-width:148px; text-align:center; } .dl-day b{ display:block; font-size:17px; font-weight:700; line-height:44px; white-space:nowrap; }
+  .dl-day button{ display:block; margin:-9px auto 0; border:0; background:transparent; color:#A8501F; font:inherit; font-size:13px; font-weight:700; padding:2px 14px 6px; cursor:pointer; }
   .dl-wrap{ position:relative; display:flex; justify-content:center; }
   .dl-wrap svg{ width:100%; max-width:300px; height:auto; display:block; }
   .dl-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none; max-width:150px; }
@@ -7736,7 +7736,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 10:29 AM';
+  var APP_VERSION = 'Dec 25, 10:37 AM';
   var updShown = false;
   function updCheck(){
     if(updShown || !window.fetch || location.protocol.indexOf('http') !== 0) return;

@@ -5647,8 +5647,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return rows;
   }
   // how tall time is on the timeline: 1 hour = 84px, never under 48 or over 190
-  function t4Px(){ return 1.4; }
-  function t4H(ms){ return Math.round(Math.max(48, Math.min(190, ms / 60000 * t4Px()))); }
+  function t4Px(){ return 1.4; }                                       // the empty time between pills
+  function t4H(ms){ return Math.round(Math.max(64, Math.min(220, 32 + ms / 60000 * 1.6))); }   // as in Structured: 45 min = 104, 1 hr = 128; the shortest is as tall as it is wide
   // one light pill around all the pieces of a task (work and its walks). Something else in between splits it.
   function t4Group(){
     var box = dialListCard.querySelector('.dl-rows.t4'); if(!box) return;
@@ -5810,7 +5810,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(fromIt) from = !planned && !isNow && tlWaiting(srcB.todo) ? '<span class="t4-from ask" data-tl-ask="' + escapeHtml(srcB.todo) + '">Did you finish?</span>'
             : '<span class="t4-from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7h8M12 16h8"/></svg>To-do</span>';
           var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
-          var h = t4H(dur);   // 1 hr = 84px
+          var h = t4H(dur);
           var iconCol = planned || (isNow && r.split && pct < .5) ? col : '#FFFFFF';   // stays readable until the fill reaches it
           var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ((t4Look(r) || {}).ic || DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
@@ -7810,7 +7810,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 10:55 AM';
+  var APP_VERSION = 'Dec 25, 3:36 PM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){

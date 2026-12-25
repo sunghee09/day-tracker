@@ -1153,7 +1153,7 @@
   .t4-fold .fr u{ width:15px; height:15px; border-radius:50%; margin-left:-5px; border:2px solid #F4F1EA; box-sizing:content-box; }
   .t4-fold .fr u:first-child{ margin-left:0; }
   .t4-fold .ft{ padding-left:6px; font-size:14px; color:#8A8378; line-height:1.35; }
-  .be-durs{ gap:6px !important; flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; margin-right:-20px !important; padding-right:20px; } .be-durs::-webkit-scrollbar{ display:none; } .be-durs .installment-chip{ flex:none; } .be-durs .installment-chip{ padding-left:11px; padding-right:11px; }
+  .be-durs{ gap:5px !important; flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; margin-right:-14px !important; padding-right:14px; } .be-durs::-webkit-scrollbar{ display:none; } .be-durs .installment-chip{ flex:none; } .be-durs .installment-chip{ padding-left:9px; padding-right:9px; }
   #timeSection[data-view="dial"] .status-row:not(.t3-run){ display:none !important; }
   #timeSection[data-other="1"] .ad-row.bare{ display:none; }
   .t4-fold .ft b{ display:block; color:#5C554A; font-size:15px; }
@@ -1177,16 +1177,23 @@
   @media (prefers-reduced-motion:reduce){ .be-box{ animation:none; } }
   .be-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 16px 10px 20px; }
   .be-head .modal-title{ margin:0; }
-  .be-body{ padding:2px 20px 8px; overflow-y:auto; -webkit-overflow-scrolling:touch; flex:1; min-height:0; }
+  .be-body{ background:rgba(127,127,127,.07); padding:12px 14px 14px; overflow-y:auto; -webkit-overflow-scrolling:touch; flex:1; min-height:0; }
   .be-body .modal-input{ margin-bottom:0; }
   .be-name{ font-weight:700; font-size:18px !important; }
-  .be-body > .installment-chips{ margin:12px 0 0; }
+  .be-sec > .installment-chips{ margin:12px 0 0; }
+  .be-sec{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px; margin-top:12px; }
+  .be-sec h3{ margin:0; font-size:15px; font-weight:700; } .be-sec h3 + .installment-chips{ margin-top:10px; }
+  .be-seg{ display:flex; gap:4px; padding:4px; border-radius:14px; background:rgba(127,127,127,.14); }
+  .be-seg button{ flex:1; min-height:44px; border:0; border-radius:11px; background:transparent; color:var(--text-dim); font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  .be-seg button[aria-pressed="true"]{ background:var(--card); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  .be-sum{ margin-top:10px; font-size:14px; font-weight:600; line-height:1.4; } .be-sum.bad{ color:#C9453B; } body:not(.t-warm) .be-sum.bad{ color:#F0807A; }
+  .be-hint{ margin:10px 0 0; font-size:13px; line-height:1.4; color:var(--text-dim); } .be-hint:empty{ display:none; }
   .be-cats .installment-chip i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
   #deDate{ margin-top:10px; }
   .be-times{ display:flex; gap:10px; margin-top:14px; } .be-times > div{ flex:1; min-width:0; } .be-times label{ display:block; }
   .be-toggle{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; font-size:15px; min-height:44px; }
-  .be-rows{ margin-top:12px; border-top:1px solid var(--border); }
-  .be-rows > div{ border-bottom:1px solid var(--border); }
+  .be-sec.be-rows{ padding:0 14px; }
+  .be-rows > div + div{ border-top:1px solid var(--border); }
   .be-row{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:50px; border:0; background:transparent; color:var(--text); font:inherit; font-size:15px; font-weight:600; padding:0; cursor:pointer; text-align:left; }
   .be-row b{ font-weight:500; color:var(--text-dim); font-size:14px; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
   .be-row b::after{ content:"›"; margin-left:8px; font-size:17px; }
@@ -1794,29 +1801,37 @@
     <div class="modal-box be-box" role="dialog" aria-modal="true" aria-labelledby="deTitle">
       <div class="be-head"><div class="modal-title" id="deTitle">New block</div><button type="button" class="sm-x" id="deCancel" aria-label="Close">✕</button></div>
       <div class="be-body">
-        <input class="modal-input be-name" id="deName" type="text" maxlength="60" autocomplete="off" placeholder="Name (optional)" aria-label="Name">
-        <div class="installment-chips be-cats" id="deChips"></div>
-        <div class="installment-chips" id="deDays"></div>
-        <input class="modal-input" id="deDate" type="date" style="display:none" aria-label="Date">
-        <div class="be-times">
-          <div><label class="installment-label" for="deFrom">From</label><input class="modal-input" id="deFrom" type="time"></div>
-          <div><label class="installment-label" for="deTo">To</label><input class="modal-input" id="deTo" type="time"></div>
-        </div>
-        <div class="installment-chips be-durs" id="deDurs"></div>
-        <label class="be-toggle" id="deBreakWrap"><span>10 min walk break after each hour</span><span class="st-sw"><input type="checkbox" id="deBreaks" checked><span></span></span></label>
-        <div class="be-rows">
+        <div class="be-seg" id="deMode" role="group" aria-label="What are you adding?"><button type="button" data-be-mode="plan">Plan ahead</button><button type="button" data-be-mode="log">Already did</button></div>
+        <section class="be-sec">
+          <input class="modal-input be-name" id="deName" type="text" maxlength="60" autocomplete="off" placeholder="Name (optional)" aria-label="Name">
+          <div class="installment-chips be-cats" id="deChips" role="group" aria-label="Category"></div>
+        </section>
+        <section class="be-sec">
+          <h3>When</h3>
+          <div class="installment-chips" id="deDays"></div>
+          <input class="modal-input" id="deDate" type="date" style="display:none" aria-label="Date">
+          <div class="be-times">
+            <div><label class="installment-label" for="deFrom">From</label><input class="modal-input" id="deFrom" type="time"></div>
+            <div><label class="installment-label" for="deTo">To</label><input class="modal-input" id="deTo" type="time"></div>
+          </div>
+          <div class="be-sum" id="deSum" aria-live="polite"></div>
+          <div class="installment-chips be-durs" id="deDurs"></div>
+          <label class="be-toggle" id="deBreakWrap"><span>10 min walk break after each hour</span><span class="st-sw"><input type="checkbox" id="deBreaks" checked><span></span></span></label>
+        </section>
+        <section class="be-sec be-rows">
           <div id="deRepWrap"><button type="button" class="be-row" data-be="rep"><span>Repeat</span><b id="deRepVal">Never</b></button>
-            <div class="be-panel" id="bePrep"><div class="installment-chips" id="deRep"></div><div class="day-chips" id="deRepDays"></div></div></div>
+            <div class="be-panel" id="bePrep"><div class="installment-chips" id="deRep"></div><div class="day-chips" id="deRepDays"></div><p class="be-hint" id="deRepHint"></p></div></div>
           <div id="deAlWrap"><button type="button" class="be-row" data-be="al"><span>Alerts</span><b id="deAlVal"></b></button>
             <div class="be-panel" id="bePal"><div class="installment-chips" id="deAlChips"></div></div></div>
           <div><button type="button" class="be-row" data-be="subs"><span>Steps</span><b id="deSubsVal"></b></button>
             <div class="be-panel" id="bePsubs"><div id="deSubs"></div><div class="be-addsub"><input class="modal-input" id="deSubNew" type="text" maxlength="80" autocomplete="off" placeholder="Add a step" enterkeyhint="done" aria-label="Add a step"><button type="button" id="deSubAdd" aria-label="Add step">+</button></div></div></div>
           <div><button type="button" class="be-row" data-be="note"><span>Notes</span><b id="deNoteVal"></b></button>
             <div class="be-panel" id="bePnote"><textarea class="modal-input" id="deNote" rows="3" maxlength="1000" placeholder="Anything to remember" aria-label="Notes"></textarea></div></div>
-        </div>
+          <div id="deListWrap"><button type="button" class="be-row" data-be="list"><span>Repeating now</span><b id="deListVal"></b></button>
+            <div class="be-panel" id="bePlist"><div id="deRepList"></div></div></div>
+        </section>
         <div class="be-acts" id="deActs"><button type="button" id="deDup">Duplicate</button><button type="button" id="deTmrw">Tomorrow</button><button type="button" id="deAllday">All day</button><button type="button" class="del" id="deDelete">Delete</button></div>
         <button type="button" class="be-stop" id="deStopRep">Stop repeating this</button>
-        <div id="deRepList"></div>
       </div>
       <div class="be-foot"><div class="de-err" id="deErr" role="alert"></div><div class="be-prev" id="dePrev"></div><button class="modal-btn-primary" id="deSave">Save</button></div>
     </div>
@@ -5646,6 +5661,35 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     });
     return rows;
   }
+  // a block that runs over midnight is shown whole, on both days (the dial stays a 24-hour clock)
+  function t4Full(rows, vd, vdEnd){
+    function obj(ref){ var p = ref.split(':'), l = p[0] === 'plan' ? plan : p[0] === 'session' ? sessions : p[0] === 'brk' ? breaksLog : null; return ref === 'active' ? active : l ? l[+p[1]] : null; }
+    // two logged halves that meet at midnight are one sleep
+    function next(refs, at, back){
+      var x = obj(refs[back ? 0 : refs.length - 1]), hit = -1;
+      if(refs[0].indexOf('session:') !== 0 || !x || t4HasExtra(refs[0])) return at;
+      sessions.forEach(function(y, j){ if(y !== x && refs.indexOf('session:' + j) < 0 && y.type === x.type && (y.label || '') === (x.label || '') && (y.todo || '') === (x.todo || '') && !t4HasExtra('session:' + j) && Math.abs(msOf(back ? y.end : y.start) - at) < MIN_MS) hit = j; });
+      if(hit < 0) return at;
+      if(back) refs.unshift('session:' + hit); else refs.push('session:' + hit);
+      return msOf(back ? sessions[hit].start : sessions[hit].end);
+    }
+    rows.forEach(function(r){
+      if(r.type === 'unlogged' || (r.s > vd && r.e < vdEnd)) return;
+      var refs = String(r.ref).split('+'), a = obj(refs[0]), z = obj(refs[refs.length - 1]);
+      if(r.s <= vd && a){
+        var st = Math.min(vd, msOf(a.start));
+        if(refs[0].indexOf('plan:') === 0 && st < Date.now()){ var f = freeSegments(st, vd).pop(); st = f && vd - f[1] < MIN_MS ? f[0] : vd; }
+        st = next(refs, st, true);
+        if(st < vd){ r.s = st; r.before = true; }
+      }
+      if(r.e >= vdEnd && z && refs[0] !== 'active'){
+        var en = next(refs, Math.max(vdEnd, msOf(z.end)), false);
+        if(en > vdEnd){ r.e = en; r.after = true; }
+      }
+      r.ref = refs.join('+');
+    });
+    return rows;
+  }
   // how tall time is on the timeline: 1 hour = 84px, never under 48 or over 190
   function t4Px(){ return 1.4; }                                       // the empty time between pills
   function t4H(ms){ return Math.round(Math.max(64, Math.min(220, 32 + ms / 60000 * 1.6))); }   // as in Structured: 45 min = 104, 1 hr = 128
@@ -5714,6 +5758,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     order.forEach(function(id){ if(cats.indexOf(id) < 0) cats.push(id); });
     var dSum = 0; if(dOther) cats.forEach(function(id){ if(id !== 'unlogged') dSum += logged[id] || 0; });
     if(dOther){ what = dPast ? (dSum ? 'Logged' : 'Nothing logged') : (dSum ? 'Planned' : 'Nothing planned'); until = ''; whatColor = 'var(--text-dim)'; }
+    var eve = {};                                                         // hours of it that were before midnight
+    sessions.forEach(function(x){ var a = msOf(x.start); if(a < dd && msOf(x.end) - dd >= MIN_MS) eve[x.type] = (eve[x.type] || 0) + dd - a; });
     var sm = dialSum ? smData(logged, cats, dOther ? what : '') : null;
     if(sm){ cats = sm.cats; what = sm.what; until = sm.until; whatColor = 'var(--text-dim)'; }
     var html = dlNavHtml(sm && dialSum !== 'today') + '<div class="dl-wrap">' + dialHalfBtn('am') + dialHalfBtn('pm') + (sm ? smSvg(sm) : dialSvg(dItems, dOther ? 0 : now)) +
@@ -5726,7 +5772,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       html += '<div class="dl-legend">' + cats.map(function(id){
         var l = sm ? sm.val[id] : logged[id] || 0, p = planned[id] || 0;
         return '<div class="dl-lg"><span class="ln"><i class="dl-d" style="background:' + dialColor(id) + '"></i>' + escapeHtml(dialLabel(id)) + '</span>' +
-          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (sm ? sm.note(id) : dOther ? (id === 'unlogged' ? 'that day' : dPast ? 'logged' : 'planned') : id === 'unlogged' ? 'today' : p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
+          '<span class="lv">' + dialDur(l) + '</span><span class="ls">' + (sm ? sm.note(id) : eve[id] >= MIN_MS && l ? '+ ' + dialDur(eve[id]) + ' before 12 AM' : dOther ? (id === 'unlogged' ? 'that day' : dPast ? 'logged' : 'planned') : id === 'unlogged' ? 'today' : p ? 'of ' + dialDur(l + p) : 'so far') + '</span></div>';
       }).join('') + '</div>';
     } else {
       html += '<div class="dl-empty">' + (dOther ? (dPast ? 'Nothing was logged on this day.' : 'Nothing is planned for this day yet.') : 'Nothing on today\'s clock yet. Tap a category above to start, or plan your day.') + '</div>';
@@ -5740,7 +5786,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     // today's timeline: one tall bar per block (taller = longer), thin lines for time nobody logged
     var vd = t4Day(), isToday = vd === startOfToday(), realNow = now, vdEnd = addDays(vd, 1);
     if(!isToday) now = vd > realNow ? vd : vdEnd;                    // another day: all still to come, or all in the past
-    var rows = calRows(dialRows(isToday ? items : dialItemsDay(vd, now), now), vd, now);
+    var rows = calRows(t4Full(dialRows(isToday ? items : dialItemsDay(vd, now), now), vd, vdEnd), vd, now);
     var list = '';
     dialRowRefs = [];
     function hm(ms){ return fmtTod(ms).replace(/ ?[AP]M$/, ''); }
@@ -5806,6 +5852,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           var skipTo = isNow && isToday && !active && srcB && srcB === currentPlanBlock() ? planNextOf(srcB) : null;
           if(srcB && srcB.subs && srcB.subs.length) sub = (sub ? sub + ' · ' : '') + srcB.subs.filter(function(x){ return x.done; }).length + '/' + srcB.subs.length + ' steps';
           if(srcB && srcB.note) sub = (sub ? sub + ' · ' : '') + String(srcB.note).split('\n')[0].slice(0, 40);
+          if(r.before || r.after) sub = (sub ? sub + ' · ' : '') + (r.before ? (isToday ? 'Started yesterday' : 'Started the day before') : 'Ends the next day');
           var from = '', fromIt = srcB && srcB.todo ? todoItem(srcB.todo) : null;
           if(fromIt) from = !planned && !isNow && tlWaiting(srcB.todo) ? '<span class="t4-from ask" data-tl-ask="' + escapeHtml(srcB.todo) + '">Did you finish?</span>'
             : '<span class="t4-from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7h8M12 16h8"/></svg>To-do</span>';
@@ -7810,7 +7857,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 3:57 PM';
+  var APP_VERSION = 'Dec 26, 8:08 AM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){
@@ -8270,9 +8317,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // edit sheet: alerts for this one block
   function t4RenderDeAlerts(){
     var wrap = document.getElementById('deAlWrap');
-    if(!dialEdit || dialEdit.kind !== 'plan'){ wrap.style.display = 'none'; return; }
-    wrap.style.display = '';
-    var b = plan[dialEdit.idx] || {}, da = dialEdit.alerts, cur = da === undefined ? (Array.isArray(b.alerts) ? b.alerts : null) : da === 'def' ? null : da;
+    if(!dialEdit){ wrap.style.display = 'none'; return; }
+    wrap.style.display = dialEdit.kind === 'plan' ? '' : 'none';
+    var b = (dialEdit.kind === 'plan' && plan[dialEdit.idx]) || {}, da = dialEdit.alerts, cur = da === undefined ? (Array.isArray(b.alerts) ? b.alerts : null) : da === 'def' ? null : da;
     var c = t4Cfg();
     var html = '<button type="button" class="installment-chip" data-de-al="def" data-selected="' + (cur === null) + '">Default' + (c.on ? '' : ' (off)') + '</button>';
     html += T4_WHEN.map(function(w){ return '<button type="button" class="installment-chip" data-de-al="' + w[0] + '" data-selected="' + (cur !== null && cur.indexOf(w[0]) >= 0) + '">' + w[1] + '</button>'; }).join('');
@@ -8281,7 +8328,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   document.getElementById('deAlChips').addEventListener('click', function(e){
     var t = e.target.closest && e.target.closest('[data-de-al]'); if(!t || !dialEdit) return;
-    var k = t.getAttribute('data-de-al'), b = plan[dialEdit.idx] || {};
+    var k = t.getAttribute('data-de-al'), b = (dialEdit.kind === 'plan' && plan[dialEdit.idx]) || {};
     var da = dialEdit.alerts, cur = da === undefined ? (Array.isArray(b.alerts) ? b.alerts.slice() : null) : da === 'def' ? null : da.slice();
     if(k === 'def') cur = null;
     else if(k === 'none') cur = [];
@@ -8825,19 +8872,22 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     o = o || {};
     var cats = timeCategories.filter(function(c){ return !c.hidden; });
     if(!cats.length){ uiAlert('Add a category first.'); return; }
+    var five = 300000, lastE = Math.floor(Date.now() / five) * five;
+    if(o.log && !o.from){ o.to = lastE; o.from = lastE - 3600000; }       // something you already did: the last hour, to start with
     var day = o.day || startOfToday(), from = o.from || nextFree(day), to = o.to || from + 3600000;
     var c = o.copy || {}, type = o.type || (c.kind === 'break' ? 'break' : c.type) || cats[0].id;
     dialEdit = { mode:'add', kind:'plan', idx:-1, src:null, type:type, day:dayStart(from), alerts:Array.isArray(c.alerts) ? c.alerts.slice() : undefined,
-      subs:(c.subs || []).map(function(x){ return { t:x.t, done:false }; }), breaks:o.breaks === undefined ? type === 'work' : o.breaks, breaksSet:o.breaks !== undefined, rep:'never', repDays:[] };
+      subs:(c.subs || []).map(function(x){ return { t:x.t, done:false }; }), breaks:o.breaks === undefined ? type === 'work' : o.breaks, breaksSet:o.breaks !== undefined, rep:'never', repDays:[], log:!!o.log || to <= Date.now() };
     beShow(from, to, c.label || '', c.note || '');
   }
+  openManualTimeModal = function(){ openBlock({ log:true }); };          // menu → Add past entry: the same card
   openPlanModal = function(){ openBlock({}); };                          // menu → Plan my day
   dialOpenEdit = function(ref){
     if(!ref) return;
     if(ref === 'active'){ clToast('That timer is running. Stop it first to edit it.'); return; }
     var joined = ref.split('+'), also = joined.slice(1).map(function(r){ return sessions[+r.split(':')[1]]; }).filter(Boolean);
     var p = joined[0].split(':');
-    if(p[0] === 'unl'){ openBlock({ day:dayStart(+p[1]), from:+p[1], to:+p[2], type:'productive' }); return; }
+    if(p[0] === 'unl'){ openBlock({ day:dayStart(+p[1]), from:+p[1], to:+p[2], type:'productive', log:true }); return; }
     var src = p[0] === 'plan' ? plan[+p[1]] : p[0] === 'session' ? sessions[+p[1]] : breaksLog[+p[1]];
     if(!src) return;
     var s = msOf(src.start), end = also.reduce(function(m, x){ return Math.max(m, msOf(x.end)); }, msOf(src.end));
@@ -8861,42 +8911,59 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     beEl('deTmrw').style.display = d.kind === 'plan' || (d.src && d.src.planned) ? '' : 'none';
     beEl('deAllday').style.display = d.kind === 'plan' && d.src && d.src.kind !== 'break' ? '' : 'none';
     beEl('deTmrw').textContent = d.day >= addDays(startOfToday(), 1) ? 'Next day' : 'Tomorrow';
-    beEl('deStopRep').style.display = d.src && d.src.rep && repeats.some(function(r){ return r.id === d.src.rep; }) ? 'block' : 'none';
-    ['rep', 'al', 'subs', 'note'].forEach(function(k){ beEl('beP' + k).classList.remove('open'); });
+    var rr = add ? null : beRepOf(d.src, d.type, s); d.repId = rr ? rr.id : null;
+    beEl('deStopRep').style.display = rr ? 'block' : 'none'; beEl('deStopRep').textContent = rr ? 'Stop repeating (' + repeatPhrase(rr.days).toLowerCase().replace(/\b(mon|tue|wed|thu|fri|sat|sun)\b/g, function(x){ return x[0].toUpperCase() + x.slice(1); }) + ')' : '';
+    ['rep', 'al', 'subs', 'note', 'list'].forEach(function(k){ beEl('beP' + k).classList.remove('open'); });
     if(d.subs.length) beEl('bePsubs').classList.add('open');
     if(note) beEl('bePnote').classList.add('open');
     beRender(); tlHideBar();
     beEl('deOverlay').style.display = 'flex';
     document.querySelector('.be-body').scrollTop = 0;
   }
+  // the repeat a block belongs to: by its mark, or (once logged) by its category, name and start
+  function beRepOf(src, type, s){
+    return repeats.filter(function(r){ return src && src.rep === r.id; })[0] ||
+      repeats.filter(function(r){ return r.type === type && (r.label || '') === ((src && src.label) || '') && r.from === dialHM(s); })[0] || null;
+  }
   function beRange(){
     var d = dialEdit, s = dialFromHM(d.day, beEl('deFrom').value), e = dialFromHM(d.day, beEl('deTo').value);
     if(isNaN(s) || isNaN(e)) return null;
-    if(e <= s) e = addDays(e, 1);
+    if(e <= s){
+      e = addDays(e, 1);
+      // already did, over midnight: 9 PM to 5 AM is last night, not tonight
+      if((d.mode === 'add' ? d.log : d.kind !== 'plan') && e > Date.now() + MIN_MS && addDays(e, -1) <= Date.now() + MIN_MS){ s = addDays(s, -1); e = addDays(e, -1); }
+    }
     return [s, e];
   }
   function beRender(){
     var d = dialEdit; if(!d) return;
     var add = d.mode === 'add', r = beRange(), span = r ? r[1] - r[0] : 0, past = r && r[1] <= Date.now();
-    var isPlan = d.kind === 'plan' && !(past && add);
-    beEl('deTitle').textContent = add ? (past ? 'Add what you did' : 'New block') : d.kind === 'plan' ? 'Edit block' : 'Edit logged time';
+    var log = add && (d.log || past), isPlan = d.kind === 'plan' && !log, back = log || d.kind !== 'plan', early = log && r && r[1] > Date.now() + MIN_MS;
+    beEl('deMode').style.display = add ? '' : 'none';
+    beEl('deMode').querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String((b.getAttribute('data-be-mode') === 'log') === !!log)); });
+    beEl('deTitle').textContent = add ? (log ? 'Add what you did' : 'New block') : d.kind === 'plan' ? 'Edit block' : 'Edit logged time';
     dialRenderEditChips();
     beEl('deName').placeholder = d.type === 'break' ? 'Walk break' : 'Name (optional), or just ' + (LABELS[d.type] || d.type);
     // day
-    var t = startOfToday(), tm = addDays(t, 1), other = d.day !== t && d.day !== tm;
-    beEl('deDays').innerHTML = [[t, 'Today'], [tm, 'Tomorrow'], ['pick', other ? dayName(d.day) : 'Pick a day']].map(function(o){
+    var t = startOfToday(), tm = addDays(t, back ? -1 : 1), other = d.day !== t && d.day !== tm;
+    beEl('deDays').innerHTML = (back ? [[tm, 'Yesterday'], [t, 'Today']] : [[t, 'Today'], [tm, 'Tomorrow']]).concat([ ['pick', other ? dayName(d.day) : 'Pick a day']]).map(function(o){
       return '<button type="button" class="installment-chip" data-be-day="' + o[0] + '" data-selected="' + (o[0] === 'pick' ? other : o[0] === d.day) + '">' + escapeHtml(o[1]) + '</button>';
     }).join('');
     beEl('deDate').value = dayKey(d.day);
     if(!d.picking) beEl('deDate').style.display = 'none';
     beEl('deDurs').innerHTML = [15, 30, 45, 60, 90, 120, 180].map(function(m){ return '<button type="button" class="installment-chip" data-be-dur="' + m + '" data-selected="' + (span === m * MIN_MS) + '">' + (m === 90 ? '1.5h' : dialDur(m * MIN_MS)) + '</button>'; }).join('');
+    // in words: which day it starts and ends, and how long it is
+    var over = r && dayStart(r[0]) !== dayStart(r[1] - 1);
+    beEl('deSum').textContent = !r ? '' : early ? 'That hasn’t happened yet. Change the time, or tap Plan ahead.' : span > 16 * 3600000 ? dialDur(span) + ' is too long. Check the times.' : (over ? dayName(r[0]) + ' ' + fmtTod(r[0]) + ' → ' + dayName(r[1]) + ' ' + fmtTod(r[1]) + ' · ' : '') + dialDur(span) + (over ? '' : ' long');
+    beEl('deSum').classList.toggle('bad', !!early || span > 16 * 3600000);
     // walk breaks only matter for a long new block
     var canBreak = isPlan && d.type !== 'break' && span > 75 * MIN_MS;
     beEl('deBreakWrap').style.display = canBreak ? 'flex' : 'none';
     if(!d.breaksSet) d.breaks = d.type === 'work' && (add || !!d.short);
     beEl('deBreaks').checked = d.breaks;
     // repeat
-    beEl('deRepWrap').style.display = add && d.type !== 'break' && isPlan ? '' : 'none';
+    beEl('deRepWrap').style.display = d.repId ? 'none' : '';
+    beEl('deRepHint').textContent = d.rep === 'never' ? '' : back ? 'From the next time on, it’s planned for you and logs itself.' : '';
     var RL = [['never', 'Never'], ['daily', 'Every day'], ['weekdays', 'Weekdays'], ['custom', 'Pick days']];
     beEl('deRep').innerHTML = RL.map(function(o){ return '<button type="button" class="installment-chip" data-be-rep="' + o[0] + '" data-selected="' + (o[0] === d.rep) + '">' + o[1] + '</button>'; }).join('');
     beEl('deRepDays').style.display = d.rep === 'custom' ? 'flex' : 'none';
@@ -8904,7 +8971,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     beEl('deRepVal').textContent = d.rep === 'never' ? 'Never' : repeatPhrase(beRepDays());
     // alerts
     t4RenderDeAlerts();
-    beEl('deAlWrap').style.display = isPlan ? '' : 'none';
+    beEl('deAlWrap').style.display = isPlan || d.rep !== 'never' ? '' : 'none';
     var cur = d.alerts === undefined ? (d.src && Array.isArray(d.src.alerts) ? d.src.alerts : null) : d.alerts === 'def' ? null : d.alerts;
     var shown = cur === null ? t4AlertsOf(d.type === 'break' ? { kind:'break' } : {}) : cur;
     beEl('deAlVal').textContent = shown.length ? t4AlertText(T4_WHEN.map(function(w){ return w[0]; }).filter(function(k){ return shown.indexOf(k) >= 0; })) : 'None';
@@ -8920,14 +8987,15 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       bl = bl || buildPlanBlocks(d.type, r[0], r[1], true);
       bl.forEach(function(x){ if(x.kind === 'break') n++; else w += msOf(x.end) - msOf(x.start); });
       prev = dialDur(w) + ' of ' + (LABELS[d.type] || d.type) + ', ' + n + (n === 1 ? ' walk break' : ' walk breaks');
-    } else if(past && add) prev = 'This is in the past, so it’s logged right away.';
+    }
     beEl('dePrev').textContent = prev;
-    beEl('deSave').textContent = add ? (past ? 'Log it' : 'Add to ' + (d.day === t ? 'today' : dayName(d.day))) : 'Save';
-    beEl('deRepList').innerHTML = add && repeats.length ? '<div class="installment-label" style="margin-top:18px">Repeating now</div>' + repeats.map(function(x){
+    beEl('deSave').textContent = add ? (log ? 'Log it' : 'Add to ' + (d.day === t ? 'today' : dayName(d.day))) : 'Save';
+    beEl('deRepList').innerHTML = add && repeats.length ? repeats.map(function(x){
       return '<div class="repeat-row"><span class="dot" style="background:' + (COLORS[x.type] || '#999') + '"></span><span class="repeat-info"><b>' + escapeHtml(x.label || LABELS[x.type] || x.type) + '</b> ' + escapeHtml(t4Range(timeOnDay(t, x.from), timeOnDay(t, x.to))) + '<span class="repeat-sub">' + escapeHtml(repeatPhrase(x.days)) + '</span></span><button type="button" class="undo repeat-stop" data-be-stop="' + escapeHtml(x.id) + '">Stop</button></div>'; }).join('') : '';
   }
+  function beListVal(){ beEl('deListWrap').style.display = dialEdit.mode === 'add' && repeats.length ? '' : 'none'; beEl('deListVal').textContent = repeats.length; }
   dialRenderEditChips = function(){
-    var d = dialEdit;
+    var d = dialEdit; beListVal();
     var opts = timeCategories.filter(function(c){ return !c.hidden || c.id === d.type; }).map(function(c){ return { id:c.id, label:c.label }; });
     if(d.kind !== 'session' && !d.grp) opts.push({ id:'break', label:'Walk break' });
     if(d.kind === 'brk') opts = [{ id:'break', label:'Walk break' }];
@@ -8951,6 +9019,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(open && v === 'note') beEl('deNote').focus(); if(open && v === 'subs' && !d.subs.length) beEl('deSubNew').focus();
       return;
     }
+    if((v = q('data-be-mode')) !== null){
+      var r0 = beRange(), n0 = Date.now(), len = r0 ? Math.min(r0[1] - r0[0], 3 * 3600000) : 3600000, put = function(a){ d.day = dayStart(a); beEl('deFrom').value = d.lastFrom = dialHM(a); beEl('deTo').value = dialHM(a + len); };
+      d.log = v === 'log'; d.picking = false; r0 = beRange(); haptic();
+      if(d.log && (!r0 || r0[1] > n0 + MIN_MS)) put(Math.floor(n0 / 300000) * 300000 - len);
+      else if(!d.log && r0 && r0[1] <= n0) put(nextFree(startOfToday()));
+      beRender(); return;
+    }
     if((v = q('data-be-day')) !== null){
       if(v === 'pick'){ d.picking = true; var di = beEl('deDate'); di.style.display = 'block'; try{ di.focus(); if(di.showPicker) di.showPicker(); }catch(err){} return; }
       d.picking = false; d.day = +v; beRender(); return;
@@ -8967,7 +9042,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   beEl('deFrom').addEventListener('change', function(){                  // moving the start keeps the length
     var d = dialEdit; if(!d) return;
     var a = dialFromHM(d.day, d.lastFrom), b = dialFromHM(d.day, this.value), t = dialFromHM(d.day, beEl('deTo').value);
-    if(!isNaN(a) && !isNaN(b) && !isNaN(t)){ if(t <= a) t = addDays(t, 1); beEl('deTo').value = dialHM(b + (t - a)); d.lastFrom = this.value; }
+    if(d.mode === 'add' ? d.log : d.kind !== 'plan') d.lastFrom = this.value;   // something you did: the end stays (the iPhone wheel reports every time it passes)
+    else if(!isNaN(a) && !isNaN(b) && !isNaN(t)){ if(t <= a) t = addDays(t, 1); beEl('deTo').value = dialHM(b + (t - a)); d.lastFrom = this.value; }
     beRender();
   });
   beEl('deTo').addEventListener('change', beRender);
@@ -8991,6 +9067,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     d.also.forEach(function(x){ var i = sessions.indexOf(x); if(i >= 0) sessions.splice(i, 1); });
     d.also = []; d.idx = sessions.indexOf(d.src); saveSessions(sessions);
   }
+  // repeat something you logged or edited: this one stays as it is, the next ones come by themselves
+  function beNewRep(d, type, s, e, days, now){
+    var t = startOfToday(), al = d.alerts === undefined ? d.src && d.src.alerts : d.alerts, from = beEl('deFrom').value;
+    var tpl = { id:'r_' + now.toString(36) + Math.random().toString(36).slice(2, 6), type:type, from:from, to:beEl('deTo').value, breaks:!!d.breaks && type !== 'break' && e - s > 75 * MIN_MS, days:days,
+      done:[dayKey(s)], since:dayKey(Math.max(t, dayStart(s))), label:beEl('deName').value.trim(), alerts:Array.isArray(al) ? al.slice() : null };
+    if(dayStart(s) !== t && dialFromHM(t, from) <= now) tpl.done.push(dayKey(t));        // today's time has already gone by
+    tpl.done.sort(); repeatTakeDays(tpl); repeats.push(tpl); saveJson('dtk_plan_repeats', repeats);
+  }
   dialSaveEdit = function(){
     beAddSub();
     var d = dialEdit, err = beEl('deErr'), r = beRange(), now = Date.now(), add = d.mode === 'add', type = d.type;
@@ -9000,20 +9084,22 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(Math.floor(d.s0 / MIN_MS) * MIN_MS === s) s = d.s0;
     if(Math.floor(d.e0 / MIN_MS) * MIN_MS === e && d.e0 > s) e = d.e0;
     if(e - s > 16 * 3600000){ err.textContent = 'That’s longer than 16 hours. Check the times.'; return; }
-    var gNow = d.grp ? grpInfo(d.grp) : null;
+    if(add && d.log && e > now + MIN_MS){ err.textContent = 'That hasn’t happened yet. Change the time, or tap Plan ahead.'; return; }
+    var repD = d.repId ? [] : beRepDays(), gNow = d.grp ? grpInfo(d.grp) : null;
     if(!add && !(gNow && gNow.plan.length) && beGone(d)) return;
     if(!add && d.src && d.src.open) walkShut(d.src);
     if(!add && d.kind === 'plan' && type !== 'break' && (d.grp || (d.breaks && e - s > 75 * MIN_MS))){
       var gs = undoSnap(), gm = grpSave(d, s, e, now), gn = plan.filter(function(b){ return b.grp && b.grp === d.grp && b.kind === 'break'; }).length;
+      if(repD.length) beNewRep(d, type, s, e, repD, now);
       syncPlan(); dialCloseEdit(); haptic();
-      if(dayLook === 'timeline' && dayStart(s) !== t4Day()) dayView = dayStart(s) === startOfToday() ? null : dayStart(s);
+      if(dayLook === 'timeline' && !(s < addDays(t4Day(), 1) && e > t4Day())) dayView = dayStart(s) === startOfToday() ? null : dayStart(s);
       dialAfterEdit(); renderAllday(true); dsRender(true);
       undoBar('Saved' + (gn ? ' with ' + gn + (gn === 1 ? ' walk' : ' walks') : '') + movedMsg(gm), gs);
       return;
     }
     // still going after the change: it stays ONE block, just longer or shorter (not a done piece plus a planned piece)
     var going = !add && s < now && e > now + 60000;
-    var sn = undoSnap(), moved = 0, msg = '', logIt = (add && e <= now) || (!add && d.kind !== 'plan' && s < now && !going);
+    var sn = undoSnap(), moved = 0, msg = '', logIt = (add && (d.log || e <= now)) || (!add && d.kind !== 'plan' && s < now && !going);
     function clash(list){ return list.filter(function(x){ return !beIsMine(d, x) && msOf(x.end) - msOf(x.start) >= MIN_MS && msOf(x.start) < e && msOf(x.end) > s; })[0]; }   // under a minute isn't shown, so it mustn't block
     var name = beEl('deName').value.trim() || (type === 'break' ? 'Walk break' : (LABELS[type] || type));
     var eat = [];                                                       // logged pieces of the same thing it now stretches over
@@ -9029,7 +9115,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     if(logIt){
       var list = type === 'break' ? breaksLog : sessions, c = clash(list);
-      if(c){ err.textContent = 'You already logged ' + bName(type === 'break' ? { kind:'break' } : c) + ' ' + t4Range(msOf(c.start), msOf(c.end)) + '. Pick another time, or edit that one.'; return; }
+      var part = c && add && type !== 'break' ? freeSegments(s, e) : [];
+      if(c && !(part.length && d.part === s + '-' + e)){
+        if(part.length) d.part = s + '-' + e;
+        err.textContent = 'You already logged ' + bName(type === 'break' ? { kind:'break' } : c) + ' ' + t4Range(msOf(c.start), msOf(c.end)) + (part.length ? '. Tap Log it again to add only the free time around it.' : '. Pick another time, or edit that one.'); return;
+      }
       var endL = Math.min(e, now), row = Object.assign({}, d.src || {}, { type:type, start:iso(s), end:iso(endL) }), sameDay = d.src && dayStart(s) === dayStart(msOf(d.src.start));
       if(!sameDay) delete row.grp;
       beDropJoined(d);
@@ -9038,7 +9128,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         breaksLog.push(grpKeep(sameDay ? d.src : {}, { start:iso(s), end:iso(endL) })); saveJson('dtk_breaks', breaksLog);
       } else {
         if(d.src) sessions.splice(d.idx, 1);
-        sessions.push(beExtra(row)); sessions.sort(byStart); saveSessions(sessions);
+        if(add) row.at = now;
+        if(part.length) part.forEach(function(g){ sessions.push(beExtra(Object.assign({}, row, { start:iso(g[0]), end:iso(g[1]) }))); });
+        else sessions.push(beExtra(row));
+        sessions.sort(byStart); saveSessions(sessions);
       }
       msg = add ? 'Logged ' + name : '';
     } else {
@@ -9071,9 +9164,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       moved = planInsert(blocks, add ? null : d.src, add);
       msg = add ? 'Added ' + name + (dayStart(s) === startOfToday() ? '' : ' to ' + dayName(s)) : moved || msOf(d.src.start) !== s ? 'Saved' : '';
     }
+    if(repD.length && (!add || logIt)){ beNewRep(d, type, s, e, repD, now); msg = (msg || 'Saved') + '. ' + repeatPhrase(repD) + ' from now on'; }
     syncPlan();
     dialCloseEdit(); haptic();
-    if(dayLook === 'timeline' && dayStart(s) !== t4Day()) dayView = dayStart(s) === startOfToday() ? null : dayStart(s);
+    if(dayLook === 'timeline' && !(s < addDays(t4Day(), 1) && e > t4Day())) dayView = dayStart(s) === startOfToday() ? null : dayStart(s);
     dialAfterEdit(); renderAllday(true); dsRender(true);
     if(msg) undoBar(msg + movedMsg(moved), sn);
   };
@@ -9123,7 +9217,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(r && !d.grp) over.minutes = Math.max(5, Math.min(960, Math.round((r[1] - r[0]) / MIN_MS))); if(n) over.note = n; if(d.subs.length) over.subs = d.subs;
     var day = Math.max(d.day, startOfToday()); dialCloseEdit(); haptic(); adFromBlock(d.src, day, over);
   });
-  beEl('deStopRep').addEventListener('click', function(){ var id = dialEdit.src.rep, sn = undoSnap(); dialCloseEdit(); stopRepeat(id); dialAfterEdit(); undoBar('Stopped repeating', sn); });
+  beEl('deStopRep').addEventListener('click', function(){ var id = dialEdit.repId, sn = undoSnap(); dialCloseEdit(); stopRepeat(id); dialAfterEdit(); undoBar('Stopped repeating', sn); });
 
   // ---------- hold a planned block and drag it to another time; swipe sideways for another day ----------
   function t4Map(){                                                   // where each moment sits on the screen right now

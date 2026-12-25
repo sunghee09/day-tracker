@@ -890,6 +890,7 @@
   .t3-fab:active{ transform:scale(.95); }
   #moneyButtons .btn{ padding:14px 8px; }
   .td-tabwrap{ margin:12px -12px 0 !important; padding:2px 12px 2px !important; }
+  #nudgeCard .nudge-times input{ min-height:44px; box-sizing:border-box; }   /* an empty time field has no height on an iPhone */
   #dialListCard #nudgeCard .nudge-times input{ flex:1; min-width:0; font-size:16px; padding:0 8px; }
   /* bottom nav: same height on every page, whatever is on the page */
   html, body{ overflow-x:hidden; }
@@ -7809,7 +7810,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 25, 10:53 AM';
+  var APP_VERSION = 'Dec 25, 10:55 AM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){

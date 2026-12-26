@@ -824,9 +824,9 @@
   /* ---- focus mode ---- */
   .t4-btns{ display:flex; flex-wrap:wrap; gap:6px 5px; margin:7px -42px 0 0; }
   .t4b.now .t4-end{ align-self:start; margin-top:14px; }
-  .t4-focus::after{ content:""; position:absolute; inset:-4px -2px; }
-  .t4-focus{ display:inline-flex; align-items:center; gap:5px; height:38px; padding:0 10px; border-radius:19px; background:#2E2A24; color:#fff; font-size:13.5px; font-weight:700; position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  .t4-focus svg{ width:16px; height:16px; flex:none; }
+  .t4-focus::after{ content:""; position:absolute; inset:-6px -2px; }
+  .t4-focus{ display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 9px; border-radius:16px; background:#2E2A24; color:#fff; font-size:12.5px; font-weight:700; position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .t4-focus svg{ width:14px; height:14px; flex:none; }
   .t4-skip{ max-width:100%; box-sizing:border-box; background:#fff; color:#2E2A24; box-shadow:inset 0 0 0 1.5px #2E2A24; }
   .t4-skip > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #fxSkip, #fxStill{ height:52px; margin-bottom:10px; border:1.5px solid #2E2A24; border-radius:26px; background:#fff; color:#2E2A24; font-size:16px; font-weight:700; padding:0 18px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -7857,7 +7857,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 26, 8:08 AM';
+  var APP_VERSION = 'Dec 26, 9:28 AM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){

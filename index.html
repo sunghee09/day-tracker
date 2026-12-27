@@ -181,21 +181,6 @@
   .legend-label{ font-size:12px; color:var(--text-dim); }
   .legend-value{ font-size:14px; font-weight:600; margin-top:4px; }
   .footnote{ font-size:11px; color:var(--text-faint); margin-top:16px; text-align:center; }
-  .month-nav{ display:flex; align-items:center; justify-content:space-between; padding:2px 0 16px; }
-  .month-arrow{
-    width:34px; height:34px;
-    border-radius:9px;
-    border:1px solid var(--border);
-    background:transparent;
-    color:var(--text-dim);
-    font-size:18px;
-    line-height:1;
-    cursor:pointer;
-    -webkit-appearance:none;
-    appearance:none;
-  }
-  .month-label{ font-size:15px; font-weight:600; }
-  .month-sub{ text-align:center; font-size:11px; color:var(--text-faint); padding-bottom:16px; }
   .history-empty{ padding:28px 4px 20px; text-align:center; color:var(--text-faint); font-size:13px; }
   .history-table{ width:100%; border-collapse:collapse; }
   .history-table th{ text-align:right; font-size:10px; color:var(--text-faint); font-weight:600; padding:0 3px 9px; text-transform:uppercase; letter-spacing:0.3px; }
@@ -581,6 +566,9 @@
   .dl-day{ min-width:148px; text-align:center; } .dl-day b{ display:block; font-size:17px; font-weight:700; line-height:44px; white-space:nowrap; }
   .dl-day button{ display:block; margin:-9px auto 0; border:0; background:transparent; color:#A8501F; font:inherit; font-size:13px; font-weight:700; padding:2px 14px 6px; cursor:pointer; }
   .dl-wrap{ position:relative; display:flex; justify-content:center; }
+  .rg-nav{ min-height:52px; } .rg-nav .dl-day{ min-width:172px; }
+  .rg-tap{ position:absolute; left:50%; top:50%; width:160px; height:160px; transform:translate(-50%,-50%); border:0; border-radius:50%; background:transparent; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #historyBody .dl-legend, #moneyCard .dl-legend{ margin-bottom:18px; }
   .dl-wrap svg{ width:100%; max-width:300px; height:auto; display:block; }
   .dl-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; text-align:center; pointer-events:none; max-width:150px; }
   .dl-now{ font-size:26px; font-weight:700; letter-spacing:-.3px; font-variant-numeric:tabular-nums; }
@@ -1158,7 +1146,7 @@
   .ds-head span{ font-size:13px; color:var(--text-dim); }
   .ds-head button{ border:0; border-radius:12px; background:#2E2A24; color:#fff; font:inherit; font-size:14px; font-weight:700; min-height:40px; padding:0 16px; cursor:pointer; }
   #timeSection[data-other="1"] #timeButtons, #timeSection[data-other="1"] .status-row, #timeSection[data-other="1"] .t3-quick, #timeSection[data-other="1"] > #nudgeCard, #timeSection[data-other="1"] #dialListCard #nudgeCard{ display:none !important; }
-  #timeSection[data-view="history"] #adRow, #timeSection[data-view="history"] .status-row{ display:none !important; }
+  #timeSection[data-view="history"] #adRow, #timeSection[data-view="history"] .t3-quick, #timeSection[data-view="history"] .status-row{ display:none !important; }
   .history-table .z{ opacity:.35; }
   /* folded morning */
   .t4-fold{ display:grid; grid-template-columns:32px 58px minmax(0,1fr) auto; column-gap:8px; align-items:center; width:100%; min-height:52px; border:0; background:transparent; font:inherit; color:var(--text); text-align:left; padding:0; cursor:pointer; position:relative; }
@@ -1353,8 +1341,8 @@
 
   <nav class="mode-tabs" aria-label="Sections">
     <button class="mode-tab" id="modeTimeBtn" data-active="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Time</span><i class="nav-dot"></i></button>
-    <button class="mode-tab" id="modeMoneyBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span><i class="nav-dot"></i></button>
     <button class="mode-tab" id="modeTodoBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.5 6.5l1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2M3.5 17.5l1.2 1.2 2-2.2"/></svg><span>To Do</span><i class="nav-dot"></i></button>
+    <button class="mode-tab" id="modeMoneyBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span><i class="nav-dot"></i></button>
   </nav>
 
   <div id="timeSection" data-view="dial">
@@ -2449,13 +2437,40 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }).join('');
   }
 
-  // renders one or two lines of text centered in the hollow middle of a
-  // donut chart (viewBox is always 0 0 200 200, so center is 100,100)
-  function buildDonutCenterText(lines){
-    return lines.map(function(l){
-      return '<text x="100" y="' + (100 + l.dy) + '" text-anchor="middle" font-family="inherit"' +
-        ' font-size="' + l.size + '" font-weight="' + l.weight + '" fill="' + l.color + '">' + l.text + '</text>';
-    }).join('');
+  // the ring on the Dial summary, History and Money: same size, ticks and middle everywhere.
+  // segs = [{ f: share of a full turn, c: colour }], marks = what the top, right, bottom and left say
+  function ringSvg(segs, marks, n, say, extra){
+    var a = 0, arcs = '', ticks = '', i;
+    segs.forEach(function(g){
+      var w = Math.min(g.f * 2 * Math.PI, 2 * Math.PI - a);
+      if(w > 0.002) arcs += '<path d="' + dialArc(a, a + w, 98) + '" stroke="' + g.c + '"/>';
+      a += Math.max(0, w);
+    });
+    for(i = 0; i < n; i++){
+      if(i % (n / 4) === 0 && i !== 0 && i !== n / 2) continue;   // side labels sit there
+      var t = i / n * 2 * Math.PI, p = dialPt(t, 116), q = dialPt(t, i % (n / 4) ? 120 : 124);
+      ticks += 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'L' + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
+    }
+    return '<svg viewBox="0 0 300 300" role="img" aria-label="' + escapeHtml(say) + '">' + (extra || '') +
+      (a < 2 * Math.PI - 0.01 ? '<circle cx="150" cy="150" r="98" fill="none" stroke="#23262E" stroke-width="32"/>' : '') +   // a full ring needs nothing behind it (light colours stay clean)
+      '<g fill="none" stroke-width="32">' + arcs + '</g>' + '<path d="' + ticks + '" stroke="#7A7F8C" stroke-width="1.5" fill="none"/>' +
+      '<g font-size="10.5" fill="#A9AEBB" text-anchor="middle" font-family="inherit" aria-hidden="true"><text x="150" y="16">' + marks[0] + '</text><text x="279" y="154">' + marks[1] + '</text><text x="150" y="294">' + marks[2] + '</text><text x="21" y="154">' + marks[3] + '</text></g></svg>';
+  }
+  function ringHtml(svg, big, what, until, color, tap){          // the ring with its big number in the middle; tap = opens the plan
+    var size = Math.min(26, Math.floor(26 * 9.5 / Math.max(1, big.length)));     // long amounts stay inside the ring
+    return '<div class="dl-wrap">' + svg + (tap ? '<button type="button" class="rg-tap" id="pieCenterTap" aria-label="Plan your spending"></button>' : '') +
+      '<div class="dl-center"><span class="dl-now" style="font-size:' + size + 'px' + (color ? ';color:' + color : '') + '">' + escapeHtml(big) + '</span>' +
+      '<span class="dl-what" style="color:var(--text-dim)">' + escapeHtml(what) + '</span>' + (until ? '<span class="dl-until">' + escapeHtml(until) + '</span>' : '') + '</div></div>';
+  }
+  function ringLegend(items){                                    // [{ c: colour, name, val, sub }]
+    return '<div class="dl-legend">' + items.map(function(x){
+      return '<div class="dl-lg"><span class="ln"><i class="dl-d" style="background:' + x.c + '"></i>' + escapeHtml(x.name) + '</span><span class="lv">' + escapeHtml(x.val) + '</span><span class="ls">' + escapeHtml(x.sub) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function ringPct(part, whole){ var p = whole > 0 ? part / whole * 100 : 0; return p > 0 && p < 1 ? '<1%' : Math.round(p) + '%'; }
+  function monthNavHtml(mKey, prevId, nextId){                   // the month with an arrow on each side, like the day on the Dial
+    function arrow(id, path, label){ return '<button type="button" class="dl-go" id="' + id + '" aria-label="' + label + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg></button>'; }
+    return '<div class="dl-nav rg-nav">' + arrow(prevId, 'M15 5l-7 7 7 7', 'Month before') + '<div class="dl-day"><b aria-live="polite">' + formatMonthKey(mKey) + '</b></div>' + arrow(nextId, 'M9 5l7 7-7 7', 'Next month') + '</div>';
   }
 
   var statusLine = document.getElementById('statusLine');
@@ -2551,11 +2566,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
     var monthRows = rows.filter(function(r){ return monthKeyOf(r.key) === viewMonth; });
 
-    var nav = '<div class="month-nav">' +
-      '<button class="month-arrow" id="prevMonth">\u2039</button>' +
-      '<div class="month-label">' + formatMonthKey(viewMonth) + '</div>' +
-      '<button class="month-arrow" id="nextMonth">\u203A</button>' +
-      '</div>';
+    var nav = monthNavHtml(viewMonth, 'prevMonth', 'nextMonth');
 
     if(monthRows.length === 0){
       historyBody.innerHTML = nav + '<div class="history-empty">Nothing logged this month.</div>';
@@ -2572,16 +2583,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     timeCategories.forEach(function(c){ used += mVals[c.id]; });
     mVals.other = Math.max(0, monthRows.length * 24*3600*1000 - used);
 
-    // the pie and legend show a per-day AVERAGE across the days actually
+    // the ring and legend show a per-day AVERAGE across the days actually
     // logged this month, not the raw total, so it reads as "a typical day"
     var dayCount = monthRows.length;
-    var avgVals = { other: mVals.other / dayCount };
-    timeCategories.forEach(function(c){ avgVals[c.id] = mVals[c.id] / dayCount; });
-    var order = timeCategories.map(function(c){ return c.id; }).concat(['other']);
-
-    var chart = '<div class="chart-wrap"><svg viewBox="0 0 200 200" width="200" height="200">' + buildDonut(avgVals, order) + '</svg></div>';
-    var legendHtml = '<div class="legend">' + buildLegend(avgVals, order) + '</div>';
-    var dayCountLabel = '<div class="month-sub">Daily average across ' + dayCount + (dayCount === 1 ? ' day' : ' days') + ' logged</div>';
+    var hCats = timeCategories.map(function(c){ return c.id; }).concat('unlogged'), hTot = Object.assign({ unlogged:mVals.other }, mVals), hVal = {};
+    hCats.forEach(function(id){ hVal[id] = hTot[id] / dayCount; });
+    hCats = hCats.filter(function(id){ return hVal[id] >= 60000; });
+    var chart = ringHtml(smSvg({ cats:hCats, val:hVal, what:'Average per day' }), dialDur(used / dayCount), 'Average per day', dayCount + (dayCount === 1 ? ' day' : ' days'));
+    var legendHtml = ringLegend(hCats.map(function(id){ return { c:dialColor(id), name:dialLabel(id), val:dialDur(hVal[id]), sub:dialDur(hTot[id]) + ' total' }; }));
 
     var tableHeaders = '<th>Date</th>' + timeCategories.map(function(c){
       return '<th>' + (c.label.length > 7 ? c.label.slice(0,4) : c.label) + '</th>';
@@ -2592,7 +2601,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }).join('');
     var table = '<table class="history-table"><thead><tr>' + tableHeaders + '</tr></thead><tbody>' + body + '</tbody></table>';
 
-    historyBody.innerHTML = nav + chart + legendHtml + dayCountLabel + table;
+    historyBody.innerHTML = nav + chart + legendHtml + table;
     wireMonthNav();
   }
 
@@ -2830,6 +2839,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     render();
   }
 
+  var RING_PCT = ['100%', '25%', '50%', '75%'];
   function renderMoney(){
     var data = computeMoneyMonth(viewMonthMoney);
     var order = data.order;
@@ -2854,11 +2864,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       moneyBudgetLine.style.color = 'var(--text-dim)';
     }
 
-    var nav = '<div class="month-nav">' +
-      '<button class="month-arrow" id="prevMoneyMonth">\u2039</button>' +
-      '<div class="month-label">' + formatMonthKey(viewMonthMoney) + '</div>' +
-      '<button class="month-arrow" id="nextMoneyMonth">\u203A</button>' +
-      '</div>';
+    var nav = monthNavHtml(viewMonthMoney, 'prevMoneyMonth', 'nextMoneyMonth');
 
     if(data.rows.length === 0 && (!isCurrentMonth || moneyBudget <= 0) && !(planTotal > 0)){
       moneyCard.innerHTML = nav + '<div class="history-empty">Nothing logged this month.</div>';
@@ -2866,30 +2872,26 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       return;
     }
 
-    // the pie shows actual category spending, plus (when a budget is set) a
+    // the ring shows actual category spending, plus (when a budget is set) a
     // gray "Remaining" slice sized to whatever's left of the budget, so the
     // whole ring represents the budget itself rather than just spending
     var chartVals = Object.assign({}, data.vals);
     var chartOrder = data.order.slice();
-    var centerHtml = '';
-    var hasCenterTap = false;
+    var hasCenterTap = false, mid = [formatWon(total), 'spent in ' + formatMonthKey(viewMonthMoney).replace(/ \d+$/, ''), '', ''];
     if(isCurrentMonth && moneyBudget > 0){
-      var remaining = moneyBudget - total;
-      var isOver = remaining < 0;
+      var remaining = moneyBudget - total, isOver = remaining < 0;
       chartVals.budgetRemaining = Math.max(0, remaining);
       chartOrder.push('budgetRemaining');
       COLORS.budgetRemaining = '#3A3F4B';
       LABELS.budgetRemaining = 'Remaining';
-      centerHtml = '<circle cx="100" cy="100" r="55" fill="transparent" id="pieCenterTap" style="cursor:pointer;"></circle>' +
-        buildDonutCenterText([
-          { text: formatWon(Math.abs(remaining)), size:16, weight:700, color: isOver ? '#E2574C' : 'var(--text)', dy:-3 },
-          { text: isOver ? 'over budget' : 'left this month', size:9, weight:600, color:'#8B909C', dy:12 }
-        ]);
+      mid = [formatWon(Math.abs(remaining)), isOver ? 'over budget' : 'left this month', 'of ' + formatWon(moneyBudget), isOver ? '#E2574C' : ''];
       hasCenterTap = true;
     }
-
-    var chart = '<div class="chart-wrap"><svg viewBox="0 0 200 200" width="200" height="200">' + buildDonut(chartVals, chartOrder) + centerHtml + '</svg></div>';
-    var legendHtml = '<div class="legend">' + buildLegend(chartVals, chartOrder, formatWon) + '</div>';
+    chartOrder = chartOrder.filter(function(id){ return chartVals[id] > 0; });
+    var ringAll = chartOrder.reduce(function(sum, id){ return sum + chartVals[id]; }, 0);
+    var chart = ringHtml(ringSvg(chartOrder.map(function(id){ return { f:chartVals[id] / ringAll, c:COLORS[id] }; }), RING_PCT, 20,
+      mid.slice(0, 3).join(' ') + ': ' + chartOrder.map(function(id){ return LABELS[id] + ' ' + formatWon(chartVals[id]); }).join(', ')), mid[0], mid[1], mid[2], mid[3], hasCenterTap);
+    var legendHtml = ringLegend(chartOrder.map(function(id){ return { c:COLORS[id], name:LABELS[id], val:formatWon(chartVals[id]), sub:ringPct(chartVals[id], ringAll) }; }));
     if(planTotal > 0){
       var pm = buildPlanMoney(data, total, isCurrentMonth);
       chart = pm.chart; legendHtml = pm.legend; hasCenterTap = true;
@@ -6733,13 +6735,12 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function moneyPlanTotal(){
     return moneyCategories.reduce(function(sum, c){ return sum + (moneyPlans[c.id] || 0); }, 0);
   }
-  function mpArc(a0, a1){ return donutPath(100, 100, 85, 55, a0, a1); }
   function hexA(hex, a){
     var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
     if(!m) return hex;
     return 'rgba(' + parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16) + ',' + a + ')';
   }
-  // the donut, the legend and the centre for plan mode
+  // the ring, the legend and the centre for plan mode
   function buildPlanMoney(data, total, isCurrentMonth){
     var cats = data.order.filter(function(id){ return (moneyPlans[id] || 0) > 0 || (data.vals[id] || 0) > 0; });
     var parts = cats.map(function(id){
@@ -6753,34 +6754,21 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     // the ring is your whole monthly budget; what no category has claimed yet stays grey
     if(moneyBudget > used) parts.push({ id:'__rest', p:0, x:0, col:'#3A3F4B', rest:true, segs:[{ v:moneyBudget - used, fill:'#3A3F4B' }], size:moneyBudget - used });
     var whole = parts.reduce(function(s, c){ return s + c.size; }, 0);
-    var svg = '', defs = '', angle = 0, gap = 2;
+    var segs = [], defs = '';
     parts.forEach(function(c){
       if(c.x > c.p && c.p > 0) defs += '<pattern id="mpo_' + c.id.replace(/[^a-zA-Z0-9_-]/g, '') + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="' + c.col + '"/><line x1="0" y1="0" x2="0" y2="6" stroke="#14121F" stroke-width="2.6"/></pattern>';
     });
-    parts.forEach(function(c){
-      if(c.size <= 0 || whole <= 0) return;
-      var sweep = c.size / whole * 360, a = angle + gap / 2, end = angle + sweep - gap / 2;
-      c.segs.forEach(function(g){
-        if(g.v <= 0 || end <= a) return;
-        var b = Math.min(end, a + g.v / c.size * (sweep - gap));
-        if(b - a > 0.2) svg += '<path d="' + mpArc(a, b) + '" fill="' + g.fill + '"></path>';
-        a = b;
-      });
-      angle += sweep;
-    });
+    parts.forEach(function(c){ c.segs.forEach(function(g){ if(g.v > 0 && whole > 0) segs.push({ f:g.v / whole, c:g.fill }); }); });
     var plan = moneyBudget > 0 ? moneyBudget : moneyPlanTotal(), left = plan - total, over = left < 0;
     var center;
     if(isCurrentMonth){
       var now = new Date(), dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), daysLeft = dim - now.getDate() + 1;
-      center = over
-        ? [{ text: formatWon(-left), size:16, weight:700, color:'#E2574C', dy:-3 }, { text: moneyBudget > 0 ? 'over your budget' : 'over your plan', size:9, weight:600, color:'#8B909C', dy:12 }]
-        : [{ text: formatWon(Math.floor(left / daysLeft)) + '/day', size:15, weight:700, color:'var(--text)', dy:-3 },
-           { text: daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' · ' + formatWon(left) + ' left', size:8.5, weight:600, color:'#8B909C', dy:12 }];
+      center = over ? [formatWon(-left), moneyBudget > 0 ? 'over your budget' : 'over your plan', daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' to go', '#E2574C']
+        : [formatWon(Math.floor(left / daysLeft)) + '/day', formatWon(left) + ' left', daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' to go', ''];
     } else {
-      center = [{ text: formatWon(total), size:16, weight:700, color: over ? '#E2574C' : 'var(--text)', dy:-3 }, { text:'of ' + formatWon(plan) + (moneyBudget > 0 ? '' : ' planned'), size:9, weight:600, color:'#8B909C', dy:12 }];
+      center = [formatWon(total), 'spent', 'of ' + formatWon(plan) + (moneyBudget > 0 ? '' : ' planned'), over ? '#E2574C' : ''];
     }
-    var chart = '<div class="chart-wrap"><svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Spending plan: ' + escapeHtml(formatWon(total)) + ' spent of ' + escapeHtml(formatWon(plan)) + ' planned"><defs>' + defs + '</defs>' + svg +
-      '<circle cx="100" cy="100" r="55" fill="transparent" id="pieCenterTap" style="cursor:pointer;"></circle>' + buildDonutCenterText(center) + '</svg></div>';
+    var chart = ringHtml(ringSvg(segs, RING_PCT, 20, 'Spending plan: ' + formatWon(total) + ' spent of ' + formatWon(plan) + ' planned', '<defs>' + defs + '</defs>'), center[0], center[1], center[2], center[3], true);
     var legend = '<div class="mp-leg">' + parts.map(function(c){
       if(c.rest) return '<div class="mp-row"><span class="mp-name"><span class="dot" style="background:#3A3F4B"></span>Not planned yet</span><span class="mp-amt">' + formatWon(c.size) + '</span>' +
         '<span class="mp-sub">Rest of your ' + formatWon(moneyBudget) + ' budget</span></div>';
@@ -7934,7 +7922,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 28, 8:26 AM';
+  var APP_VERSION = 'Dec 28, 8:38 AM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){
@@ -8439,22 +8427,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return { cats:ids.concat('unlogged').filter(function(id){ return val[id] >= 60000; }), val:val, sum:sum, what:'Average per day', until:dialSum === 'week' ? 'last 7 days' : days + (days === 1 ? ' day' : ' days'),
       note:function(id){ return dialDur(tot[id]) + ' total'; } };
   }
-  function smSvg(d){
-    var a = 0, arcs = '', ticks = '', i;
-    d.cats.forEach(function(id){                                 // one full turn = 24 hours, like the clock
-      var w = Math.min(d.val[id] / 86400000 * 2 * Math.PI, 2 * Math.PI - a);
-      if(w > 0) arcs += '<path d="' + dialArc(a, a + w, 98) + '" stroke="' + dialColor(id) + '"/>';
-      a += w;
-    });
-    for(i = 0; i < 24; i++){
-      if(i % 6 === 0 && i !== 0 && i !== 12) continue;
-      var t = i / 24 * 2 * Math.PI, p = dialPt(t, 116), q = dialPt(t, i % 6 ? 120 : 124);
-      ticks += 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + 'L' + q[0].toFixed(2) + ' ' + q[1].toFixed(2);
-    }
-    return '<svg viewBox="0 0 300 300" role="img" aria-label="' + escapeHtml(d.what + ': ' + d.cats.map(function(id){ return dialLabel(id) + ' ' + dialDur(d.val[id]); }).join(', ')) + '">' +
-      '<circle cx="150" cy="150" r="98" fill="none" stroke="#23262E" stroke-width="32"/><g fill="none" stroke-width="32">' + arcs + '</g>' +
-      '<path d="' + ticks + '" stroke="#7A7F8C" stroke-width="1.5" fill="none"/>' +
-      '<g font-size="10.5" fill="#A9AEBB" text-anchor="middle" font-family="inherit" aria-hidden="true"><text x="150" y="16">24h</text><text x="279" y="154">6h</text><text x="150" y="294">12h</text><text x="21" y="154">18h</text></g></svg>';
+  function smSvg(d){                                             // one full turn = 24 hours, like the clock
+    return ringSvg(d.cats.map(function(id){ return { f:d.val[id] / 86400000, c:dialColor(id) }; }), ['24h', '6h', '12h', '18h'], 24,
+      d.what + ': ' + d.cats.map(function(id){ return dialLabel(id) + ' ' + dialDur(d.val[id]); }).join(', '));
   }
   dialCard.addEventListener('click', function(e){
     var q = function(x){ return e.target.closest && e.target.closest(x); }, b = q('[data-sm]');

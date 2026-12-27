@@ -574,6 +574,10 @@
   .dl-now{ font-size:26px; font-weight:700; letter-spacing:-.3px; font-variant-numeric:tabular-nums; }
   .dl-what{ font-size:12.5px; margin-top:2px; font-weight:600; }
   .dl-until{ font-size:12px; color:var(--text-dim); margin-top:1px; }
+  /* the Money ring is a bit smaller than the Dial's; its middle shrinks with it */
+  #moneyCard .dl-wrap{ --rg:.86; } #moneyCard .dl-wrap svg{ max-width:250px; } #moneyCard .dl-wrap svg g[font-size]{ font-size:12px; }
+  #moneyCard .rg-tap{ width:134px; height:134px; } #moneyCard .dl-center{ max-width:126px; }
+  #moneyCard .dl-what{ font-size:12px; } #moneyCard .dl-until{ font-size:11.5px; }
   .dl-legend{ display:flex; justify-content:space-around; flex-wrap:wrap; margin-top:14px; gap:10px 8px; }
   .dl-lg{ display:flex; flex-direction:column; align-items:center; gap:2px; min-width:72px; }
   .dl-lg .ln{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-dim); }
@@ -2459,7 +2463,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function ringHtml(svg, big, what, until, color, tap){          // the ring with its big number in the middle; tap = opens the plan
     var size = Math.min(26, Math.floor(26 * 9.5 / Math.max(1, big.length)));     // long amounts stay inside the ring
     return '<div class="dl-wrap">' + svg + (tap ? '<button type="button" class="rg-tap" id="pieCenterTap" aria-label="Plan your spending"></button>' : '') +
-      '<div class="dl-center"><span class="dl-now" style="font-size:' + size + 'px' + (color ? ';color:' + color : '') + '">' + escapeHtml(big) + '</span>' +
+      '<div class="dl-center"><span class="dl-now" style="font-size:calc(' + size + 'px * var(--rg, 1))' + (color ? ';color:' + color : '') + '">' + escapeHtml(big) + '</span>' +
       '<span class="dl-what" style="color:var(--text-dim)">' + escapeHtml(what) + '</span>' + (until ? '<span class="dl-until">' + escapeHtml(until) + '</span>' : '') + '</div></div>';
   }
   function ringLegend(items){                                    // [{ c: colour, name, val, sub }]
@@ -7922,7 +7926,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 28, 8:38 AM';
+  var APP_VERSION = 'Dec 28, 8:47 AM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){

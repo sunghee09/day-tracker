@@ -1054,6 +1054,19 @@
   .t4-tile{ position:relative; z-index:1; width:58px; border-radius:18px; overflow:hidden; display:flex; justify-content:center; align-items:center; flex:none; transition:transform .15s ease; }
   .t4b.planned .t4-tile{ outline:2px dashed var(--c); outline-offset:-2px; }
   .t4-ic{ position:relative; z-index:2; width:24px; height:24px; }
+  /* something else in the middle of a task: its own colour and a thin edge, inside the same pill */
+  .t4-ps{ position:absolute; left:0; right:0; z-index:1; display:flex; align-items:center; justify-content:center; overflow:hidden; box-sizing:border-box; }
+  .t4-ps.in{ z-index:3; border:1.5px solid var(--x); border-radius:8px; }
+  .t4-ps.in:first-child{ border-top-left-radius:18px; border-top-right-radius:18px; }
+  .t4-ps.in:last-child{ border-bottom-left-radius:18px; border-bottom-right-radius:18px; }
+  .t4-pf{ position:absolute; left:0; right:0; top:0; }
+  .t4-ps.in .t4-pf{ margin-top:-1.5px; }
+  #dialListCard .t4 .t4b.mix:not(.now) .t4-info{ gap:0; padding-top:0; padding-bottom:0; justify-content:flex-start; }
+  .t4-lb{ display:flex; flex-direction:column; justify-content:center; min-width:0; flex:none; }
+  .t4b.mix .t4-lb .t4-when{ line-height:16px; } .t4b.mix .t4-lb .t4-name{ line-height:20px; }
+  .t4-oth{ display:flex; align-items:center; gap:6px; min-height:26px; font-size:13px; font-weight:600; color:#2E2A24; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .t4-oth i{ flex:none; width:9px; height:9px; border-radius:50%; } .t4-oth span{ font-weight:500; color:#6F685D; }
+  #deIn{ font-size:13px; line-height:1.4; color:var(--text-dim); margin:-2px 0 10px; }
   .t4-fill{ position:absolute; left:0; right:0; top:0; z-index:1; border-radius:0 0 6px 6px; }
   .t4b:active .t4-tile{ transform:scale(.96); }
   .t4-info{ padding-left:6px !important; display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding:2px 0; }
@@ -1814,7 +1827,7 @@
             <div><label class="installment-label" for="deFrom">From</label><input class="modal-input" id="deFrom" type="time"></div>
             <div><label class="installment-label" for="deTo">To</label><input class="modal-input" id="deTo" type="time"></div>
           </div>
-          <div class="be-sum" id="deSum" aria-live="polite"></div>
+          <div class="be-sum" id="deSum" aria-live="polite"></div><div id="deIn" style="display:none" aria-live="polite"></div>
           <div class="installment-chips be-durs" id="deDurs"></div>
           <label class="be-toggle" id="deBreakWrap"><span>10 min walk break after each hour</span><span class="st-sw"><input type="checkbox" id="deBreaks" checked><span></span></span></label>
         </section>
@@ -3457,6 +3470,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!active) return;
     var row = { type: active.type, start: active.start, end: endIso };
     if(active.quest) row.label = active.quest.label;
+    if(active.quest && active.quest.in) row.in = active.quest.in;
     sessions.push(row);
     if(active.quest) markQuestDone(active.quest.id, new Date(endIso).getTime());
     saveSessions(sessions);
@@ -4048,7 +4062,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!active || !active.quest) return;
     var q = active.quest;
     var endMs = new Date(active.start).getTime() + q.limitMs;
-    sessions.push({ type:active.type, start:active.start, end:new Date(endMs).toISOString(), label:q.label });
+    sessions.push(Object.assign({ type:active.type, start:active.start, end:new Date(endMs).toISOString(), label:q.label }, q.in ? { in:q.in } : {}));
     markQuestDone(q.id, endMs);
     saveSessions(sessions);
     active = null;
@@ -5641,7 +5655,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var last = rows[rows.length - 1];
       if(last && last.type === it.type && Math.abs(last.e - it.s) < 60000){
         // planned piece that already happened + the timer for it, or what's happening + the rest of the plan
-        if((last.state === 'logged' && String(last.ref).indexOf('plan:') === 0 && it.state === 'now') || (last.state === 'now' && it.state === 'planned')){
+        if(!(String(last.ref).indexOf('plan:') === 0 && String(it.ref).indexOf('plan:') === 0 && last.ref !== it.ref) && ((last.state === 'logged' && String(last.ref).indexOf('plan:') === 0 && it.state === 'now') || (last.state === 'now' && it.state === 'planned'))){   // two different blocks never become one
           if(it.state === 'planned'){ last.split = it.s; if(it.ref && String(it.ref).indexOf('plan:') === 0 && last.ref !== 'active') last.ref = it.ref; }
           else { last.state = 'now'; last.ref = it.ref; last.label = it.label || last.label; }
           last.e = Math.max(last.e, it.e);
@@ -5689,6 +5703,55 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       r.ref = refs.join('+');
     });
     return rows;
+  }
+  // a task with something else in the middle of it: one row, so it's drawn as one pill in two colours
+  function t4In(r){ return (r.ref === 'active' ? active && active.quest && active.quest.in : (t4Src(r.ref) || {}).in) || ''; }
+  function t4Pills(rows, now){
+    var out = [], i = 0;
+    function run(at, sig){
+      var n = at, inn = 0, host = 0;
+      while(n < rows.length){
+        var r = rows[n]; if(r.type === 'cal' || r.type === 'unlogged' || r.type === 'break' || (n > at && Math.abs(r.s - rows[n - 1].e) >= 60000)) break;
+        if(t4In(r) === sig) inn++; else if(r.type + '|' + (r.label || '') === sig) host++; else break;
+        n++;
+      }
+      return inn && host ? n - at : 0;
+    }
+    while(i < rows.length){
+      var r = rows[i], sig = t4In(r), n = sig ? run(i, sig) : 0;
+      if(!n){ sig = r.type + '|' + (r.label || ''); n = run(i, sig); }
+      if(!n){ out.push(r); i++; continue; }
+      var segs = rows.slice(i, i + n), z = segs[n - 1], cur = segs.filter(function(x){ return x.state === 'now'; })[0], hosts = segs.filter(function(x){ return t4In(x) !== sig; });
+      var all = function(st){ return segs.every(function(x){ return x.state === st; }); }, st = all('planned') ? 'planned' : all('logged') ? 'logged' : 'now';
+      if(st === 'now' && !cur) cur = segs.filter(function(x){ return x.s <= now && x.e > now; })[0] || segs.filter(function(x){ return x.state === 'planned'; })[0];
+      var h = (cur && hosts.indexOf(cur) >= 0 ? cur : 0) || hosts.filter(function(x){ return String(x.ref).indexOf('plan:') === 0; })[0] || hosts[0];
+      out.push({ type:h.type, label:h.label, s:segs[0].s, e:z.e, state:st, ref:h.ref, segs:segs, sig:sig, host:h, cur:cur, split:st === 'now' ? (z.state === 'now' && !z.split ? 0 : now) : undefined, before:segs[0].before, after:z.after });
+      i += n;
+    }
+    return out;
+  }
+  function t4Dark(hex, k){ var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); return m ? 'rgb(' + [1, 2, 3].map(function(i){ return Math.round(parseInt(m[i], 16) * k); }).join(',') + ')' : hex; }
+  function t4Light(hex){ var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); return !!m && parseInt(m[1], 16) * .299 + parseInt(m[2], 16) * .587 + parseInt(m[3], 16) * .114 > 175; }
+  function t4Icon(r, col, z){ return '<svg class="t4-ic" style="width:' + z + 'px;height:' + z + 'px" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ((t4Look(r) || {}).ic || DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>'; }
+  // the pieces inside that pill: how tall each is, the coloured bands, and the words next to them
+  function t4Mix(r, now, first){
+    var isNow = r.state === 'now', planned = r.state === 'planned', col = t4Color(r.host), per = t4H(r.e - r.s) / Math.max(1, r.e - r.s), H = 0, tile = '', words = '', other = '', named = false, line = 0;
+    var tail = r.segs.filter(function(x){ return t4In(x) !== r.sig; }).pop();
+    r.segs.forEach(function(x, i){
+      var inn = t4In(x) === r.sig, idx = first + i, nm = !inn && !named, c = inn ? t4Color(x) : col, h = Math.max(isNow ? (inn ? 26 : 16) : inn || nm ? 40 : 16, Math.round((x.e - x.s) * per));
+      if(nm) named = true;
+      var got = planned ? 0 : isNow ? (r.split ? Math.min(1, Math.max(0, (now - x.s) / Math.max(1, x.e - x.s))) : 1) : 1, z = Math.min(22, h - 6);
+      if(isNow && x.s <= now) line = H + Math.round(h * got);
+      var ink = inn ? (got < .5 || t4Light(c) ? t4Dark(c, .5) : '#fff') : got < .5 ? c : '#fff', ic = (inn || nm) && z >= 14 ? t4Icon(x, ink, z) : '';
+      var fill = got > 0 && isNow ? '<span class="t4-pf" style="height:' + Math.round(h * got) + 'px;background:' + c + '"></span>' : '';
+      tile += '<span class="t4-ps' + (inn ? ' in' : '') + '" data-dl-row="' + idx + '" style="top:' + H + 'px;height:' + h + 'px;' + (inn ? '--x:' + t4Dark(c, .72) + ';background:' + (planned ? t4Tint(c, .34) : isNow ? t4Tint(c, .34) : c) : '') + '">' + fill + ic + '</span>';
+      var src = t4Src(x.ref), when = nm ? t4Range(r.s, r.e) + ' · ' + dialDur(r.e - r.s) : t4Range(x.s, x.e) + ' · ' + dialDur(x.e - x.s), name = x.label || dialLabel(x.type);
+      var ask = src && src.todo && todoItem(src.todo) && tlWaiting(src.todo) && x.state === 'logged' ? '<span class="t4-from ask" data-tl-ask="' + escapeHtml(src.todo) + '">Did you finish?</span>' : '';
+      if(isNow){ if(inn ? x !== r.cur && (x.e > now || ask) : nm && t4In(r.cur) === r.sig) other += '<span class="t4-oth" role="button" tabindex="0" data-dl-row="' + idx + '"><i style="background:' + c + '"></i>' + escapeHtml(name) + ' <span>' + escapeHtml(nm ? t4Range(r.s, r.e) : t4Range(x.s, x.e)) + '</span></span>' + ask; }
+      else words += '<span class="t4-lb" data-dl-row="' + idx + '" style="height:' + h + 'px">' + (inn || nm ? '<span class="t4-when">' + escapeHtml(when) + '</span><span class="t4-name">' + escapeHtml(name) + '</span>' + ask : '') + (x === tail && !nm && r.tail ? '<span class="t4-sub">' + escapeHtml(r.tail) + '</span>' : nm && x === tail && r.tail && h >= 58 ? '<span class="t4-sub">' + escapeHtml(r.tail) + '</span>' : '') + '</span>';
+      H += h;
+    });
+    return { h:H, tile:tile, words:words, other:other, line:line, bg:planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col };
   }
   // how tall time is on the timeline: 1 hour = 84px, never under 48 or over 190
   function t4Px(){ return 1.4; }                                       // the empty time between pills
@@ -5786,7 +5849,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     // today's timeline: one tall bar per block (taller = longer), thin lines for time nobody logged
     var vd = t4Day(), isToday = vd === startOfToday(), realNow = now, vdEnd = addDays(vd, 1);
     if(!isToday) now = vd > realNow ? vd : vdEnd;                    // another day: all still to come, or all in the past
-    var rows = calRows(t4Full(dialRows(isToday ? items : dialItemsDay(vd, now), now), vd, vdEnd), vd, now);
+    var rows = t4Pills(calRows(t4Full(dialRows(isToday ? items : dialItemsDay(vd, now), now), vd, vdEnd), vd, now), now);
     var list = '';
     dialRowRefs = [];
     function hm(ms){ return fmtTod(ms).replace(/ ?[AP]M$/, ''); }
@@ -5826,8 +5889,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           if(r.s - prevEnd >= 15 * 60000 && r.state === 'planned') tl += freeRow(prevEnd, r.s, false);
           else tl += spacer(prevEnd, r.s);
         }
-        dialRowRefs.push(r.ref);
-        var dur = r.e - r.s, col = t4Color(r), idx = dialRowRefs.length - 1;
+        if(!r.segs) dialRowRefs.push(r.ref);
+        var dur = r.e - r.s, col = t4Color(r), idx = r.segs ? dialRowRefs.length + r.segs.indexOf(r.host) : dialRowRefs.length - 1;
         if(r.type === 'cal'){
           var inEv = !nowDone && r.s <= now && now < r.e && !rows.slice(ri + 1).some(function(x){ return x.state === 'now'; });
           tl += calRowHtml(r, idx, now, inEv, !rows.some(function(x){ return x !== r && x.type !== 'unlogged' && x.s < r.e && x.e > r.s; }));
@@ -5839,12 +5902,17 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             '<span class="t3-gtx">' + escapeHtml(dialDur(dur)) + ' not logged · <u>fill in</u></span></button>';
           lastEl = { kind:'gap', e:r.e };
         } else {
-          var isNow = r.state === 'now', planned = r.state === 'planned', name = r.label || dialLabel(r.type);
+          var isNow = r.state === 'now', planned = r.state === 'planned', mx = r.segs ? r : null, whole = r, first = dialRowRefs.length;
+          if(mx){
+            mx.segs.forEach(function(x){ dialRowRefs.push(x.ref); });
+            if(isNow){ r = Object.assign({}, mx.cur, { state:'now', split:mx.split ? now : undefined }); if(t4In(mx.cur) !== mx.sig){ r.s = mx.s; r.e = mx.e; } col = t4Color(r); idx = first + mx.segs.indexOf(mx.cur); dur = r.e - r.s; }
+          }
+          var name = r.label || dialLabel(r.type);
           var done = (r.split || now) - r.s, pct = isNow && r.split ? Math.min(1, Math.max(0, done / dur)) : 0;
           var sub = '';
           if(isNow) sub = r.split ? dialDur(Math.max(0, r.e - now)) + ' left' : 'Running ' + dialDur(done);
           var opn = isNow && (t4Src(r.ref) || {}).open; if(opn){ sub = 'Still on · ' + dialDur(now - r.s) + ' so far'; pct = 1; }
-          var srcB = t4Src(r.ref), gOf = srcB || (String(r.ref).indexOf('brk:') === 0 ? breaksLog[+String(r.ref).split(':')[1]] : null);
+          var srcB = t4Src(r.ref), gOf = (mx && t4Src(mx.host.ref)) || (srcB && srcB.in && inHost(srcB)) || srcB || (String(r.ref).indexOf('brk:') === 0 ? breaksLog[+String(r.ref).split(':')[1]] : null);
           if(srcB && srcB.grp && srcB.kind === 'work' && (planned || isNow) && !grpSeen[srcB.grp]){
             grpSeen[srcB.grp] = 1; var gi = grpInfo(srcB.grp);
             if(gi.plan.length > 1) sub = (sub ? sub + ' · task' : 'Whole task') + ' ends ' + fmtTod(gi.e);
@@ -5852,12 +5920,14 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
           var skipTo = isNow && isToday && !active && srcB && srcB === currentPlanBlock() ? planNextOf(srcB) : null;
           if(srcB && srcB.subs && srcB.subs.length) sub = (sub ? sub + ' · ' : '') + srcB.subs.filter(function(x){ return x.done; }).length + '/' + srcB.subs.length + ' steps';
           if(srcB && srcB.note) sub = (sub ? sub + ' · ' : '') + String(srcB.note).split('\n')[0].slice(0, 40);
+          if(mx && isNow && t4In(mx.cur) === mx.sig && mx.e - mx.cur.e >= 60000) sub += ' · then ' + (mx.host.label || dialLabel(mx.host.type)) + ' until ' + hm(mx.e);
           if(r.before || r.after) sub = (sub ? sub + ' · ' : '') + (r.before ? (isToday ? 'Started yesterday' : 'Started the day before') : 'Ends the next day');
           var from = '', fromIt = srcB && srcB.todo ? todoItem(srcB.todo) : null;
           if(fromIt) from = !planned && !isNow && tlWaiting(srcB.todo) ? '<span class="t4-from ask" data-tl-ask="' + escapeHtml(srcB.todo) + '">Did you finish?</span>'
             : '<span class="t4-from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l1.5 1.5L8 6M4 16l1.5 1.5L8 15M12 7h8M12 16h8"/></svg>To-do</span>';
-          var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow;
-          var h = t4H(dur);
+          var canDrag = planned && String(r.ref).indexOf('plan:') === 0 && r.s > realNow && (!mx || t4In(mx.segs[0]) !== mx.sig);
+          var h = t4H(dur), M = null;
+          if(mx){ mx.tail = sub; M = t4Mix(mx, now, first); h = M.h; }
           var iconCol = planned || (isNow && r.split && pct < .5) ? col : '#FFFFFF';   // stays readable until the fill reaches it
           var icon = '<svg class="t4-ic" viewBox="0 0 24 24" fill="none" stroke="' + iconCol + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ((t4Look(r) || {}).ic || DIAL_ICONS[r.type] || DIAL_ICONS.other) + '</svg>';
           var end = '';
@@ -5872,20 +5942,21 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
             end = '<span class="t4-end t4-done" style="background:' + col + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>';
           }
           var tileBg = planned ? t4Tint(col, .16) : isNow && r.split ? t4Tint(col, .22) : col;
-          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (from.indexOf('data-tl-ask') > 0 ? ' wait' : '') + (h > 114 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + r.s + '" data-e="' + r.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + (gOf && gOf.grp ? ' data-g="' + escapeHtml(gOf.grp) + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
-            '<span class="t4-t">' + escapeHtml(hm(r.s)) + '</span>' +
-            '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + tileBg + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
-              (isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + icon + '</span></span>' +
-            '<span class="t4-info"><span class="t4-when">' + (opn ? 'Since ' + escapeHtml(fmtTod(r.s)) : escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur))) + '</span>' +
-            '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + from +
+          tl += '<button type="button" class="dl-row t3-blk t4b' + (isNow ? ' now' : '') + (planned ? ' planned' : isNow ? '' : ' logged') + (mx ? ' mix' : '') + (from.indexOf('data-tl-ask') > 0 ? ' wait' : '') + (h > 114 ? ' tall' : h < 76 ? ' sm' : '') + (isNow && r.split && pct * h < 34 ? ' nolab' : '') + '" data-dl-row="' + idx + '" data-s="' + whole.s + '" data-e="' + whole.e + '"' + (canDrag ? ' data-drag="' + r.ref.split(':')[1] + '"' : '') + (gOf && gOf.grp && (!mx || grpInfo(gOf.grp).brk.length || grpInfo(gOf.grp).plan.some(function(x){ return x.kind === 'break'; })) ? ' data-g="' + escapeHtml(gOf.grp) + '"' : '') + ' style="--c:' + col + ';min-height:' + (h + 4) + 'px" aria-label="' + escapeHtml(name + ', ' + fmtTod(r.s) + ' to ' + fmtTod(r.e) + (planned ? ', planned' : '') + (mx ? ', with ' + mx.segs.filter(function(x){ return t4In(x) === mx.sig; }).map(function(x){ return (x.label || dialLabel(x.type)) + ' ' + fmtTod(x.s) + ' to ' + fmtTod(x.e); }).join(' and ') + ' in it' : '') + (r.ref === 'active' ? '' : ', tap to edit')) + '">' +
+            '<span class="t4-t">' + escapeHtml(hm(whole.s)) + '</span>' +
+            '<span class="t4-rail"><span class="t4-tile" style="height:' + h + 'px;background:' + (M ? M.bg : tileBg) + (isNow ? ';box-shadow:0 6px 16px ' + t4Tint(col, .3) : '') + '">' +
+              (M ? M.tile : '') + (M ? '' : isNow && r.split ? '<span class="t4-fill" style="height:' + Math.round(pct * 100) + '%;background:' + col + '"></span>' : '') + (M ? '' : icon) + '</span></span>' +
+            (M && !isNow ? '<span class="t4-info">' + M.words + '</span>' : '<span class="t4-info"><span class="t4-when">' + (opn ? 'Since ' + escapeHtml(fmtTod(r.s)) : escapeHtml(t4Range(r.s, r.e)) + ' · ' + escapeHtml(dialDur(dur))) + '</span>' +
+            '<span class="t4-name">' + escapeHtml(name) + '</span>' + (sub ? '<span class="t4-sub">' + escapeHtml(sub) + '</span>' : '') + (M ? M.other : '') + from +
               (isNow && isToday ? '<span class="t4-btns"><span class="t4-focus" role="button" tabindex="0" data-focus="1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>' + (fxGet() ? 'Focusing' : 'Focus') + '</span>' +
               (isToday && stillOf(srcB) ? '<span class="t4-focus t4-skip" role="button" tabindex="0" data-still="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + DIAL_ICONS['break'] + '</svg><span>Still walking</span></span>' : '') +
-              (skipTo ? '<span class="t4-focus t4-skip" role="button" tabindex="0" data-skip="1">' + planSkipIc() + '<span>' + escapeHtml(planSkipText(skipTo)) + '</span></span>' : '') + '</span>' : '') + '</span>' +
+              (skipTo ? '<span class="t4-focus t4-skip" role="button" tabindex="0" data-skip="1">' + planSkipIc() + '<span>' + escapeHtml(planSkipText(skipTo)) + '</span></span>' : '') + '</span>' : '') + '</span>') +
             end +
-            (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + Math.round(pct * h)) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
+            (isNow && r.split ? '<span class="t4-nowin" style="top:' + (7 + (M ? M.line : Math.round(pct * h))) + 'px" aria-hidden="true"><span class="t4-np">' + escapeHtml(hm(now)) + '</span><span class="t4-nl"></span></span>' : '') +
             '</button>';
           if(isNow && r.split) nowDone = true;           // the line runs through the block it's in
-          lastEl = { kind:'blk', e:r.e, h:h };
+          lastEl = { kind:'blk', e:whole.e, h:h };
+          r = whole;
         }
         prevEnd = prevEnd === null ? r.e : Math.max(prevEnd, r.e);
       });
@@ -6346,12 +6417,15 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     // remember how things were, so an accidental tap can be undone completely
     qUndo = { id:q.id, plan:JSON.parse(JSON.stringify(plan)), sessions:JSON.parse(JSON.stringify(sessions)), breaks:JSON.parse(JSON.stringify(breaksLog)), active:active ? JSON.parse(JSON.stringify(active)) : null };
+    var inH = inFind(now, { type:questTypeFor(q), label:q.label }), inS = inH ? inH.sig : null;
+    if(inH && inH.list.length === 1) inNew(inH.list[0]);
     if(active){
       if(!active.quest) resume = active.type;
       else { resume = active.quest.resume || null; giveBackPlan(active.quest.carved, now); }
       if(now - new Date(active.start).getTime() >= 1000) closeActive(new Date(now).toISOString());
       active = null; saveActive(null);
     }
+    if(resume) inS = resume + '|';
     // plan blocks already logged over that stretch make way too
     var qEndAt = now + L;
     sessions.slice().forEach(function(x){
@@ -6387,7 +6461,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
     saveJson('dtk_plan', plan);
     if(qEnd <= Date.now()){                                      // it ran its course while the app was away
-      sessions.push({ type:questTypeFor(q), start:new Date(now).toISOString(), end:new Date(qEnd).toISOString(), label:q.label });
+      sessions.push(Object.assign({ type:questTypeFor(q), start:new Date(now).toISOString(), end:new Date(qEnd).toISOString(), label:q.label }, inS ? { in:inS } : {}));
       markQuestDone(q.id, qEnd);
       saveSessions(sessions);
       if(resume && LABELS[resume]){ active = { type:resume, start:new Date(qEnd).toISOString() }; saveActive(active); }
@@ -6404,6 +6478,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(active && active.quest){
       if(resume) active.quest.resume = resume;
       if(carved.length) active.quest.carved = carved;
+      if(inS) active.quest.in = inS;
       saveActive(active);
     }
     renderPlan();
@@ -6462,9 +6537,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     plan.sort(function(a, b){ return new Date(a.start) - new Date(b.start); });
     for(var i = plan.length - 1; i > 0; i--){
       var a = plan[i - 1], b = plan[i];
-      if((added.indexOf(a) >= 0 || added.indexOf(b) >= 0) && a.kind === b.kind && a.type === b.type && a.label === b.label &&
+      if((added.indexOf(a) >= 0 || added.indexOf(b) >= 0) && a.kind === b.kind && a.type === b.type && a.label === b.label && !a.in && !b.in && (!a.grp || !b.grp || a.grp === b.grp) &&
          Math.abs(new Date(a.end) - new Date(b.start)) < 1000){
-        a.end = b.end; plan.splice(i, 1);
+        a.end = b.end; if(b.subs && !a.subs) a.subs = b.subs;
+        plan.splice(i, 1);
         if(added.indexOf(a) < 0) added.push(a);
       }
     }
@@ -7378,8 +7454,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var nb = { kind:'work', type:adType(it), start:iso(s), end:iso(s + it.minutes * MIN_MS), label:it.label.slice(0, 60) };
     if(it.todo) nb.todo = it.todo; if(it.note) nb.note = it.note; if(it.subs && it.subs.length) nb.subs = it.subs;
     adDrop1(it); saveAllday();
-    var m = planInsert([nb], null, false);
-    adShow(); adUndo(it.label + ' → ' + (dayStart(s) === startOfToday() ? '' : dayName(s) + ' ') + fmtTod(s) + movedMsg(m), sn);
+    var m = planPut([nb], null, false);
+    adShow(); adUndo(it.label + ' → ' + (dayStart(s) === startOfToday() ? '' : dayName(s) + ' ') + fmtTod(s) + inMsg(nb) + movedMsg(m), sn);
   }
   function adToDay(id, day){
     var it = adGet(id); if(!it) return;
@@ -7397,7 +7473,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       a.minutes = Math.min(960, Math.max(5, Math.round(gi.plan.reduce(function(t, x){ return x.kind === 'work' ? t + msOf(x.end) - Math.max(msOf(x.start), Math.min(msOf(x.end), Date.now())) : t; }, 0) / MIN_MS)));
       if(!over) gi.plan.forEach(function(x){ if(!a.subs && x.subs && x.subs.length) a.subs = x.subs; });
       plan = plan.filter(function(x){ return x.grp !== b.grp; });
-    } else plan.splice(plan.indexOf(b), 1);
+    } else { plan.splice(plan.indexOf(b), 1); if(b.in) inBack(b); }
     saveJson('dtk_plan', plan);
     allday.push(a); saveAllday(); adShow(); adUndo(a.label + ' is all day', sn);
   }
@@ -7407,8 +7483,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(s < Date.now()){ renderDial(true); clToast('That time has already passed.'); return; }
     var m;
     if(b.grp && b.kind === 'work') m = grpShift(b, s, true);
-    else { plan.splice(plan.indexOf(b), 1); m = planInsert([nb], null, false); }
-    adShow(); undoBar(bName(nb) + ' → ' + dayName(s) + ' ' + fmtTod(s) + movedMsg(m), sn);
+    else { plan.splice(plan.indexOf(b), 1); if(b.in) inBack(b); m = planPut([nb], null, false); }
+    adShow(); undoBar(bName(nb) + ' → ' + dayName(s) + ' ' + fmtTod(s) + inMsg(nb) + movedMsg(m), sn);
   }
   function adSaveOrder(){
     var now = [].map.call(document.querySelectorAll('#adRow [data-ad]'), function(b){ var it = adGet(b.getAttribute('data-ad')); return it && adKeyOf(it); }).filter(Boolean), live = {};
@@ -7599,7 +7675,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       return keep.sort(byStart);
     }
     sessions = carve(sessions); breaksLog = carve(breaksLog, true); plan = next.sort(byStart);
-    sessions.push({ type:type, start:iso(from), end:iso(end), label:it.label, ad:it.id }); sessions.sort(byStart);
+    var inW = took.filter(function(x){ return !x.brk; })[0], inA = it.timer ? it.timer.type + '|' : inW ? inSig(inW) : '';
+    sessions.push(Object.assign({ type:type, start:iso(from), end:iso(end), label:it.label, ad:it.id }, inA && inA !== type + '|' + it.label ? { in:inA } : {})); sessions.sort(byStart);
     it.logged = iso(from); it.upto = iso(end); it.took = took; it.going = going;
     saveSessions(sessions); saveJson('dtk_breaks', breaksLog); saveJson('dtk_plan', plan);
     syncPlan(); adRefresh();
@@ -7857,7 +7934,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 26, 9:28 AM';
+  var APP_VERSION = 'Dec 28, 8:26 AM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){
@@ -8118,6 +8195,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     // a planned block: log it up to now and take the rest off the plan
     var b = x.block, now = Date.now(), sn = undoSnap();
     if(b.open && walkRest(b).length){ fxSet(null); planSkip(); return; }
+    if(b.in){ plan = plan.filter(function(y){ return y !== b; }); inBack(b, false, now); plan.push(b); }   // the task it sat in goes on
     planFinish(b, now);
     fxStop(); dialAfterEdit(); undoBar('Finished ' + x.name, sn);
   }
@@ -8133,7 +8211,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       active.quest.limitMs += 5 * MIN_MS;
       if(carved.length) active.quest.carved = (active.quest.carved || []).concat(carved);
       saveActive(active);
-    } else if(x.kind === 'plan') x.block.end = iso(to);
+    } else if(x.kind === 'plan'){ x.block.end = iso(to); if(x.block.in && x.block.took) x.block.took = x.block.took.concat(carved); }
     else return;
     saveJson('dtk_plan', plan);
     var f = fxGet(); if(f){ f.end = to; fxSet(f); }
@@ -8480,11 +8558,141 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     return moved;
   }
 
+  // ---- something else in the middle of a task: it takes that time, the task keeps its start and end ----
+  // The newcomer remembers what it sits in (`in`: the task's category and name) and what it replaced (`took`), so the
+  // timeline can draw them as one pill, and the time goes back to the task if it's moved or deleted.
+  function inSig(x){ return (x.kind === 'break' ? 'break' : x.type) + '|' + (x.label || ''); }
+  function inNew(h){ if(!h.grp){ h.grp = grpNew(); h.nb = true; } return h; }                 // cut in two it's still one task
+  function inHost(x){                                                    // the task it sits in, looking past others that sit there too
+    var all = plan.concat(sessions).filter(function(y){ return y !== x && y.kind !== 'break'; }), a = msOf(x.start), z = msOf(x.end), hit = null, go = !!x.in;
+    while(go && !hit){
+      go = false;
+      all.forEach(function(y){
+        var ys = msOf(y.start), ye = msOf(y.end), l = Math.abs(ye - a) < MIN_MS, r = Math.abs(ys - z) < MIN_MS;
+        if(!l && !r) return;
+        if(inSig(y) === x.in){ if(!hit || plan.indexOf(y) >= 0) hit = y; }
+        else if(y.in === x.in){ if(l && ys < a){ a = ys; go = true; } if(r && ye > z){ z = ye; go = true; } }
+      });
+    }
+    var I = !hit && x.in && x.of ? grpInfo(x.of) : null;                 // walks on both sides: go by the task's id, if it still runs over this time
+    return hit || (I && I.s <= msOf(x.start) && I.plan.concat(I.done).filter(function(y){ return y.kind !== 'break' && y.type && inSig(y) === x.in; })[0]) || null;
+  }
+  function inMsg(b){                                                     // what happened to the task it was put in
+    var h = b && b.in ? inHost(b) : null, I = h && h.grp ? grpInfo(h.grp) : null; if(!I) return '';
+    return '. ' + bName(h) + (I.e > msOf(b.end) ? ' still ends ' : ' now ends ') + fmtTod(I.e);
+  }
+  function inNote(h, s, e){ return 'Takes this time from ' + h.name + (!h.e ? '' : h.e > e ? ', which still ends ' + fmtTod(h.e) : ', which then ends ' + fmtTod(s)) + '.'; }
+  function inFind(at, b0, skip){                                         // the planned task that's going on at that moment
+    var b = plan.filter(function(x){ return x !== skip && !x.open && msOf(x.start) <= at && msOf(x.end) > at; }).sort(function(x, y){ return (x.kind === 'break') - (y.kind === 'break'); })[0];
+    var h = b && b.in ? inHost(b) : b, w = h, list = [h];
+    if(!h) return null;
+    if(h.grp){
+      var I = grpInfo(h.grp); if(I.s >= at) return null;
+      list = I.plan; w = list.concat(I.done).filter(function(x){ return x.kind !== 'break'; })[0];
+    } else if(h.kind === 'break' || msOf(h.start) >= at || plan.indexOf(h) < 0) return null;
+    if(!w || !list.length || inSig(w) === inSig(b0)) return null;
+    return { list:list, w:w, sig:inSig(w), name:bName(w), e:msOf(list[list.length - 1].end) };
+  }
+  function planPut(blocks, skip, dropBreaks){
+    var S = msOf(blocks[0].start), E = msOf(blocks[blocks.length - 1].end), took = [];
+    if(skip && skip.in){ plan = plan.filter(function(x){ return x !== skip; }); inBack(skip); skip = null; }
+    blocks.forEach(function(b){ delete b.in; delete b.took; delete b.upto; delete b.of; });
+    var h = inFind(S, blocks[0], skip); if(!h) return planInsert(blocks, skip, dropBreaks);
+    if(h.list.length === 1) inNew(h.list[0]);
+    var mine = h.list, had = plan.slice();
+    plan = plan.filter(function(x){ return mine.indexOf(x) < 0; });
+    var moved = planInsert(blocks, skip, dropBreaks), busy = plan.filter(function(x){ return msOf(x.end) > S; });
+    plan.forEach(function(x){ if(had.indexOf(x) < 0 && blocks.indexOf(x) < 0) delete x.took; });
+    mine.forEach(function(x){
+      var xs = msOf(x.start), xe = msOf(x.end), segs = [[xs, xe]];
+      if(Math.min(xe, E) - Math.max(xs, S) >= MIN_MS) took.push(Object.assign({}, x, { start:iso(Math.max(xs, S)), end:iso(Math.min(xe, E)) }));
+      busy.forEach(function(y){
+        var a = msOf(y.start), z = msOf(y.end), o = [];
+        segs.forEach(function(g){ if(z <= g[0] || a >= g[1]) o.push(g); else { o.push([g[0], a], [z, g[1]]); } });
+        segs = o.filter(function(g){ return g[1] - g[0] >= MIN_MS; });
+      });
+      segs.forEach(function(g, i){
+        var c = i ? Object.assign({}, x) : x; if(i){ delete c.subs; delete c.went; }
+        c.start = iso(g[0]); c.end = iso(g[1]); plan.push(c);
+      });
+    });
+    took.forEach(function(c){ delete c.subs; delete c.went; });
+    if(blocks.length === 1){
+      if(blocks[0].kind === 'break') blocks[0].grp = mine[0].grp;        // a walk of that task, like its other walks
+      else { blocks[0].in = h.sig; blocks[0].took = took; blocks[0].upto = h.e; blocks[0].of = mine[0].grp; }
+    }
+    plan.sort(byStart); saveJson('dtk_plan', plan);
+    return moved;
+  }
+  function inPiece(h, a, z){                                             // that task again, from a to z
+    var c = { kind:'work', type:h.type, start:iso(a), end:iso(z) };
+    ['label', 'note', 'todo', 'todoOk', 'rep', 'alerts', 'grp', 'nb'].forEach(function(k){ if(h[k]) c[k] = h[k]; });
+    if(c.grp && !grpInfo(c.grp).plan.some(function(x){ return x !== h && !x.nb; })) c.nb = true;
+    return c;
+  }
+  // it's gone from there: the task gets its time back. `past`: that time is over, so it's logged
+  function inBack(x, past, from){
+    var h = inHost(x); if(!h) return false;
+    var a = Math.max(msOf(x.start), from || 0), z = Math.min(msOf(x.end), x.upto || Infinity);   // never past where the task ended
+    if(z - a < MIN_MS) return false;
+    if(past){
+      freeSegments(a, z).forEach(function(g){
+        var row = grpKeep(h, { type:h.type, start:iso(g[0]), end:iso(g[1]), planned:true });
+        ['label', 'todo', 'todoOk'].forEach(function(k){ if(h[k]) row[k] = h[k]; });
+        sessions.push(row);
+      });
+      sessions.sort(byStart); saveSessions(sessions);
+      return true;
+    }
+    if(x.took) giveBackPlan(x.took, a);
+    var free = [[a, z]];                                                 // and whatever is still empty there
+    plan.forEach(function(y){ var ys = msOf(y.start), ye = msOf(y.end), o = []; free.forEach(function(g){ if(ye <= g[0] || ys >= g[1]) o.push(g); else o.push([g[0], ys], [ye, g[1]]); }); free = o.filter(function(g){ return g[1] - g[0] >= MIN_MS; }); });
+    giveBackPlan(free.map(function(g){ return inPiece(h, g[0], g[1]); }), a);
+    inTidy(h.grp);
+    return true;
+  }
+  function inTidy(g){                                                    // whole again: a plain block, as before
+    var I = g && grpInfo(g); if(I && I.plan.length === 1 && !plan.some(function(x){ return x.of === g; }) && I.plan[0].nb && !I.done.length && !I.brk.length){ delete I.plan[0].grp; delete I.plan[0].nb; saveJson('dtk_plan', plan); }
+  }
+  // the same for time that's already behind you: which logged (or still running) task was it done in?
+  function inLogFind(s, e, b0, skip){
+    var hit = function(x){ return skip.indexOf(x) < 0 && msOf(x.start) < e && msOf(x.end) > s && msOf(x.end) - msOf(x.start) >= MIN_MS; }, at = function(x){ return msOf(x.start) <= s && msOf(x.end) > s; };
+    var ses = sessions.filter(hit), brk = breaksLog.filter(hit), run = plan.filter(hit), act = active && msOf(active.start) < e ? active : null;
+    var h = ses.filter(at)[0] || run.filter(function(x){ return at(x) && x.kind !== 'break'; })[0] || (act && msOf(act.start) <= s ? act : null);
+    if(h && h.in) h = inHost(h);
+    if(!h || h.quest || (act && act.quest)) return null;
+    var sig = inSig(h), same = function(x){ return inSig(x) === sig || (h.grp && x.grp === h.grp); }, from = h.grp ? grpInfo(h.grp).s : msOf(h.start);
+    if(from >= s || sig === inSig(b0) || !ses.every(same) || !run.every(same) || !brk.every(function(x){ return h.grp && x.grp === h.grp; }) || (act && !same(act))) return null;
+    return { sig:sig, name:bName(h), ses:ses, brk:brk, run:run, act:act, grp:h.grp, end:act ? 0 : h.grp ? grpInfo(h.grp).e : msOf(h.end) };
+  }
+  function inLogCut(h, s, e){
+    function cut(list, hits){
+      hits.forEach(function(x){
+        var a = msOf(x.start), z = msOf(x.end); list.splice(list.indexOf(x), 1);
+        [[a, s], [e, z]].forEach(function(g, i){ if(g[1] - g[0] >= MIN_MS){ var c = Object.assign({}, x, { start:iso(g[0]), end:iso(g[1]) }); if(i && s - a >= MIN_MS){ delete c.subs; delete c.note; } list.push(c); } });
+      });
+      list.sort(byStart);
+    }
+    h.run.forEach(function(b){                                           // still running: up to there is done, the rest stays planned
+      if(!b.grp && b.kind !== 'break') inNew(b);
+      var a = msOf(b.start), z = msOf(b.end), c = Object.assign({}, b, { end:iso(s) });
+      if(s - a >= MIN_MS){ plan.push(c); planFinish(c, s); }
+      if(z - e >= MIN_MS) b.start = iso(e); else plan.splice(plan.indexOf(b), 1);
+    });
+    cut(sessions, h.ses); cut(breaksLog, h.brk);
+    if(h.act){
+      var a0 = msOf(h.act.start);
+      if(s - a0 >= MIN_MS) sessions.push({ type:h.act.type, start:h.act.start, end:iso(s) });
+      active = Object.assign({}, h.act, { start:iso(Math.max(a0, e)) }); saveActive(active);
+    }
+    saveSessions(sessions); saveJson('dtk_breaks', breaksLog); saveJson('dtk_plan', plan);
+  }
+
   // ---- one task with walks in it, and starting what's next early ----
   // Hours of work with a walk after each are kept as separate pieces (so every piece can be logged, alerted and
   // drawn as before) that share an id, `grp`. Change the task and the pieces are laid out again.
   function grpNew(){ return 'g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function grpKeep(b, row){ if(b.grp) row.grp = b.grp; return row; }
+  function grpKeep(b, row){ if(b.grp) row.grp = b.grp; if(b.in){ row.in = b.in; if(b.upto) row.upto = b.upto; if(b.of) row.of = b.of; } return row; }
   function grpInfo(g){
     var mine = function(x){ return x.grp === g; }, p = plan.filter(mine).sort(byStart), l = sessions.filter(mine), k = breaksLog.filter(mine), all = p.concat(l, k);
     if(!all.length) return null;
@@ -8541,7 +8749,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(fl(I.s) === s) s = I.s;                                           // the clock fields don't know seconds
     if(fl(I.e) === e) e = I.e;
     var same = s === I.s && e === I.e && breaks === !src.nb, inner = grpInner(I, g, s, e);
-    var label = beEl('deName').value.trim();
+    var label = beEl('deName').value.trim(), sig0 = inSig(src), sig1 = type + '|' + label;
+    plan.concat(sessions).forEach(function(x){ if(x.in !== sig0) return; var ih = inHost(x); if(!ih || ih.grp !== g) return; if(!same) delete x.took; else (x.took || []).forEach(function(c){ if(c.kind === 'break') return; c.type = type; if(label) c.label = label; else delete c.label; }); x.in1 = sig1; if(x.upto) x.upto = e; });
+    plan.concat(sessions).forEach(function(x){ if(x.in1){ x.in = x.in1; delete x.in1; } });
     if(type !== src.type || label !== (src.label || '')) I.done.forEach(function(x){ x.type = type; if(label) x.label = label; else delete x.label; });
     if(same) blocks = I.plan.map(function(x){ return Object.assign({}, x); });
     else {
@@ -8591,12 +8801,18 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   }
   function grpShift(b, s, day){
     var I = grpInfo(b.grp), list = grpMoving(b), by = s - msOf(b.start), tag = day && list.length < I.plan.length + I.done.length + I.brk.length ? grpNew() : b.grp;
+    var sig = inSig(b), ride = plan.filter(function(x){ return x.in === sig && msOf(x.start) >= msOf(list[0].start) && msOf(x.end) <= Math.max(I.e, msOf(list[list.length - 1].end)) + MIN_MS && inHost(x) && inHost(x).grp === b.grp; });
+    ride.forEach(function(x){
+      x.start = iso(msOf(x.start) + by); x.end = iso(msOf(x.end) + by); if(day) delete x.rep; if(x.upto) x.upto += by; x.of = tag;
+      (x.took || []).forEach(function(c){ c.start = iso(msOf(c.start) + by); c.end = iso(msOf(c.end) + by); c.grp = tag; });
+    });
+    plan = plan.filter(function(x){ return ride.indexOf(x) < 0; });
     var S = msOf(list[0].start) + by, E = msOf(list[list.length - 1].end) + by, inner = grpInner(I, b.grp, S, E), w = list.filter(function(x){ return x.kind === 'work'; })[0];
-    var blocks = inner.length ? grpLay(b.type, S, E, !b.nb, inner, 0).map(function(x, i){ return x.kind === 'work' ? Object.assign({}, w, i ? { subs:undefined } : {}, { start:x.start, end:x.end }) : x; })
+    var blocks = inner.length ? grpLay(b.type, S, E, !b.nb, inner.concat(ride), 0).map(function(x, i){ return x.kind === 'work' ? Object.assign({}, w, i ? { subs:undefined } : {}, { start:x.start, end:x.end }) : x; })
       : list.map(function(x){ return Object.assign({}, x, { start:iso(msOf(x.start) + by), end:iso(msOf(x.end) + by) }); });
     blocks.forEach(function(x){ x.grp = tag; if(day) delete x.rep; if(!x.subs) delete x.subs; });
     plan = plan.filter(function(x){ return list.indexOf(x) < 0; });
-    return grpPut(blocks, inner);
+    return grpPut(blocks, inner.concat(ride));
   }
   function grpUnwalk(w){                                                 // no walk after all: the work around it closes up
     var mine = plan.filter(function(x){ return x.grp === w.grp && x.kind === 'work'; });
@@ -8625,6 +8841,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   function planSkipIc(){ return '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 5.5v13l9-6.5z"/><path d="M19 5v14" fill="none" stroke-width="2.6" stroke-linecap="round"/></svg>'; }
   function planNextOf(b){
     var wr = b.open ? walkRest(b)[0] : null; if(wr) return wr;
+    var bk = b.in ? inHost(b) : null; if(bk && (plan.indexOf(bk) >= 0 || (b.took || []).some(function(c){ return c.kind === 'work'; }))) return Object.assign(inPiece(bk, Date.now(), msOf(b.end)), { back:true });
     var e = msOf(b.end), now = Date.now(), best = null;
     plan.forEach(function(x){ var s = msOf(x.start); if(x !== b && s > now && s >= e - MIN_MS && s - e <= 30 * MIN_MS && (!best || s < msOf(best.start))) best = x; });
     return best;
@@ -8697,11 +8914,17 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         body:at === cap ? 'It was on for 2 hours, so it stopped.' : dialDur(at - msOf(b.start)) + ' so far.' + (nm ? ' Tap Start ' + nm + ' now when you’re back.' : '') });
     return out;
   }
-  function planSkipText(n){ return n.kind === 'break' ? 'Start walk now' : 'Start ' + bName(n) + ' now'; }
+  function planSkipText(n){ return n.back ? 'Back to ' + bName(n) + ' now' : n.kind === 'break' ? 'Start walk now' : 'Start ' + bName(n) + ' now'; }
   function planSkip(){
     walkTick();
     var b = currentPlanBlock(), n = b && !active ? planNextOf(b) : null; if(!n) return;
     var now = Date.now(), sn = undoSnap(), by = msOf(n.start) - now, end = null, was = bName(b);
+    if(n.back){                                                         // the task goes on from here and still ends when it did
+      plan = plan.filter(function(x){ return x !== b; }); inBack(b, false, now); plan.push(b); planFinish(b, now);
+      plan.sort(byStart); syncPlan(); haptic(); dialAfterEdit(); fxTick(); nativeSync();
+      undoBar(was + ' done, back to ' + bName(n), sn); return;
+    }
+    var fill = n.in && n.in === inSig(b) ? [msOf(n.end) - by, msOf(n.end)] : null, piece = fill && inPiece(b, fill[0], fill[1]);
     if(b.open){                                                         // it had no set end: the waiting work starts right now
       var laid = walkPut(b, now); walkShut(b);
       if(laid.length){ n = laid[0]; by = 0; }
@@ -8713,6 +8936,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       var s = msOf(x.start), e = msOf(x.end); if(end !== null && s - end >= MIN_MS) return false;
       end = e; x.start = iso(s - by); x.end = iso(e - by); return true;
     });
+    if(fill && fill[1] - fill[0] >= MIN_MS){ delete n.took; giveBackPlan([piece], fill[0]); }     // what sits in it began early: the task goes on after it
     plan.sort(byStart); saveJson('dtk_plan', plan);
     syncPlan(); haptic(); dialAfterEdit(); fxTick(); nativeSync();
     undoBar(was + ' done, ' + bName(n) + ' started', sn);
@@ -8956,6 +9180,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var over = r && dayStart(r[0]) !== dayStart(r[1] - 1);
     beEl('deSum').textContent = !r ? '' : early ? 'That hasn’t happened yet. Change the time, or tap Plan ahead.' : span > 16 * 3600000 ? dialDur(span) + ' is too long. Check the times.' : (over ? dayName(r[0]) + ' ' + fmtTod(r[0]) + ' → ' + dayName(r[1]) + ' ' + fmtTod(r[1]) + ' · ' : '') + dialDur(span) + (over ? '' : ' long');
     beEl('deSum').classList.toggle('bad', !!early || span > 16 * 3600000);
+    var inT = '';
+    if(r && !early && span <= 16 * 3600000 && d.type !== 'break' && !d.grp){
+      var b0 = { type:d.type, label:beEl('deName').value.trim() }, ih = log || d.kind !== 'plan' ? (add ? inLogFind(r[0], r[1], b0, []) : null) : inFind(r[0], b0, d.src);
+      if(ih) inT = inNote(ih, r[0], r[1]);
+      else if(!add && d.src && d.src.in && r[0] < msOf(d.src.end) && r[1] > msOf(d.src.start) && inHost(d.src)) inT = 'Part of ' + bName(inHost(d.src)) + '. Delete it and ' + bName(inHost(d.src)) + ' gets the time back.';
+    }
+    beEl('deIn').textContent = inT; beEl('deIn').style.display = inT ? '' : 'none';
     // walk breaks only matter for a long new block
     var canBreak = isPlan && d.type !== 'break' && span > 75 * MIN_MS;
     beEl('deBreakWrap').style.display = canBreak ? 'flex' : 'none';
@@ -9099,7 +9330,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     }
     // still going after the change: it stays ONE block, just longer or shorter (not a done piece plus a planned piece)
     var going = !add && s < now && e > now + 60000;
-    var sn = undoSnap(), moved = 0, msg = '', logIt = (add && (d.log || e <= now)) || (!add && d.kind !== 'plan' && s < now && !going);
+    var sn = undoSnap(), moved = 0, msg = '', keeps = '', act0 = active ? JSON.parse(JSON.stringify(active)) : null, logIt = (add && (d.log || e <= now)) || (!add && d.kind !== 'plan' && s < now && !going);
     function clash(list){ return list.filter(function(x){ return !beIsMine(d, x) && msOf(x.end) - msOf(x.start) >= MIN_MS && msOf(x.start) < e && msOf(x.end) > s; })[0]; }   // under a minute isn't shown, so it mustn't block
     var name = beEl('deName').value.trim() || (type === 'break' ? 'Walk break' : (LABELS[type] || type));
     var eat = [];                                                       // logged pieces of the same thing it now stretches over
@@ -9114,20 +9345,28 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(hit){ err.textContent = 'You already logged ' + bName(hit) + ' ' + t4Range(msOf(hit.start), msOf(hit.end)) + '. Pick another time, or edit that one.'; return; }
     }
     if(logIt){
-      var list = type === 'break' ? breaksLog : sessions, c = clash(list);
+      var ses0 = sessions, was = d.src && d.src.in && type !== 'break';
+      if(was){ sessions = sessions.filter(function(x){ return x !== d.src; }); inBack(d.src, true); }   // it moves: the task has that time again
+      var endI = Math.min(e, now), host = type === 'break' || endI - s < MIN_MS || (!add && !was && !clash(sessions)) ? null : inLogFind(s, endI, { type:type, label:beEl('deName').value.trim() }, d.src ? [d.src].concat(d.also || []) : []);
+      var list = type === 'break' ? breaksLog : sessions, c = host ? null : clash(list);
       var part = c && add && type !== 'break' ? freeSegments(s, e) : [];
       if(c && !(part.length && d.part === s + '-' + e)){
+        if(was) saveSessions(sessions = ses0);
         if(part.length) d.part = s + '-' + e;
         err.textContent = 'You already logged ' + bName(type === 'break' ? { kind:'break' } : c) + ' ' + t4Range(msOf(c.start), msOf(c.end)) + (part.length ? '. Tap Log it again to add only the free time around it.' : '. Pick another time, or edit that one.'); return;
       }
       var endL = Math.min(e, now), row = Object.assign({}, d.src || {}, { type:type, start:iso(s), end:iso(endL) }), sameDay = d.src && dayStart(s) === dayStart(msOf(d.src.start));
       if(!sameDay) delete row.grp;
+      delete row.in; delete row.took; delete row.upto; delete row.of; delete row.kind;
       beDropJoined(d);
+      if(d.src){                                                         // out of the list it was in, which may not be the one it goes to
+        [sessions, breaksLog].forEach(function(l){ var i = l.indexOf(d.src); if(i >= 0) l.splice(i, 1); });
+        if(d.kind === 'brk') saveJson('dtk_breaks', breaksLog); if(type === 'break') saveSessions(sessions);
+      }
+      if(host){ inLogCut(host, s, endL); row.in = host.sig; if(host.end) row.upto = host.end; if(host.grp) row.of = host.grp; keeps = '. ' + host.name + ' has the rest'; }
       if(type === 'break'){
-        if(d.src) breaksLog.splice(d.idx, 1);
         breaksLog.push(grpKeep(sameDay ? d.src : {}, { start:iso(s), end:iso(endL) })); saveJson('dtk_breaks', breaksLog);
       } else {
-        if(d.src) sessions.splice(d.idx, 1);
         if(add) row.at = now;
         if(part.length) part.forEach(function(g){ sessions.push(beExtra(Object.assign({}, row, { start:iso(g[0]), end:iso(g[1]) }))); });
         else sessions.push(beExtra(row));
@@ -9161,7 +9400,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         repeats.push(tpl); saveJson('dtk_plan_repeats', repeats);
         blocks.forEach(function(b){ b.rep = tpl.id; });
       }
-      moved = planInsert(blocks, add ? null : d.src, add);
+      if(!add && d.src.in && d.kind === 'session') inBack(d.src);
+      moved = planPut(blocks, add ? null : d.src, add);
+      keeps = inMsg(blocks[0]);
       msg = add ? 'Added ' + name + (dayStart(s) === startOfToday() ? '' : ' to ' + dayName(s)) : moved || msOf(d.src.start) !== s ? 'Saved' : '';
     }
     if(repD.length && (!add || logIt)){ beNewRep(d, type, s, e, repD, now); msg = (msg || 'Saved') + '. ' + repeatPhrase(repD) + ' from now on'; }
@@ -9169,7 +9410,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     dialCloseEdit(); haptic();
     if(dayLook === 'timeline' && !(s < addDays(t4Day(), 1) && e > t4Day())) dayView = dayStart(s) === startOfToday() ? null : dayStart(s);
     dialAfterEdit(); renderAllday(true); dsRender(true);
-    if(msg) undoBar(msg + movedMsg(moved), sn);
+    if(msg) undoBar(msg + keeps + movedMsg(moved), sn, logIt ? function(){ if(JSON.stringify(active) !== JSON.stringify(act0) && act0 && active && !active.quest && active.type === act0.type){ active = act0; saveActive(active); renderTimeButtons(); render(); } undoRestore(sn); } : null);
   };
   dialDeleteEdit = function(){
     var d = dialEdit; if(beGone(d)) return;
@@ -9181,10 +9422,10 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         var gd = grpInfo(d.grp); if(gd.done.length) msg = 'Deleted the rest of ' + n;
         plan = plan.filter(function(b){ return b.grp !== d.grp; });
       } else if(d.src.grp && d.src.kind === 'break' && grpUnwalk(d.src)) msg = 'Walk removed. Work carries on';
-      else plan.splice(d.idx, 1);
+      else { plan.splice(d.idx, 1); if(d.src.in) inBack(d.src); }
       saveJson('dtk_plan', plan);
     }
-    else if(d.kind === 'session'){ sessions.splice(d.idx, 1); saveSessions(sessions); }
+    else if(d.kind === 'session'){ sessions.splice(d.idx, 1); if(d.src.in) inBack(d.src, true); saveSessions(sessions); }
     else { breaksLog.splice(d.idx, 1); saveJson('dtk_breaks', breaksLog); }
     dialCloseEdit(); dialAfterEdit(); undoBar(msg, sn);
   };
@@ -9205,10 +9446,11 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var sn = undoSnap(), src = d.src, base = Math.max(dayStart(msOf(src.start)), startOfToday()), s0 = msOf(src.start), len = (d.end || msOf(src.end)) - s0;
     beDropJoined(d);
     var s = dialFromHM(addDays(base, 1), dialHM(s0));
-    var nb = Object.assign({}, src, { kind:src.kind === 'break' ? 'break' : 'work', start:iso(s), end:iso(s + len) }); ['planned', 'rep', 'grp', 'nb', 'at'].forEach(function(k){ delete nb[k]; });   // on its own now, not part of today's task
+    var nb = Object.assign({}, src, { kind:src.kind === 'break' ? 'break' : 'work', start:iso(s), end:iso(s + len) }); ['planned', 'rep', 'grp', 'nb', 'at', 'in', 'took', 'upto', 'of'].forEach(function(k){ delete nb[k]; });   // on its own now, not part of today's task
     if(d.kind === 'session'){ sessions.splice(d.idx, 1); saveSessions(sessions); } else { plan.splice(d.idx, 1); }
-    var m = planInsert([nb], null, false);
-    dialCloseEdit(); dialAfterEdit(); undoBar(bName(nb) + ' → ' + dayName(s) + ' ' + fmtTod(s) + movedMsg(m), sn);
+    if(src.in) inBack(src, d.kind === 'session');
+    var m = planPut([nb], null, false);
+    dialCloseEdit(); dialAfterEdit(); undoBar(bName(nb) + ' → ' + dayName(s) + ' ' + fmtTod(s) + inMsg(nb) + movedMsg(m), sn);
   });
   beEl('deAllday').addEventListener('click', function(){
     var d = dialEdit; if(beGone(d)) return;
@@ -9240,7 +9482,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var b = plan[+d.el.getAttribute('data-drag')]; if(!b || msOf(b.start) <= Date.now()){ t4Drag = null; return; }
     d.on = true; d.b = b; d.len = msOf(b.end) - msOf(b.start); d.map = t4Map(); d.s = msOf(b.start); d.off = 0; d.sib = [];
     if(b.grp && b.kind === 'work'){                                     // one task: its other pieces come along
-      var gl = grpMoving(b); d.off = msOf(b.start) - msOf(gl[0].start); d.len = msOf(gl[gl.length - 1].end) - msOf(gl[0].start); d.g = b.grp;
+      var gl = grpMoving(b); d.off = msOf(b.start) - msOf(gl[0].start); d.len = msOf(gl[gl.length - 1].end) - msOf(gl[0].start); d.g = b.grp; d.sig = inSig(b);
       gl.forEach(function(x){ var q = x === b ? null : dialListCard.querySelector('[data-drag="' + plan.indexOf(x) + '"]'); if(q) d.sib.push(q); });
       var pv = plan.filter(function(x){ return x.grp === b.grp && msOf(x.end) <= msOf(gl[0].start); }).sort(byStart).pop(); d.min = pv ? msOf(pv.end) : 0;
     }
@@ -9261,7 +9503,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var day = t4Day(), min = Math.max(d.min || 0, day === startOfToday() ? Math.ceil(Date.now() / 300000) * 300000 : day), max = addDays(day, 1) - (msOf(d.b.start) - d.off + d.len > addDays(day, 1) ? 5 * MIN_MS : d.len);   // one that runs past midnight may still do so
     var t = Math.round((t4TimeAt(d.map, d.top0 + dy) - d.off) / 300000) * 300000;
     plan.forEach(function(b){                                          // never land in the middle of a block: go before or after it
-      if(b === d.b || (d.g && b.grp === d.g)) return; var s = msOf(b.start), e = msOf(b.end);
+      if(b === d.b || (d.g && (b.grp === d.g || b.in === d.sig))) return; var s = msOf(b.start), e = msOf(b.end);
       if(t > s && t < e) t = t - s < e - t ? s : e;
     });
     t = Math.max(min, Math.min(max, t));
@@ -9274,7 +9516,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     d.el.classList.remove('drag'); adGhostOff();
     if(!cancel && d.zone){ if(d.zone.k === 'row') adFromBlock(d.b, t4Day()); else adBlockToDay(d.b, d.zone.day); }
     else if(!cancel && d.s !== msOf(d.b.start) && plan.indexOf(d.b) >= 0){
-      var sn = undoSnap(), m = d.g ? grpShift(d.b, d.s, false) : planInsert([Object.assign({}, d.b, { start:iso(d.s), end:iso(d.s + d.len) })], d.b, false);
+      var sn = undoSnap(), m = d.g ? grpShift(d.b, d.s, false) : planPut([Object.assign({}, d.b, { start:iso(d.s), end:iso(d.s + d.len) })], d.b, false);
       dialAfterEdit(); undoBar(bName(d.b) + ' → ' + fmtTod(d.s - d.off) + movedMsg(m), sn);
     } else renderDial(true);
   }
@@ -9347,8 +9589,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   // take every trace of it off the calendar. Time it logged by itself goes too: you said you didn't do it
   function tlDetach(id){
     var mine = function(b){ return b.todo === id && !b.todoOk; }, now = Date.now(), gs = tlGrps(id);
-    var ahead = plan.filter(mine), logged = sessions.filter(mine);
+    var ahead = plan.filter(mine), logged = sessions.filter(mine), sat = ahead.filter(function(b){ return b.in; });
     plan = plan.filter(function(b){ return !mine(b) && !tlWalk(b, gs); });
+    sat.forEach(function(b){ inBack(b, false, ahead.length && logged.length ? now : 0); });
     allday = allday.filter(function(a){ return !(a.todo === id && !a.done); });
     if(ahead.length && logged.length){                                  // part of it is done already: that time was really worked
       ahead.forEach(function(b){
@@ -9462,7 +9705,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var d = tlPickS, t = startOfToday(), tm = addDays(t, 1), other = d.day !== t && d.day !== tm, note = '', el = function(id){ return document.getElementById(id); };
     if(!d.any){
       var hit = plan.filter(function(b){ return b.todo !== d.id && msOf(b.start) < d.from + d.len && msOf(b.end) > d.from; });
-      if(hit.length) note = bName(hit[0]) + (hit.length > 1 ? ' and ' + (hit.length - 1) + ' more' : '') + (hit.length > 1 ? ' move' : ' moves') + ' later to make room.';
+      var tIt = todoItem(d.id), tIn = tIt && inFind(d.from, { type:d.type, label:tIt.title.slice(0, 60) }, plan.filter(function(b){ return b.todo === d.id; })[0]);
+      if(tIn) note = inNote(tIn, d.from, d.from + d.len);
+      else if(hit.length) note = bName(hit[0]) + (hit.length > 1 ? ' and ' + (hit.length - 1) + ' more' : '') + (hit.length > 1 ? ' move' : ' moves') + ' later to make room.';
       if(el('tlFrom').value !== dialHM(d.from)) el('tlFrom').value = dialHM(d.from);
       if(el('tlTo').value !== dialHM(d.from + d.len)) el('tlTo').value = dialHM(d.from + d.len);
     }
@@ -9492,7 +9737,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         nbs = buildPlanBlocks(d.type, s, e, true);
         nbs.forEach(function(b, i){ if(b.kind !== 'work') return; Object.assign(b, nb, { start:b.start, end:b.end, grp:b.grp }); if(i) delete b.subs; });
       }
-      moved = planInsert(nbs, null, false);
+      moved = planPut(nbs, null, false);
     }
     it.planDates = []; it.planDate = '';
     todoPersist(); tlSaveAll(); syncPlan();

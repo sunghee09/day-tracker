@@ -180,17 +180,12 @@
   .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
   .legend-label{ font-size:12px; color:var(--text-dim); }
   .legend-value{ font-size:14px; font-weight:600; margin-top:4px; }
-  .footnote{ font-size:11px; color:var(--text-faint); margin-top:16px; text-align:center; }
   .history-empty{ padding:28px 4px 20px; text-align:center; color:var(--text-faint); font-size:13px; }
   .history-table{ width:100%; border-collapse:collapse; }
   .history-table th{ text-align:right; font-size:10px; color:var(--text-faint); font-weight:600; padding:0 3px 9px; text-transform:uppercase; letter-spacing:0.3px; }
   .history-table th:first-child{ text-align:left; }
   .history-table td{ font-size:12px; padding:10px 3px; border-top:1px solid var(--border); text-align:right; }
   .history-table td:first-child{ text-align:left; color:var(--text); font-weight:600; }
-  .money-table td:nth-child(2){ text-align:left; color:var(--text-dim); font-weight:400; }
-  .money-table tbody tr{ cursor:pointer; }
-  .money-table tbody tr:active{ background:var(--border); }
-  .row-note{ display:block; font-size:10px; color:var(--text-faint); margin-top:2px; font-weight:400; }
   .modal-overlay{
     position:fixed; inset:0;
     background:rgba(10,11,14,0.7);
@@ -655,8 +650,6 @@
   .mode-tab svg{ width:24px; height:24px; display:block; }
   .mode-tab[data-active="true"]{ background:transparent; color:var(--text); border-color:transparent; }
   .mode-tab[data-active="true"] svg{ stroke:var(--text); }
-  .mode-tab[data-active="true"] .nav-dot{ opacity:1; }
-  .nav-dot{ width:4px; height:4px; border-radius:50%; background:var(--text); opacity:0; margin-top:-1px; }
   .app{ align-self:flex-start; padding-bottom:calc(env(safe-area-inset-bottom,0px) + 80px); }
   .hd-btns{ display:flex; gap:8px; align-items:center; }
   .menu-trigger{ width:44px !important; height:44px !important; display:flex; align-items:center; justify-content:center; padding:0; }
@@ -735,7 +728,6 @@
   .mt-sort::after{ content:""; position:absolute; right:11px; top:50%; width:6px; height:6px; border-right:1.6px solid var(--text-dim); border-bottom:1.6px solid var(--text-dim); transform:translateY(-70%) rotate(45deg); pointer-events:none; }
   .mt-sort select:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
   .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  .money-table td:first-child{ white-space:nowrap; }
   .mp-leg{ display:flex; flex-direction:column; gap:12px; padding:14px 0 6px; }
   .mp-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:baseline; }
   .mp-name{ display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; min-width:0; }
@@ -947,9 +939,8 @@
   .upd-bar span{ flex:1; }
   .upd-bar button{ min-height:40px; padding:0 16px; border-radius:10px; border:0; background:#0F1013; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
   /* ---------- warm look (Time page) ---------- */
-  body.t-warm{ --bg:#F4F1EA; --card:#FFFFFF; --border:#E6DFD2; --text:#2E2A24; --text-dim:#8A8378; --text-faint:#B3AA9B; background:#F4F1EA !important; color:#2E2A24; }
+  body.t-warm{ --bg:#F4F1EA; --card:#FFFFFF; --border:#E6DFD2; --text:#2E2A24; --text-dim:#6F685D; --text-faint:#B3AA9B; background:#F4F1EA !important; color:#2E2A24; }
   body.t-warm .header-row .title{ font-family:'Iowan Old Style','Palatino','Georgia',serif; font-weight:400; font-size:34px; letter-spacing:-.3px; }
-  body.t-warm .eyebrow{ text-transform:uppercase; letter-spacing:.12em; font-size:11.5px; color:#8A8378; }
   body.t-warm .menu-trigger{ background:#FFFFFF; border-color:transparent; color:#2E2A24; box-shadow:0 2px 10px rgba(80,60,20,.06); }
   body.t-warm .view-tabs{ background:#ECE5D8; border:0; }
   body.t-warm .view-tabs .tab{ color:#8A8378; }
@@ -1005,7 +996,6 @@
   body.t-warm .mode-tabs{ background:rgba(255,255,255,.92) !important; border-top:1px solid #E6DFD2; }
   body.t-warm .mode-tab{ color:#A49C8E; }
   body.t-warm .mode-tab[data-active="true"], body.t-warm .mode-tab.active{ color:#E07A3F; }
-  body.t-warm .footnote{ color:#B3AA9B; }
   body.t-warm #dialCard, body.t-warm #historyCard{ background:#FFFFFF; border-color:#E6DFD2; }
   /* iPhone's clock is white here, so keep a warm dark strip behind it on the light page */
   body.t-warm::before{ content:""; position:fixed; left:0; right:0; top:0; height:env(safe-area-inset-top,0px); background:#2E2A24; z-index:2500; pointer-events:none; }
@@ -1264,10 +1254,6 @@
   body.t-calm #dialEndBtn{ background:transparent; border:0; box-shadow:none; color:#6F685D; }
 
   /* bottom bar with the + */
-  body.t-calm .mode-tab{ color:#6F685D; }
-  body.t-calm .mode-tab[data-active="true"]{ color:#A8501F; }
-  #calmPlus{ display:none; }
-  body.t-calm #calmPlus{ display:flex; flex:none; align-items:center; justify-content:center; width:52px; height:52px; margin:0 12px 0 8px; padding:0; border:0; border-radius:50%; background:#B85A2A; color:#fff; cursor:pointer; }
   #calmPlus svg{ width:24px; height:24px; }
 
   /* the + sheet */
@@ -1276,7 +1262,6 @@
   #calmSheet .calm-panel{ box-sizing:border-box; width:100%; max-width:440px; max-height:85vh; overflow-y:auto; margin:0 auto; padding:14px 20px calc(min(env(safe-area-inset-bottom,0px), 22px) + 16px); background:#fff; color:#2E2A24; border-radius:28px 28px 0 0; }
   #calmSheet .calm-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
   #calmSheet h2{ margin:0; font-family:'Iowan Old Style','Palatino','Georgia',serif; font-weight:400; font-size:24px; }
-  #calmSheet .calm-x{ width:44px; height:44px; padding:0; border:0; background:transparent; color:#6F685D; font-size:24px; }
   body.t-warm #calmSheet #timeButtons .btn{ min-height:56px; border-radius:28px; background:#F4F1EA; box-shadow:none; }
   #calmStart{ margin-bottom:14px; }
   #calmSheet .calm-list button{ display:block; width:100%; height:52px; padding:0; border:0; border-top:1px solid #E6DFD2; background:transparent; color:inherit; font:inherit; font-size:16px; font-weight:600; text-align:left; }
@@ -1322,6 +1307,121 @@
   #dialListCard .t4 .t4b.cal.past .t4-name, #dialListCard .t4 .t4b.cal.past .t4-when, #dialListCard .t4 .t4b.cal.past .t4-t{ color:#857D70; }
   .cal-info{ display:flex; gap:12px; align-items:flex-start; padding:9px 0; font-size:15px; line-height:1.4; overflow-wrap:anywhere; } .cal-info svg{ width:20px; height:20px; flex:none; color:#6F685D; } .cal-info .cal-dot{ width:12px; height:12px; margin:4px; }
   #stCalList .st-row{ min-height:50px; } #stCalList .st-t{ font-weight:500; }
+  /* ==================== one look on every page ==================== */
+  body{ --soft:#2A2D36; --soft2:#262932; --line:var(--border); --accent:#F0935C; --plus:#B85A2A; --seg:var(--bg); --sheet:var(--card); }
+  body.t-warm{ --soft:#EAE4D8; --soft2:#F1ECE2; --line:#EFE9DD; --accent:#A8501F; --seg:#FFFFFF; }
+  /* header and bottom bar */
+  body .eyebrow{ text-transform:none; letter-spacing:0; font-size:13px; font-weight:500; color:var(--text-dim); }
+  body .header-row{ margin-bottom:14px; } body .header-row .title{ font-size:32px !important; margin-top:0; }
+  #settingsBtn{ display:none !important; }
+  body .menu-trigger{ background:transparent !important; border:0 !important; box-shadow:none !important; color:var(--text) !important; }
+  body.t-warm .mode-tab, .mode-tab{ color:var(--text-dim); }
+  body.t-warm .mode-tab[data-active="true"], .mode-tab[data-active="true"]{ color:var(--accent); }
+  .mode-tab[data-active="true"] svg{ stroke:var(--accent); }
+  #calmPlus{ display:flex; flex:none; align-items:center; justify-content:center; width:52px; height:52px; margin:0 12px 0 8px; padding:0; border:0; border-radius:50%; background:var(--plus); color:#fff; cursor:pointer; }
+  /* one switch, one kind of small button */
+  body .view-tabs, body .t2-seg{ background:var(--soft) !important; border:0 !important; border-radius:14px; padding:4px !important; gap:0 !important; margin:0 0 16px !important; }
+  body .view-tabs .tab, body .t2-seg button{ min-height:40px !important; border:0 !important; border-radius:11px !important; font-size:14px !important; font-weight:600 !important; color:var(--text-dim) !important; background:transparent !important; box-shadow:none !important; }
+  body .view-tabs .tab[data-active="true"], body .t2-seg button[aria-selected="true"]{ background:var(--seg) !important; color:var(--text) !important; box-shadow:0 1px 3px rgba(80,60,20,.12) !important; }
+  .t2-monthbtn, .tm-head .t2-monthbtn, .mp-chip, #undoExpenseBtn, body .mt-sort select{ border:0; background:var(--soft); color:var(--text); border-radius:999px; min-height:36px; padding:0 14px; font-family:inherit; font-size:13px !important; font-weight:600; text-decoration:none; cursor:pointer; }
+  .t2-monthbtn[aria-expanded="true"]{ background:var(--text); color:var(--bg); }
+  body .mt-sort select{ padding-right:28px; }
+  .td-btn.primary{ background:var(--text); border-color:var(--text); color:var(--bg); }
+  .dl-more, #tdEditPhotoBtn, body.t-warm .t2-qbtn, .t2-qbtn{ background:var(--soft); border:0; color:var(--text); }
+  body.t-warm .t3-quick .qp{ background:var(--soft) !important; border-radius:999px; } body.t-warm .t3-quick .qp.add{ background:transparent !important; } body.t-warm .t3-quick .qp.on{ background:#4CC38A !important; }
+  .sm-x{ width:36px; height:36px; flex:none; padding:0; border:0; border-radius:50%; background:var(--soft2); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; }
+  .sm-x::after{ content:""; position:absolute; inset:-6px; }   /* easier to hit than it looks */
+  .sm-x svg{ width:16px; height:16px; display:block; pointer-events:none; }
+  /* ---- To Do ---- */
+  .t2-search{ background:var(--soft); border:0; border-radius:14px; }
+  .t2-weekhead{ font-size:15px; margin-bottom:6px; } .t2-weekhead #tdWkLabel{ text-align:left; white-space:nowrap; } .t2-wnav{ width:40px; height:40px; } .t2-weekhead .t2-monthbtn{ margin-left:4px; }
+  .t2-week{ gap:0; margin:0 -4px; }
+  .t2-day{ min-height:0; padding:4px 0 6px; gap:4px; border-radius:14px; } .t2-day .dn{ font-size:12px; }
+  .t2-day .dd{ width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; font-variant-numeric:tabular-nums; }
+  .t2-day.today, body.t-warm .t2-day.today{ background:transparent; color:var(--text); } body .t2-day.today .dn, body.t-warm .t2-day.today .dn{ color:var(--text-dim); }
+  .t2-day.today .dd{ background:var(--text); color:var(--bg); }
+  .t2-day.sel{ box-shadow:none; } .t2-day.sel .dd{ box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+  .t2-day.drop .dn{ color:#fff !important; }
+  body .t2-seg#tdGroups{ margin:18px 0 0 !important; } .t2-seg button span{ opacity:1; }
+  .t2-wk{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px 16px; margin-top:16px; }
+  .t2-wk .t2-sec{ margin:0 0 10px; } .t2-wk .td-h2{ font-size:16px; } .td-wkn{ text-transform:none; letter-spacing:0; font-size:13px; }
+  .t2-bars{ display:flex; gap:6px; margin-bottom:10px; } .t2-bars i{ flex:1; height:6px; border-radius:3px; background:var(--soft); } .t2-bars i.on{ background:var(--accent); }
+  .t2-wk .t2-wkrow{ background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; margin:0; padding:4px 0; min-height:58px; }
+  .t2-open{ font-size:13px; padding:0; line-height:1.4; } .t2-wkrow + .t2-open{ padding-top:10px; }
+  .t2-lh{ margin:20px 0 10px; font-size:17px; font-weight:700; letter-spacing:-.2px; }
+  #tdSubsWrap{ margin-top:0 !important; }
+  .td-tab{ height:36px; padding:0 14px; font-size:13px; font-weight:600; border:0; background:var(--soft); color:var(--text); position:relative; } .td-tab .n{ font-weight:500; }
+  .td-tab::after{ content:""; position:absolute; inset:-4px 0; }
+  .td-areas .td-tab{ height:36px; background:var(--soft2); } .td-areas .td-tab[aria-selected="true"]{ background:var(--accent); color:#fff; } .td-areas .td-tab[aria-selected="true"] .n{ color:rgba(255,255,255,.8); }
+  body:not(.t-warm) .td-areas .td-tab[aria-selected="true"], body:not(.t-warm) .td-areas .td-tab[aria-selected="true"] .n{ color:#16181D; }
+  .t2-row{ min-height:64px; border-bottom-color:var(--line); } .t2-row:last-child{ border-bottom:0; } .t2-chev{ color:var(--text-dim); opacity:.45; }
+  .t2-cb i, body.t-warm .t2-cb:not(.on) i{ border-width:1.6px; border-radius:50%; } body.t-warm .t2-cb:not(.on) i{ border-color:#B9B0A1; }
+  .t2-tile{ border-radius:14px; font-size:18px; }
+  .t2-quote, body.t-warm .t2-quote{ border-color:var(--border); box-shadow:none; margin-top:14px; } .t2-quote .k, body.t-warm .t2-quote .k{ text-transform:none; letter-spacing:0; font-size:13px; } body.t-warm .t2-quote .k{ color:var(--accent); }
+  .td-mlabel{ text-transform:none; letter-spacing:0; font-size:15px; font-weight:700; color:var(--text); }
+  .td-info-k, .td-pill, .t2-cat, .t2-badge, .dl-pill, .rm-t, .plan-rep, .plan-title{ text-transform:none; letter-spacing:0; } .td-info-k, .td-pill, .t2-cat, .rm-t{ font-size:12px; }
+  .sh-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
+  /* ---- rings: the words under them in straight columns ---- */
+  .dl-legend{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 12px; padding:14px 0 0; border-top:1px solid var(--line); margin-top:18px; }
+  .dl-lg{ align-items:flex-start; min-width:0; } .dl-lg .ln{ font-size:12.5px; white-space:nowrap; max-width:100%; overflow:hidden; } .dl-lg .lv, .dl-lg .ls{ padding-left:14px; } .dl-lg .ls{ font-size:12px; line-height:1.3; }
+  /* ---- Money ---- */
+  #moneyButtons{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+  #moneyButtons .btn:not(.btn-dashed){ padding:0 4px; min-height:48px; font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:14px; min-width:0; }
+  #moneyButtons .btn span, .mc-btn span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #moneyButtons .btn i, .mc-btn i{ width:8px; height:8px; border-radius:50%; flex:none; font-style:normal; }
+  @media (max-width:380px){ #moneyButtons .btn:not(.btn-dashed){ font-size:12px; gap:5px; } }
+  #moneySection .status-row{ margin-bottom:12px; gap:8px; } .mp-chip{ margin-right:0; } .budget-line{ font-size:13px; min-height:36px; line-height:1.35; }
+  .mt-head{ margin:20px 0 4px; padding-top:16px; border-top:1px solid var(--line); } .mt-count{ text-transform:none; letter-spacing:0; font-size:15px; font-weight:700; color:var(--text); }
+  #moneyCard .dl-legend, #historyBody .dl-legend{ margin-bottom:0; }
+  .mx-row{ width:100%; display:flex; align-items:center; gap:12px; min-height:60px; padding:6px 0; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .mx-row:last-child{ border-bottom:0; } .mx-row:active{ opacity:.6; }
+  .mx-tl{ width:38px; height:38px; border-radius:13px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; flex:none; }
+  .mx-tx{ flex:1; min-width:0; } .mx-tx b{ display:block; font-size:15px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mx-tx small{ display:block; font-size:12.5px; line-height:1.35; color:var(--text-dim); margin-top:1px; }
+  .mx-am{ flex:none; font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .mc-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .mc-btn{ min-height:56px; padding:0 14px; border:0; border-radius:16px; background:var(--bg); color:var(--text); font:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer; } .mc-btn i{ width:10px; height:10px; }
+  /* ---- History ---- */
+  .history-table{ margin-top:18px; } .history-table th{ text-transform:none; letter-spacing:0; font-size:12px; color:var(--text-dim); vertical-align:bottom; } .history-table td{ font-size:13.5px; padding:12px 3px; font-variant-numeric:tabular-nums; white-space:nowrap; } .history-table td{ border-color:var(--line); }
+  .history-table.many th{ font-size:11px; } .history-table.many td{ font-size:12px; }
+  /* ---- pop-ups: they slide up from the bottom, one X, one big button ---- */
+  .modal-overlay{ background:rgba(46,42,36,.45); }
+  .modal-title{ font-size:20px; letter-spacing:-.2px; }
+  .modal-overlay.sh{ align-items:flex-end; padding:0; } .modal-overlay{ padding-bottom:var(--kb,0px); } .modal-overlay.sh, .modal-overlay.be-ov, .modal-overlay.t2-sheetwrap{ padding-bottom:var(--kb,0px) !important; }
+  .modal-overlay.sh > .modal-box{ max-width:560px; max-height:92% !important; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; margin:0 auto; border:0; border-radius:24px 24px 0 0; padding:0 20px calc(min(env(safe-area-inset-bottom,0px), 22px) + 20px); animation:beUp .22s ease both; }
+  .be-box{ max-width:560px; border:0; }
+  @media (prefers-reduced-motion:reduce){ .modal-overlay.sh > .modal-box{ animation:none; } }
+  .sh-head{ position:sticky; top:0; z-index:3; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 -20px 4px; padding:18px 16px 10px 20px; background:inherit; }
+  .sh-head .modal-title{ margin:0; min-width:0; overflow-wrap:anywhere; }
+  .t2-grab{ display:none; } .t2-sheet{ border:0; border-radius:24px 24px 0 0; padding-top:18px; }
+  .td-field-label, .installment-label, .ad-lbl{ text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; color:var(--text-dim); }
+  .modal-box .installment-chip{ min-height:36px; padding:0 14px; font-size:13px; font-weight:600; border:0; background:var(--soft2); color:var(--text); } .modal-box .installment-chip[data-selected="true"]{ background:var(--text); color:var(--bg); }
+  .modal-box .day-chip{ border:0; background:var(--soft2); color:var(--text); font-weight:600; } .modal-box .day-chip[data-selected="true"]{ background:var(--text); color:var(--bg); }
+  .modal-overlay.sh .modal-input{ border:0; border-radius:14px; }
+  .modal-overlay.sh .modal-actions .modal-btn-primary, .be-foot .modal-btn-primary{ flex:1; min-height:52px; border-radius:16px; font-size:16px; }
+  .modal-overlay:not(.sh):not(.be-ov):not(.t2-sheetwrap) > .modal-box{ border:0; border-radius:22px; } .modal-btn-secondary{ background:var(--soft2); border-color:transparent; color:var(--text); }
+  #expenseScanBtn{ display:flex; align-items:center; justify-content:center; gap:8px; font-size:14px; } #expenseScanBtn svg{ width:18px; height:18px; flex:none; }
+  #calmSheet{ background:rgba(46,42,36,.45); } #calmSheet .calm-panel{ border-radius:24px 24px 0 0; max-width:560px; padding-top:18px; animation:beUp .22s ease both; } #calmSheet h2{ font-family:inherit; font-weight:700; font-size:20px; letter-spacing:-.2px; }
+  @media (prefers-reduced-motion:reduce){ #calmSheet .calm-panel{ animation:none; } }
+  /* ---- Settings ---- */
+  #stOverlay .st-box{ height:92%; background:var(--bg); }
+  .st-sec{ text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; margin:20px 4px 8px; } .st-sec:first-of-type{ margin-top:4px; }
+  .st-group{ background:var(--card); border:0; border-radius:18px; } .st-row{ border-top-color:var(--line); min-height:60px; }
+  body.t-warm .st-ic{ background:#F6EBDD !important; color:#A8501F !important; border-radius:10px; }
+  .st-time{ width:auto !important; background:var(--soft2) !important; }
+  .al-chip{ border:0; background:var(--soft2); }
+  #stOverlay .sm-x{ background:var(--soft); } .sh-head + .st-sec{ margin-top:4px; }
+  .modal-overlay.sh .installment-label{ margin-top:14px; }
+  .be-body{ background:var(--bg); } .be-sec{ border:0; } .be-seg{ background:var(--soft); } .be-seg button[aria-pressed="true"]{ background:var(--seg); } .be-sec .modal-input{ border:0; border-radius:14px; } .be-acts button:not(.del), .be-stop{ background:var(--soft); }
+  .td-btn{ background:var(--soft2); border-color:transparent; } .td-btn.ghost{ background:transparent; } .t2-acts .td-btn{ border-radius:14px; }
+  .t2-pk:not(.on), body.t-warm .t2-pk:not(.on){ background:var(--soft); border-color:transparent; color:var(--text); }
+  .td-link{ color:var(--accent); } .td-ghost{ background:var(--text); color:var(--bg); }
+  /* To Do's month looks like the one on Time */
+  #tdCalWrap .td-day{ width:40px; max-width:100%; height:40px; justify-self:center; border-radius:50%; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; } #tdCalWrap .td-dow{ font-size:12px; }
+  #tdCalWrap .td-day.today{ box-shadow:none; } #tdCalWrap .td-day.today:not(.plan):not(.p):not(.c):not(.b){ background:var(--text); color:var(--bg); } #tdCalWrap .td-day.sel{ outline:2px solid var(--accent); outline-offset:2px; }
+  #tdCalWrap .td-legend{ margin-top:10px; }
+  #tdCalMode{ border-radius:999px; min-height:36px; background:var(--soft); }
+  .modal-input:focus{ outline:2px solid var(--accent); outline-offset:-1px; }
+  .modal-overlay.sh > *, .modal-overlay.be-ov > *, .modal-overlay.t2-sheetwrap > *{ max-height:min(92vh, var(--seen,100vh)) !important; overflow-y:auto; }
 </style>
 </head>
 <body>
@@ -1344,9 +1444,9 @@
   <div class="rm-banner" id="rmBanner" role="status" style="display:none;"></div>
 
   <nav class="mode-tabs" aria-label="Sections">
-    <button class="mode-tab" id="modeTimeBtn" data-active="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Time</span><i class="nav-dot"></i></button>
-    <button class="mode-tab" id="modeTodoBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.5 6.5l1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2M3.5 17.5l1.2 1.2 2-2.2"/></svg><span>To Do</span><i class="nav-dot"></i></button>
-    <button class="mode-tab" id="modeMoneyBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span><i class="nav-dot"></i></button>
+    <button class="mode-tab" id="modeTimeBtn" data-active="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Time</span></button>
+    <button class="mode-tab" id="modeTodoBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.5 6.5l1.2 1.2 2-2.2M3.5 12l1.2 1.2 2-2.2M3.5 17.5l1.2 1.2 2-2.2"/></svg><span>To Do</span></button>
+    <button class="mode-tab" id="modeMoneyBtn" data-active="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span></button>
   </nav>
 
   <div id="timeSection" data-view="dial">
@@ -1405,7 +1505,7 @@
     <div class="status-row">
       <button class="budget-line" id="moneyBudgetLine" type="button">+ Set a monthly budget</button>
       <button class="mp-chip" id="moneyPlanBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></svg>Plan</button>
-      <button class="undo" id="undoExpenseBtn" style="display:none;">undo last</button>
+      <button class="undo" id="undoExpenseBtn" style="display:none;">Undo</button>
     </div>
 
     <div class="card" id="moneyCard"></div>
@@ -1416,12 +1516,11 @@
     <div class="t2-top">
       <label class="t2-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
         <span class="sr-only">Search</span><input id="tdSearch" type="search" placeholder="Search to-dos and places" autocomplete="off"></label>
-      <button type="button" class="td-btn primary t2-add" id="tdAddBtn">+ Add</button>
     </div>
 
     <div class="t2-weekhead">
-      <button type="button" class="t2-wnav" id="tdWkPrev" aria-label="Previous week">&#8249;</button>
       <span id="tdWkLabel"></span>
+      <button type="button" class="t2-wnav" id="tdWkPrev" aria-label="Previous week">&#8249;</button>
       <button type="button" class="t2-wnav" id="tdWkNext" aria-label="Next week">&#8250;</button>
       <button type="button" class="t2-monthbtn" id="tdMonthBtn" aria-expanded="false">Month</button>
     </div>
@@ -1449,6 +1548,7 @@
       <div class="t2-sec"><h2 class="td-h2" id="tdWkH">This week</h2><span class="td-wkn" id="tdWkCount">0 of 5</span></div>
       <div id="tdSlots"></div>
     </section>
+    <h2 class="t2-lh" id="tdListH"></h2>
     <div class="td-tabwrap" id="tdSubsWrap"><div class="td-tabs" id="tdTabs" role="tablist" aria-label="Type"></div></div>
     <div class="td-tabwrap" id="tdAreasWrap" style="display:none;"><div class="td-tabs td-areas" id="tdAreas" role="tablist" aria-label="Area"></div></div>
     <div id="tdQuote"></div>
@@ -1464,9 +1564,9 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="tdEditOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="tdEditOverlay" style="display:none;">
     <div class="modal-box" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div class="modal-title" id="tdEditTitleLabel">Add to To Do</div>
+      <div class="sh-head"><div class="modal-title" id="tdEditTitleLabel">Add to To Do</div><button type="button" class="sm-x" id="tdEditCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <input class="modal-input" id="tdEditTitle" type="text" placeholder="Name or idea" autocomplete="off" style="font-size:16px;">
 
       <div class="td-field-label">Category</div>
@@ -1491,7 +1591,6 @@
 
       <div class="td-err" id="tdEditErr" role="alert"></div>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="tdEditCancel" type="button">Cancel</button>
         <button class="modal-btn-primary" id="tdEditSave" type="button">Save</button>
       </div>
     </div>
@@ -1516,11 +1615,11 @@
   </div>
   <div class="td-toast" id="tdToast" role="status"></div>
 
-  <div class="modal-overlay" id="stOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="stOverlay" style="display:none;">
     <div class="modal-box st-box" role="dialog" aria-modal="true" aria-labelledby="stTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div class="st-head">
+      <div class="sh-head">
         <div class="modal-title" id="stTitle">Settings</div>
-        <button type="button" class="st-x" id="stClose" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="button" class="sm-x" id="stClose" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
 
       <div class="st-sec">Claude</div>
@@ -1646,9 +1745,9 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="qeOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="qeOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="qeTitle">
-      <div class="modal-title" id="qeTitle">New side quest</div>
+      <div class="sh-head"><div class="modal-title" id="qeTitle">New side quest</div><button type="button" class="sm-x" id="qeCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <label class="installment-label" for="qeName" style="display:block;margin-top:0">Short name</label>
       <input class="modal-input" id="qeName" type="text" maxlength="20" autocomplete="off" placeholder="e.g. Reading">
       <div class="installment-label">How long</div>
@@ -1668,7 +1767,6 @@
       </div>
       <div class="de-err" id="qeErr" role="alert"></div>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="qeCancel">Cancel</button>
         <button class="modal-btn-primary" id="qeSave">Save</button>
       </div>
       <button type="button" class="de-del" id="qeDelete" style="display:none">Delete</button>
@@ -1684,9 +1782,9 @@
       </div>
     </div>
   </div>
-  <div class="modal-overlay" id="adOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="adOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="adTitle">
-      <div class="ad-head"><div class="modal-title" id="adTitle">All-day task</div><button type="button" class="sm-x" id="adCancel" aria-label="Close">✕</button></div>
+      <div class="sh-head"><div class="modal-title" id="adTitle">All-day task</div><button type="button" class="sm-x" id="adCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="ad-namerow"><input type="text" class="modal-input" id="adName" maxlength="60" placeholder="Like: Text mom, Cancel card" autocomplete="off" aria-label="Name"><button type="button" class="ad-ck" id="adDone" aria-label="Mark as done"></button></div>
       <p class="cl-p" id="adHint"></p>
       <div class="ad-lbl">Day</div>
@@ -1714,21 +1812,20 @@
       <button type="button" class="ad-del" id="adDelete">Delete</button>
     </div>
   </div>
-  <div class="modal-overlay" id="dxOverlay" style="display:none;z-index:1400;">
+  <div class="modal-overlay sh" id="dxOverlay" style="display:none;z-index:1400;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dxTitle">
-      <div class="modal-title" id="dxTitle">Export data</div>
+      <div class="sh-head"><div class="modal-title" id="dxTitle">Export data</div><button type="button" class="sm-x" id="dxClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="cl-p" id="dxHelp"></p>
       <textarea id="dxText" class="modal-input" rows="7" style="width:100%;font-size:13px;font-family:ui-monospace,monospace;resize:vertical;min-height:140px"></textarea>
       <div id="dxErr" style="color:#FF7A8A;font-size:13px;min-height:18px;margin-top:8px"></div>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="dxClose" type="button">Close</button>
         <button class="modal-btn-primary" id="dxGo" type="button">Import</button>
       </div>
     </div>
   </div>
-  <div class="modal-overlay" id="chListOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="chListOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="chListTitle">
-      <div class="modal-title" id="chListTitle">To Do</div>
+      <div class="sh-head"><div class="modal-title" id="chListTitle">To Do</div><button type="button" class="sm-x" data-x="chDoneBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="cl-p">One-time things. Each pill disappears once you've done it.</p>
       <div id="chList"></div>
       <button type="button" class="btn btn-dashed" id="chAddBtn" style="width:100%; margin-top:14px;">+ Add to-do</button>
@@ -1737,9 +1834,9 @@
   </div>
   <div class="q-undo" id="qUndoToast" role="status" style="display:none;"><span id="qUndoMsg"></span><button type="button" id="qUndoBtn">Undo</button></div>
 
-  <div class="modal-overlay" id="mpOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="mpOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mpTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div class="modal-title" id="mpTitle">Monthly spending plan</div>
+      <div class="sh-head"><div class="modal-title" id="mpTitle">Monthly spending plan</div><button type="button" class="sm-x" id="mpCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="mpm-row" style="padding-top:0"><label for="mpBudgetIn" style="font-weight:700">Total monthly budget</label>
         <div class="amount-field"><span class="amount-prefix">₩</span><input class="modal-input amount-input" id="mpBudgetIn" type="text" inputmode="numeric" placeholder="0"></div></div>
       <p class="cl-p" style="margin-top:12px">Plan any categories you want inside it. Leave one empty for no plan.</p>
@@ -1747,15 +1844,14 @@
       <div class="mpm-total"><span>Planned</span><span id="mpTotal">₩0</span></div>
       <p class="cl-p" id="mpOldNote" style="margin-top:10px; display:none;"></p>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="mpCancel">Cancel</button>
         <button class="modal-btn-primary" id="mpSave">Save</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-overlay" id="subListOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="subListOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="subListTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div class="modal-title" id="subListTitle">Subscriptions</div>
+      <div class="sh-head"><div class="modal-title" id="subListTitle">Subscriptions</div><button type="button" class="sm-x" data-x="subListDone" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="cl-p">Charged automatically every month on their day, until you stop them.</p>
       <div id="subList"></div>
       <div class="mpm-total" id="subTotalRow"><span>Every month</span><span id="subTotal">₩0</span></div>
@@ -1765,9 +1861,9 @@
       </div>
     </div>
   </div>
-  <div class="modal-overlay" id="subEditOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="subEditOverlay" style="display:none;">
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="subEditTitle" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div class="modal-title" id="subEditTitle">New subscription</div>
+      <div class="sh-head"><div class="modal-title" id="subEditTitle">New subscription</div><button type="button" class="sm-x" id="subCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <label class="installment-label" for="subName" style="display:block;margin-top:0">Name</label>
       <input class="modal-input" id="subName" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Netflix">
       <label class="installment-label" for="subAmount" style="display:block;margin-top:12px">Every month</label>
@@ -1778,7 +1874,6 @@
       <div class="installment-chips" id="subCats"></div>
       <div class="de-err" id="subErr" role="alert"></div>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="subCancel">Cancel</button>
         <button class="modal-btn-primary" id="subSave">Save</button>
       </div>
       <button type="button" class="de-del" id="subStop" style="display:none;">Stop subscription</button>
@@ -1786,15 +1881,14 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="clModalOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="clModalOverlay" style="display:none;">
     <div class="modal-box" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div class="modal-title">Connect Claude</div>
+      <div class="sh-head"><div class="modal-title">Connect Claude</div><button type="button" class="sm-x" id="clCancelBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="cl-p">Paste your app link from the setup steps. It looks like <b>https://…workers.dev/…</b> (without <b>/mcp</b> at the end).</p>
       <label class="installment-label" for="clUrlInput" style="display:block;">App link</label>
       <input class="modal-input" id="clUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://time-is-money.you.workers.dev/…">
       <div class="cl-status" id="clStatus" role="status"></div>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="clCancelBtn">Cancel</button>
         <button class="modal-btn-primary" id="clSaveBtn">Connect</button>
       </div>
       <button type="button" class="cl-link" id="clDisconnectBtn" style="display:none;">Disconnect</button>
@@ -1804,7 +1898,7 @@
 
   <div class="modal-overlay be-ov" id="deOverlay" style="display:none;">
     <div class="modal-box be-box" role="dialog" aria-modal="true" aria-labelledby="deTitle">
-      <div class="be-head"><div class="modal-title" id="deTitle">New block</div><button type="button" class="sm-x" id="deCancel" aria-label="Close">✕</button></div>
+      <div class="be-head"><div class="modal-title" id="deTitle">New block</div><button type="button" class="sm-x" id="deCancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="be-body">
         <div class="be-seg" id="deMode" role="group" aria-label="What are you adding?"><button type="button" data-be-mode="plan">Plan ahead</button><button type="button" data-be-mode="log">Already did</button></div>
         <section class="be-sec">
@@ -1871,9 +1965,16 @@
   <div class="q-undo" id="uBar" role="status" style="display:none;"><span id="uBarMsg"></span><button type="button" id="uBarBtn">Undo</button></div>
   <button type="button" class="t4-jump" id="t4Jump" style="display:none">Now</button>
 
-  <div class="modal-overlay" id="expenseModalOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="mcOverlay" style="display:none;">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
+      <div class="sh-head"><div class="modal-title" id="mcTitle">Add spending</div><button type="button" class="sm-x" id="mcClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="mc-grid" id="mcGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay sh" id="expenseModalOverlay" style="display:none;">
     <div class="modal-box">
-      <div class="modal-title" id="expenseModalTitle">Category</div>
+      <div class="sh-head"><div class="modal-title" id="expenseModalTitle">Category</div><button type="button" class="sm-x" id="expenseCancelBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="amount-field">
         <span class="amount-prefix">₩</span>
         <input class="modal-input amount-input" id="expenseAmountInput" type="text" inputmode="numeric" placeholder="0">
@@ -1894,9 +1995,8 @@
         <div class="installment-chips" id="installmentChips"></div>
         <div class="installment-preview" id="installmentPreview"></div>
       </div>
-      <button class="btn btn-dashed" id="expenseScanBtn" style="margin:12px 0 0; width:100%;">📷 Take a pic or choose from gallery</button>
+      <button class="btn btn-dashed" id="expenseScanBtn" style="margin:12px 0 0; width:100%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add a photo</button>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="expenseCancelBtn">Cancel</button>
         <button class="modal-btn-primary" id="expenseSaveBtn">Add</button>
       </div>
       <button type="button" class="exp-sub-link" id="expSubLink" style="display:none;">Subscription settings</button>
@@ -1904,23 +2004,22 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="budgetModalOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="budgetModalOverlay" style="display:none;">
     <div class="modal-box">
-      <div class="modal-title">Monthly budget</div>
+      <div class="sh-head"><div class="modal-title">Monthly budget</div><button type="button" class="sm-x" id="budgetCancelBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="amount-field">
         <span class="amount-prefix">₩</span>
         <input class="modal-input amount-input" id="budgetAmountInput" type="text" inputmode="numeric" placeholder="0">
       </div>
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="budgetCancelBtn">Cancel</button>
         <button class="modal-btn-primary" id="budgetSaveBtn">Save</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-overlay" id="manualTimeModalOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="manualTimeModalOverlay" style="display:none;">
     <div class="modal-box">
-      <div class="modal-title">Add a past entry</div>
+      <div class="sh-head"><div class="modal-title">Add a past entry</div><button type="button" class="sm-x" id="manualCancelBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
       <div class="installment-label" style="margin-top:0;">Category</div>
       <div class="installment-chips" id="manualCategoryChips"></div>
@@ -1942,15 +2041,14 @@
       <div id="mnPreview" style="font-size:13px; color:var(--text-dim); margin-top:10px; line-height:1.4; min-height:18px;"></div>
 
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="manualCancelBtn">Cancel</button>
         <button class="modal-btn-primary" id="manualSaveBtn">Add</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-overlay" id="planModalOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="planModalOverlay" style="display:none;">
     <div class="modal-box" style="max-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch;">
-      <div class="modal-title">Plan my day</div>
+      <div class="sh-head"><div class="modal-title">Plan my day</div><button type="button" class="sm-x" id="planCancelBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
       <div class="installment-label" style="margin-top:0;">Category</div>
       <div class="installment-chips" id="planCategoryChips"></div>
@@ -1979,15 +2077,14 @@
       <div id="planRepeatList"></div>
 
       <div class="modal-actions">
-        <button class="modal-btn-secondary" id="planCancelBtn">Cancel</button>
         <button class="modal-btn-primary" id="planSaveBtn">Plan it</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-overlay" id="questModalOverlay" style="display:none;">
+  <div class="modal-overlay sh" id="questModalOverlay" style="display:none;">
     <div class="modal-box">
-      <div class="modal-title">Side quests</div>
+      <div class="sh-head"><div class="modal-title">Side quests</div><button type="button" class="sm-x" data-x="questDoneBtn" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div id="questList"></div>
       <button class="btn btn-dashed" id="questAddBtn" style="margin:12px 0 0; width:100%;">+ Add side quest</button>
       <div class="modal-actions">
@@ -1996,7 +2093,6 @@
     </div>
   </div>
 
-  <div class="footnote" id="footnote"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -2524,7 +2620,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   var manualCancelBtn = document.getElementById('manualCancelBtn');
   var manualSaveBtn = document.getElementById('manualSaveBtn');
   var manualSelectedCategory = 'work';
-  var footnote = document.getElementById('footnote');
   var timeButtonsEl = document.getElementById('timeButtons');
   var menuTriggerBtn = document.getElementById('menuTriggerBtn');
   var menuDropdown = document.getElementById('menuDropdown');
@@ -2596,14 +2691,16 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var chart = ringHtml(smSvg({ cats:hCats, val:hVal, what:'Average per day' }), dialDur(used / dayCount), 'Average per day', dayCount + (dayCount === 1 ? ' day' : ' days'));
     var legendHtml = ringLegend(hCats.map(function(id){ return { c:dialColor(id), name:dialLabel(id), val:dialDur(hVal[id]), sub:dialDur(hTot[id]) + ' total' }; }));
 
-    var tableHeaders = '<th>Date</th>' + timeCategories.map(function(c){
-      return '<th>' + (c.label.length > 7 ? c.label.slice(0,4) : c.label) + '</th>';
+    // only what you used that month; short names only when there are many
+    var tCats = timeCategories.filter(function(c){ return monthRows.some(function(r){ return r[c.id] >= 60000; }); }), many = tCats.length > 5;
+    var tableHeaders = '<th>Date</th>' + tCats.map(function(c){
+      return '<th>' + escapeHtml(many && c.label.length > 7 ? c.label.slice(0,4) : c.label) + '</th>';
     }).join('');
     var body = monthRows.map(function(r){
-      var cells = timeCategories.map(function(c){ return r[c.id] >= 60000 ? '<td>' + formatHM(r[c.id]) + '</td>' : '<td class="z">–</td>'; }).join('');
+      var cells = tCats.map(function(c){ return r[c.id] >= 60000 ? '<td>' + dialDur(r[c.id]) + '</td>' : '<td class="z">–</td>'; }).join('');
       return '<tr><td>' + formatDateKey(r.key) + '</td>' + cells + '</tr>';
     }).join('');
-    var table = '<table class="history-table"><thead><tr>' + tableHeaders + '</tr></thead><tbody>' + body + '</tbody></table>';
+    var table = '<table class="history-table' + (many ? ' many' : '') + '"><thead><tr>' + tableHeaders + '</tr></thead><tbody>' + body + '</tbody></table>';
 
     historyBody.innerHTML = nav + chart + legendHtml + table;
     wireMonthNav();
@@ -2855,13 +2952,13 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
     var planTotal = typeof moneyPlanTotal === 'function' ? moneyPlanTotal() : 0;
     if(planTotal > 0 && !(moneyBudget > 0)){
-      moneyBudgetLine.textContent = formatWon(total) + ' spent of ' + formatWon(planTotal) + ' planned' + (isCurrentMonth ? '' : ' in ' + formatMonthKey(viewMonthMoney));
+      moneyBudgetLine.textContent = formatWon(total) + ' of ' + formatWon(planTotal) + ' planned' + (isCurrentMonth ? '' : ' in ' + formatMonthKey(viewMonthMoney));
       moneyBudgetLine.style.color = total > planTotal ? '#E2574C' : 'var(--text-dim)';
     } else if(!isCurrentMonth){
       moneyBudgetLine.textContent = formatWon(total) + ' spent in ' + formatMonthKey(viewMonthMoney);
       moneyBudgetLine.style.color = 'var(--text-dim)';
     } else if(moneyBudget > 0){
-      moneyBudgetLine.textContent = formatWon(total) + ' spent out of ' + formatWon(moneyBudget);
+      moneyBudgetLine.textContent = formatWon(total) + ' of ' + formatWon(moneyBudget);
       moneyBudgetLine.style.color = total > moneyBudget ? '#E2574C' : 'var(--text-dim)';
     } else {
       moneyBudgetLine.textContent = '+ Plan your spending';
@@ -2909,28 +3006,29 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       if(moneySort === 'low') return a.amount - b.amount || tb - ta;
       return tb - ta || ib - ia;                                   // newest first; same time = added later first
     });
+    var yd = new Date(); yd.setDate(yd.getDate() - 1); var dayT = expDayKey(new Date()), dayY = expDayKey(yd);
     var body = sortedRows.map(function(e){
       var rowIdx = expenses.indexOf(e);
       var d = new Date(e.date);
-      var dateStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
-      var label = LABELS[e.category] || e.category;
-      if(e.installment) label += ' (' + e.installment.index + '/' + e.installment.total + ')';
-      if(e.sub) label += '<span class="sub-mark" aria-label="monthly">↻</span>';
+      var dk = expDayKey(d), dateStr = dk === dayT ? 'Today' : dk === dayY ? 'Yesterday' : d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+      var label = LABELS[e.category] || e.category, part = e.installment ? ' (' + e.installment.index + '/' + e.installment.total + ')' : '';
       var bought = '';
       if(e.installment && e.installment.index > 1){
         var first = expenses.filter(function(x){ return x.installment && x.installment.groupId === e.installment.groupId && x.installment.index === 1; })[0];
         var bd = first ? new Date(first.date) : addMonthsClamped(d, 1 - e.installment.index);
         bought = 'bought ' + bd.toLocaleDateString('en-US', { month:'short', day:'numeric' });
       }
-      var noteHtml = (e.note || bought) ? '<span class="row-note">' + escapeHtml([e.note, bought].filter(Boolean).join(' · ')) + '</span>' : '';
-      return '<tr data-expense-idx="' + rowIdx + '"><td>' + dateStr + '</td><td>' + label + noteHtml + '</td><td>' + formatWon(e.amount) + '</td></tr>';
+      var name = e.note || label, col = /^#[0-9a-f]{6}$/i.test(COLORS[e.category] || '') ? COLORS[e.category] : '#8B909C';
+      return '<button type="button" class="mx-row" data-expense-idx="' + rowIdx + '"><span class="mx-tl" style="color:' + col + ';background:' + hexA(col, .15) + '" aria-hidden="true">' + escapeHtml(t2Initial(name)) + '</span>' +
+        '<span class="mx-tx"><b>' + escapeHtml(name + part) + (e.sub ? '<span class="sub-mark" aria-label="monthly">↻</span>' : '') + '</b><small>' + escapeHtml([e.note ? label : '', dateStr, bought].filter(Boolean).join(' · ')) + '</small></span>' +
+        '<span class="mx-am">' + formatWon(e.amount) + '</span></button>';
     }).join('');
     var sortBar = '<div class="mt-head"><span class="mt-count">' + data.rows.length + (data.rows.length === 1 ? ' entry' : ' entries') + '</span>' +
       '<label class="mt-sort"><span class="sr-only">Sort by</span><select id="moneySortSel">' +
       [['newest', 'Newest first'], ['oldest', 'Oldest first'], ['high', 'Highest amount'], ['low', 'Lowest amount']].map(function(o){
         return '<option value="' + o[0] + '"' + (o[0] === moneySort ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></label></div>';
-    var table = (data.rows.length ? sortBar : '') + '<table class="history-table money-table"><thead><tr><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody>' + body + '</tbody></table>';
+    var table = (data.rows.length ? sortBar : '') + '<div class="mx-list">' + body + '</div>';
 
     moneyCard.innerHTML = nav + chart + legendHtml + table;
     var sortSel = document.getElementById('moneySortSel');
@@ -2986,12 +3084,21 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
   // ---- dynamic category buttons: normal mode logs an expense on tap,
   // edit mode renames/deletes on tap and shows an "add category" button ----
+  function catDot(c){ return '<i style="background:' + (COLORS[c.id] || '#B9B0A1') + '" aria-hidden="true"></i>'; }
+  // the round + on Money: first what it was for, then the amount
+  function openMoneyPick(){
+    document.getElementById('mcGrid').innerHTML = moneyCategories.map(function(c){ return '<button type="button" class="mc-btn" data-mc="' + escapeHtml(c.id) + '">' + catDot(c) + '<span>' + escapeHtml(c.label) + '</span></button>'; }).join('');
+    document.getElementById('mcOverlay').style.display = 'flex';
+  }
+  document.getElementById('mcOverlay').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mc]');
+    if(!b && e.target !== this && !e.target.closest('#mcClose')) return;
+    this.style.display = 'none';
+    if(b) openExpenseModal(b.getAttribute('data-mc'));
+  });
   function renderMoneyButtons(){
-    var html = moneyCategories.map(function(c, idx){
-      var isLastOdd = (idx === moneyCategories.length - 1) && (moneyCategories.length % 2 === 1) && !editingMoney;
-      var cls = 'btn' + (isLastOdd ? ' money-btn-wide' : '');
-      var prefix = editingMoney ? '\u270E ' : '\u20A9 ';
-      return '<button class="' + cls + '" data-cat-id="' + c.id + '">' + prefix + c.label + '</button>';
+    var html = moneyCategories.map(function(c){
+      return '<button class="btn" data-cat-id="' + c.id + '">' + (editingMoney ? '<b aria-hidden="true">\u270E</b>' : catDot(c)) + '<span>' + escapeHtml(c.label) + '</span></button>';
     }).join('');
 
     if(editingMoney){
@@ -3109,7 +3216,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
 
   function resetScanButton(){
     expenseScanBtn.disabled = false;
-    expenseScanBtn.textContent = '\uD83D\uDCF7 Take a pic or choose from gallery';
+    expenseScanBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add a photo';
   }
 
   function renderInstallmentChips(){
@@ -4305,11 +4412,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     timeSection.style.display = mode === 'time' ? 'block' : 'none';
     moneySection.style.display = mode === 'money' ? 'block' : 'none';
     todoSection.style.display = mode === 'todo' ? 'block' : 'none';
-    footnote.textContent = mode === 'time'
-      ? "Solid is logged, striped is planned. Resets at midnight."
-      : mode === 'money'
-        ? 'Just logs what you tap in. Nothing here is automatic.'
-        : 'Saved on this phone only. Tap + Add to save an idea.';
     closeMenu();
     if(mode === 'time'){ renderTimeButtons(); render(); }
     else if(mode === 'money'){ renderMoneyButtons(); renderMoney(); }
@@ -4682,8 +4784,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       ? '<span><i class="td-d" style="background:#2563c9"></i>Planned</span><span>' + 'Drag a This week card onto a day, or use Plan a date.' + '</span>'
       : '<span><i class="td-d" style="background:#F06595"></i>Practiced (Mindset)</span><span><i class="td-d" style="background:#4CC38A"></i>Completed (places, fashion, etc.)</span>';
     var today = todoKey(new Date());
-    var html = ['S','M','T','W','T','F','S'].map(function(w){ return '<div class="td-dow">' + w + '</div>'; }).join('');
-    var offset = new Date(todoCalY, todoCalM, 1).getDay();
+    var html = ['M','T','W','T','F','S','S'].map(function(w){ return '<div class="td-dow">' + w + '</div>'; }).join('');
+    var offset = (new Date(todoCalY, todoCalM, 1).getDay() + 6) % 7;
     var days = new Date(todoCalY, todoCalM + 1, 0).getDate();
     var by = {}, count = 0, i;
     if(plan){
@@ -4863,7 +4965,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     if(!shown.length){
       list.innerHTML = '<div class="td-empty">' + (todoTab === 'finished'
         ? 'Nothing completed yet. Tick a card and it moves here.'
-        : 'Nothing here yet. Tap + Add to save an idea.') + '</div>';
+        : 'Nothing here yet. Tap + to save an idea.') + '</div>';
       return;
     }
     if(todoTab === 'cafes' || todoTab === 'bars' || todoTab === 'restaurants'){
@@ -5069,7 +5171,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   tdEl('tdCalPrev').addEventListener('click', function(){ todoCalM--; if(todoCalM < 0){ todoCalM = 11; todoCalY--; } todoSelDay = null; renderTodoCal(); });
   tdEl('tdCalNext').addEventListener('click', function(){ todoCalM++; if(todoCalM > 11){ todoCalM = 0; todoCalY++; } todoSelDay = null; renderTodoCal(); });
   tdEl('tdCompactBtn').addEventListener('click', function(){ todoSetCompact(!todoCompact); });
-  tdEl('tdAddBtn').addEventListener('click', function(){ openTodoEdit(null); });
   tdEl('tdEditCancel').addEventListener('click', closeTodoEdit);
   tdEl('tdEditSave').addEventListener('click', saveTodoEdit);
   tdEl('tdEditOverlay').addEventListener('click', function(e){ if(e.target === tdEl('tdEditOverlay')) closeTodoEdit(); });
@@ -5224,7 +5325,8 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var ph = todoPhotoUrls(it);
     if(ph.length) return '<span class="t2-tile"><img src="' + ph[0] + '" alt="" loading="lazy" decoding="async"></span>';
     if(t2GroupOf(it.cat).id !== 'places' && !small) return '';
-    return '<span class="t2-tile" style="background:' + (T2_COLORS[it.cat] || '#5A5F6B') + '" aria-hidden="true">' + escapeHtml(t2Initial(it.title)) + '</span>';
+    var col = T2_COLORS[it.cat] || '#8B909C';
+    return '<span class="t2-tile" style="color:' + col + ';background:' + hexA(col, .17) + '" aria-hidden="true">' + escapeHtml(t2Initial(it.title)) + '</span>';
   }
   function t2Row(it){
     var id = escapeHtml(it.id), practice = it.cat === 'mindset' && !it.done, on = it.done;
@@ -5259,7 +5361,9 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   renderTodoSlots = function(){
     var w = todoWeekItems().slice(0, TODO_MAX_WEEK);
     tdEl('tdWkCount').textContent = w.length + ' of ' + TODO_MAX_WEEK;
-    var html = w.map(function(it){
+    var html = '<div class="t2-bars" aria-hidden="true">', k;
+    for(k = 0; k < TODO_MAX_WEEK; k++) html += '<i' + (k < w.length ? ' class="on"' : '') + '></i>';
+    html += '</div>' + w.map(function(it){
       return '<div class="t2-wkrow" data-id="' + escapeHtml(it.id) + '">' +
         '<div class="td-grip" data-td-drag="' + escapeHtml(it.id) + '" role="button" aria-label="Drag onto a day to plan it" title="Drag onto a day">⋮⋮</div>' +
         '<button type="button" class="t2-body" data-t2="open" data-id="' + escapeHtml(it.id) + '">' + t2Tile(it, true) +
@@ -5267,7 +5371,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
         '<svg class="t2-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
     }).join('');
     var open = TODO_MAX_WEEK - w.length;
-    html += '<div class="t2-open">' + (open ? open + (open === 1 ? ' slot' : ' slots') + ' open · tap one below, then "Do this week"' : 'This week is full') + '</div>';
+    html += '<div class="t2-open">' + (!open ? 'This week is full.' : !w.length ? 'Pick up to ' + TODO_MAX_WEEK + ' from your list. Tap one, then “Do this week”.' : 'You can pick ' + open + ' more.') + '</div>';
     tdEl('tdSlots').innerHTML = html;
   };
   renderTodoTabs = function(){
@@ -5277,6 +5381,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       return '<button type="button" role="tab" data-t2="group" data-v="' + g.id + '" aria-selected="' + (g.id === t2Group) + '">' + g.name + '<span>' + n + '</span></button>';
     }).join('');
     var g = t2Group_();
+    tdEl('tdListH').textContent = t2Query ? 'Results' : g.id === 'mind' ? 'Saved thoughts' : 'Saved places';
     var cats = g.cats.filter(function(c){ return todoItems.some(function(i){ return !i.done && !on[i.id] && i.cat === c; }); });
     if(todoTab !== 'all' && cats.indexOf(todoTab) < 0) todoTab = 'all';
     var wrap = tdEl('tdSubsWrap');
@@ -5314,7 +5419,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     shown = todoSort(shown);
     if(t2Query) shown.sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
     list.innerHTML = shown.length ? shown.map(t2Row).join('')
-      : '<div class="t2-empty">' + (t2Query ? 'Nothing matches "' + escapeHtml(t2Query) + '".' : 'Nothing here yet. Tap + Add to save one.') + '</div>';
+      : '<div class="t2-empty">' + (t2Query ? 'Nothing matches "' + escapeHtml(t2Query) + '".' : 'Nothing here yet. Tap + to save one.') + '</div>';
     var done = t2Query ? [] : t2Visible(true);
     var btn = tdEl('tdDoneToggle');
     btn.textContent = done.length ? (t2ShowDone ? 'Hide completed' : 'Show completed (' + done.length + ')') : '';
@@ -5379,7 +5484,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var it = t2Sheet ? todoItem(t2Sheet) : null;
     if(!it){ tdEl('tdSheet').style.display = 'none'; t2Sheet = null; return; }
     var id = escapeHtml(it.id), practice = it.cat === 'mindset' && !it.done;
-    var h = '<span class="t2-cat" style="background:' + (T2_COLORS[it.cat] || '#5A5F6B') + '">' + escapeHtml(t2CatName(it.cat)) + '</span>' +
+    var h = '<div class="sh-top"><span class="t2-cat" style="background:' + (T2_COLORS[it.cat] || '#5A5F6B') + '">' + escapeHtml(t2CatName(it.cat)) + '</span><button type="button" class="sm-x" data-t2="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<h3 id="tdSheetTitle">' + escapeHtml(it.title) + '</h3>';
     var where = [todoRegion(it), it.cat === 'restaurants' ? todoFood(it) : ''].filter(Boolean).join(' · ');
     var onCal = !it.done && !!tlMap()[it.id];
@@ -5428,7 +5533,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     } else {
       h += '<button type="button" class="td-btn full" data-td="check" data-id="' + id + '">Not done yet</button>';
     }
-    h += '</div><div class="t2-links"><button type="button" data-td="edit" data-id="' + id + '">Edit</button><button type="button" data-td="del" data-id="' + id + '">Delete</button><button type="button" data-t2="close">Close</button></div>';
+    h += '</div><div class="t2-links"><button type="button" data-td="edit" data-id="' + id + '">Edit</button><button type="button" data-td="del" data-id="' + id + '">Delete</button></div>';
     tdEl('tdSheetBody').innerHTML = h;
     tdEl('tdSheet').style.display = 'flex';
   }
@@ -7221,7 +7326,6 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     tabDial.setAttribute('data-active', String(day && dayLook === 'timeline'));
     tabRing.setAttribute('data-active', String(day && dayLook === 'dial'));
     timeSection.setAttribute('data-look', day ? dayLook : '');
-    if(mode === 'time') footnote.textContent = dayLook === 'dial' && currentView === 'dial' ? 'Use the arrows to see other days.' : 'Hold a planned block to move it. Swipe sideways for another day.';
     if(t3Fab) t3Fab.style.display = mode === 'time' && day && dayLook === 'timeline' ? 'flex' : 'none';
     var row = statusLine.parentNode;
     if(!row || !row.classList || !row.classList.add) return;
@@ -7926,7 +8030,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
   [manualDateInput, manualStartInput, manualEndInput].forEach(function(inp){ inp.addEventListener('input', mnPreview); inp.addEventListener('change', mnPreview); });
 
   // ---------- stay up to date: when a newer index.html is on GitHub, offer it (or just load it) ----------
-  var APP_VERSION = 'Dec 28, 8:47 AM';
+  var APP_VERSION = 'Dec 28, 11:26 AM';
   document.getElementById('stVer').textContent = APP_VERSION;
   var updShown = false;
   function updCheck(){
@@ -9668,7 +9772,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var t = startOfToday(), tm = addDays(t, 1), other = d.day !== t && d.day !== tm;
     var cats = timeCategories.filter(function(c){ return !c.hidden || c.id === d.type; });
     document.getElementById('tlBody').innerHTML =
-      '<div class="tl-head"><h3 id="tlTitle">' + escapeHtml(it.title) + '</h3><button type="button" class="sm-x" data-tl="close" aria-label="Close">✕</button></div>' +
+      '<div class="tl-head"><h3 id="tlTitle">' + escapeHtml(it.title) + '</h3><button type="button" class="sm-x" data-tl="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="installment-label">Day</div><div class="installment-chips">' + tlChip('data-tl-day', t, 'Today', d.day === t) + tlChip('data-tl-day', tm, 'Tomorrow', d.day === tm) +
         '<label class="installment-chip tl-date" data-selected="' + other + '"><span id="tlDateTx"></span><input type="date" id="tlDate" aria-label="Pick a day" min="' + dayKey(t) + '" value="' + dayKey(d.day) + '"></label></div>' +
       '<div class="installment-label">Time</div><div class="installment-chips">' + tlChip('data-tl-any', 0, 'Set a time', !d.any) + tlChip('data-tl-any', 1, 'Any time that day', d.any) + '</div>' +
@@ -9742,7 +9846,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     tlAskId = id; tlAsked[id] = 1;
     var opt = function(act, ic, t, s){ return '<button type="button" class="tl-opt" data-tl="' + act + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic + '</svg></span><span><b>' + t + '</b><small>' + escapeHtml(s) + '</small></span></button>'; };
     document.getElementById('tlBody').innerHTML =
-      '<div class="tl-head"><h3 id="tlTitle">Did you finish “' + escapeHtml(it.title) + '”?</h3><button type="button" class="sm-x" data-tl="close" aria-label="Ask me later">✕</button></div>' +
+      '<div class="tl-head"><h3 id="tlTitle">Did you finish “' + escapeHtml(it.title) + '”?</h3><button type="button" class="sm-x" data-tl="close" aria-label="Ask me later"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="t2-meta">Planned for ' + escapeHtml((dayStart(p.s) === startOfToday() ? '' : dayName(p.s) + ', ') + t4Range(p.s, p.e)) + '</div>' +
       '<button type="button" class="td-btn tl-main" data-tl="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>Yes, done</button>' +
       opt('tmrw', '<path d="M5 12h14M13 6l6 6-6 6"/>', 'Move to tomorrow', 'Same time, ' + fmtTod(tlTomorrow(p))) +
@@ -9916,7 +10020,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var ic = function(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
     var when = e.a ? dayName(tlDayMs(e.a), true) + (e.z && e.z !== e.a ? ' to ' + dayName(tlDayMs(e.z), true) : '') + ', all day'
       : dayStart(e.s) === dayStart(Math.max(e.s, e.e - 1)) ? dayName(e.s, true) + ', ' + (e.e > e.s ? t4Range(e.s, e.e) : fmtTod(e.s)) : dayName(e.s, true) + ' ' + fmtTod(e.s) + ' to ' + dayName(e.e, true) + ' ' + fmtTod(e.e);
-    document.getElementById('calBody').innerHTML = '<div class="tl-head"><h3 id="calTitle">' + escapeHtml(e.t) + '</h3><button type="button" class="sm-x" data-cal-x="1" aria-label="Close">✕</button></div>' +
+    document.getElementById('calBody').innerHTML = '<div class="tl-head"><h3 id="calTitle">' + escapeHtml(e.t) + '</h3><button type="button" class="sm-x" data-cal-x="1" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="cal-info">' + ic(TL_CAL) + '<span>' + escapeHtml(when) + '</span></div>' +
       (e.p ? '<div class="cal-info">' + ic('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>') + '<span>' + escapeHtml(e.p) + '</span></div>' : '') +
       '<div class="cal-info"><i class="cal-dot" style="background:' + e.c + '"></i><span>' + escapeHtml(e.n || 'Apple Calendar') + '</span></div>' +
@@ -9971,7 +10075,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var sheet = document.createElement('div');
     sheet.id = 'calmSheet'; sheet.hidden = true;
     sheet.innerHTML = '<div class="calm-panel" role="dialog" aria-modal="true" aria-labelledby="calmTitle">' +
-      '<div class="calm-head"><h2 id="calmTitle">Start now</h2><button type="button" class="calm-x" data-calm="close" aria-label="Close">\u00D7</button></div>' +
+      '<div class="calm-head"><h2 id="calmTitle">Start now</h2><button type="button" class="sm-x" data-calm="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div id="calmStart"></div>' +
       '<div class="calm-list"><button type="button" data-calm="plan">Plan a block</button>' +
       '<button type="button" data-calm="add">Add something for today</button>' +
@@ -10008,7 +10112,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     plus.setAttribute('aria-label', 'Start or add something');
     plus.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
     // on another day, + plans a block on that day (as the old + did)
-    plus.addEventListener('click', function(e){ e.stopPropagation(); closeMenu(); if(t4Day() !== startOfToday()) openBlock({ day:t4Day() }); else open(); });
+    plus.addEventListener('click', function(e){ e.stopPropagation(); closeMenu(); if(mode === 'todo') openTodoEdit(null); else if(mode === 'money') openMoneyPick(); else if(t4Day() !== startOfToday()) openBlock({ day:t4Day() }); else open(); });
     document.querySelector('.mode-tabs').appendChild(plus);
 
     var stop = document.createElement('button');
@@ -10020,8 +10124,7 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
     var menu = renderMenuDropdown;
     renderMenuDropdown = function(){
       menu.apply(this, arguments);
-      if(mode !== 'time') return;
-      Array.prototype.forEach.call(menuDropdown.querySelectorAll('.menu-item'), function(item){
+      if(mode === 'time') Array.prototype.forEach.call(menuDropdown.querySelectorAll('.menu-item'), function(item){
         if(/editing categories|Edit categories/.test(item.textContent)) item.addEventListener('click', function(){ if(editingTime) open(); });
       });
       var gear = document.getElementById('settingsBtn');
@@ -10032,10 +10135,20 @@ window.TODO_PHOTOS={"img/atteut-1.jpg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABA
       menuDropdown.appendChild(item);
     };
 
+    // the X on a list with a Done button
+    document.addEventListener('click', function(e){ var x = e.target.closest && e.target.closest('[data-x]'); if(x) document.getElementById(x.getAttribute('data-x')).click(); });
+    // pop-ups sit on top of the keyboard, not behind it
+    var vv = window.visualViewport;
+    if(vv){
+      var kbSet = function(){ var f = document.activeElement, k = vv.scale > 1.01 || !f || !/^(INPUT|TEXTAREA)$/.test(f.tagName) ? 0 : Math.round(document.documentElement.clientHeight - vv.height - vv.offsetTop); document.body.style.setProperty('--kb', (k > 30 ? k : 0) + 'px'); document.body.style.setProperty('--seen', k > 30 ? Math.round(vv.height - 8) + 'px' : '100vh'); };
+      vv.addEventListener('resize', kbSet); vv.addEventListener('scroll', kbSet);
+    }
+
     var page = setMode;
     setMode = function(m){
       var r = page.apply(this, arguments);
       document.body.classList.toggle('t-calm', mode === 'time');
+      plus.setAttribute('aria-label', mode === 'todo' ? 'Add to To Do' : mode === 'money' ? 'Add spending' : 'Start or add something');
       close();
       return r;
     };
